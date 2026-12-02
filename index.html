@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="AnersM, YouTube Music'i sözleri şarkıyla akan sinematik bir ekrana çeviren ücretsiz Chrome eklentisi. Ekolayzer, efektler, karaoke ve dinleme özeti; Aners'ten.">
+<meta name="theme-color" content="#0b1220">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AnersM — Şarkı aynı. Sahne senin.">
+<meta property="og:description" content="AnersM, YouTube Music'i sözleri şarkıyla akan sinematik bir ekrana çeviren ücretsiz Chrome eklentisi. Ekolayzer, efektler, karaoke ve dinleme özeti; Aners'ten.">
+<meta property="og:image" content="/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/icon.png">
+<title>AnersM</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap">
+<style>
+/* layout: one dark stage, read like a film — a wide product frame opens it, scenes hold still while their captions pass, and a thin gold line at the top keeps time */
+:root{
+  --ink-0:#070b14; --ink-1:#0b1220; --ink-2:#0e1726; --ink-3:#16223a; --ink-4:#1b2944;
+  --cream:#f3ebdd; --cream-2:rgba(243,235,221,.7); --cream-3:rgba(243,235,221,.58); --line:rgba(243,235,221,.11);
+  --gold:#c9a45c; --gold-2:#e3c88b; --sky:#8fb8de;
+  --serif:"Lora",Georgia,"Times New Roman",serif;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --r:22px;
+  color-scheme:dark;
+}
+@property --ink-0{syntax:"<color>";inherits:true;initial-value:#070b14}
+@property --ink-1{syntax:"<color>";inherits:true;initial-value:#0b1220}
+@property --ink-2{syntax:"<color>";inherits:true;initial-value:#0e1726}
+@property --ink-3{syntax:"<color>";inherits:true;initial-value:#16223a}
+@property --ink-4{syntax:"<color>";inherits:true;initial-value:#1b2944}
+@property --acc{syntax:"<color>";inherits:true;initial-value:#e3c88b}
+@property --c1{syntax:"<color>";inherits:true;initial-value:#2f7fe0}
+@property --c2{syntax:"<color>";inherits:true;initial-value:#7fdcf0}
+@property --c3{syntax:"<color>";inherits:true;initial-value:#14326e}
+@property --c4{syntax:"<color>";inherits:true;initial-value:#e8f6ff}
+:root{--acc:#e3c88b;transition:--ink-0 1.4s ease,--ink-1 1.4s ease,--ink-2 1.4s ease,--ink-3 1.4s ease,--ink-4 1.4s ease,--acc 1.4s ease}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink-1);color:var(--cream);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+body::after{content:"";position:fixed;inset:0 0 auto;top:env(safe-area-inset-top,0px);height:2px;z-index:20;background:var(--acc);transform-origin:0 50%;transform:scaleX(0)}
+@supports (animation-timeline:scroll()){body::after{animation:reel linear both;animation-timeline:scroll(root)}}
+@keyframes reel{to{transform:scaleX(1)}}
+.wrap{max-width:1180px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;margin:0;text-wrap:balance}
+p,figure{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px;border-radius:8px}
+kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:7px;font:600 12px/1.3 var(--sans);text-align:center;color:var(--cream);background:rgba(243,235,221,.09);box-shadow:inset 0 0 0 1px rgba(243,235,221,.16),0 1px 0 rgba(0,0,0,.5)}
+.eyebrow{font:600 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-2)}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:18px;padding-block:22px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.brand svg{width:34px;height:34px;display:block}
+.brand span{font:600 21px/1 var(--serif);letter-spacing:-.01em}
+.brand b{font-weight:700;color:var(--gold-2)}
+.top nav{display:flex;gap:26px}
+.top nav a{font-size:14.5px;font-weight:500;color:var(--cream-2);text-decoration:none;transition:color .2s}
+.top nav a:hover{color:var(--cream)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;transition:transform .25s cubic-bezier(.22,1,.36,1),background .2s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:var(--ink-2);box-shadow:0 14px 34px -14px rgba(201,164,92,.7)}
+.btn.gold:hover{transform:translateY(-2px);box-shadow:0 20px 40px -14px rgba(201,164,92,.8)}
+.btn.ghost{box-shadow:inset 0 0 0 1px rgba(243,235,221,.24);color:var(--cream)}
+.btn.ghost:hover{background:rgba(243,235,221,.08)}
+.btn.sm{min-height:40px;padding:0 18px;font-size:14.5px}
+.btn small{font:500 12.5px/1 var(--sans);opacity:.72}
+.btn svg{width:18px;height:18px;flex:none}
+.dl-msg{min-height:1.5em;font-size:14px;color:var(--gold-2)}
+
+/* hero */
+.hero{padding-block:clamp(20px,4.5vw,56px) 0;display:grid;gap:26px}
+.hero h1{font-size:clamp(46px,7.4vw,104px);line-height:.98;margin-top:22px;white-space:nowrap}
+.hero h1 em{font-style:italic;font-weight:500;color:var(--gold-2)}
+.hero .lede{max-width:56ch;font-size:clamp(17px,1.45vw,19.5px);color:var(--cream-2)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:28px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 26px;margin:14px 0 0;padding:0;list-style:none;font-size:14px;color:var(--cream-3)}
+.facts li::before{content:"";display:inline-block;width:5px;height:5px;margin:0 10px 2px 0;border-radius:50%;background:var(--gold)}
+.hero-a,.hero-b{animation:rise .9s cubic-bezier(.22,1,.36,1) both}
+.hero-b{animation-delay:.12s}
+@keyframes rise{from{opacity:.3;transform:translateY(18px)}}
+@media (min-width:1080px){.hero{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);column-gap:48px;align-items:end}.hero-b{padding-bottom:14px}}
+.frame{position:relative;border-radius:var(--r);overflow:hidden;background:var(--ink-3);box-shadow:0 0 0 1px rgba(243,235,221,.13),0 70px 120px -50px rgba(0,0,0,.9)}
+.frame img{display:block;width:100%;height:auto}
+.stage{margin-top:clamp(36px,5vw,64px)}
+@supports (animation-timeline:view()){
+  .sec-h h2,.pair .frame,.split .frame,.inst{animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+  @keyframes arrive{from{opacity:.3;transform:translateY(36px)}}
+  .stage .frame{animation:settle linear both;animation-timeline:view();animation-range:entry 10% cover 42%}
+  @keyframes settle{from{transform:scale(.94);border-radius:38px}}
+}
+.cap{margin-top:14px;font-size:13px;color:var(--cream-3);max-width:86ch}
+
+/* the live stage: AnersM's lyrics view, rebuilt for this page and running. Its clock is one CSS animation
+   (each iteration moves the song one line on): no timers, and it stops by itself off-screen or with reduced motion. */
+.live{aspect-ratio:1440/800;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto minmax(0,1fr);isolation:isolate;
+  --c1:#2f7fe0;--c2:#7fdcf0;--c3:#14326e;--c4:#e8f6ff;transition:--c1 1.4s ease,--c2 1.4s ease,--c3 1.4s ease,--c4 1.4s ease}
+.live-r{animation:tick 2.9s linear infinite}
+.live.paused .live-r,.live.away .live-r{animation-play-state:paused}
+@keyframes tick{from{outline-offset:0}to{outline-offset:0}}
+.live-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;background:var(--ink-1)}
+.live-bg i{position:absolute;width:74%;aspect-ratio:1;border-radius:50%;opacity:.78;background:radial-gradient(closest-side,var(--c),transparent);animation:drift 22s ease-in-out infinite alternate}
+.live-bg i:nth-child(1){--c:var(--c1);left:-20%;top:-46%}
+.live-bg i:nth-child(2){--c:var(--c2);right:-30%;top:-34%;opacity:.5;animation-duration:27s;animation-direction:alternate-reverse}
+.live-bg i:nth-child(3){--c:var(--c3);left:24%;bottom:-74%;animation-duration:31s}
+@keyframes drift{from{transform:translate3d(-6%,-4%,0) scale(1)}to{transform:translate3d(9%,7%,0) scale(1.2)}}
+.live.paused .live-bg i,.live.away .live-bg i{animation-play-state:paused}
+.live-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.5))}
+.live-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(10px,1.6vw,20px) clamp(12px,2vw,26px)}
+.bm{display:inline-flex;align-items:center;gap:8px;font:600 clamp(13px,1.35vw,18px)/1 var(--serif)}
+.bm b{color:var(--gold-2)}
+.bm svg{width:clamp(18px,2vw,27px);height:auto;display:block}
+.live-tabs{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.26);box-shadow:inset 0 0 0 1px rgba(243,235,221,.1);font-size:clamp(9px,.95vw,12.5px);font-weight:600;color:var(--cream-2)}
+.live-tabs span{padding:.5em 1em;border-radius:999px}
+.live-tabs .on{background:var(--cream);color:#0e1726}
+.live-l{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(5px,.9vw,12px);padding:0 clamp(10px,2vw,28px) clamp(14px,3vw,40px) clamp(16px,6vw,84px);min-width:0}
+.cover{width:min(100%,clamp(92px,23vw,290px));aspect-ratio:1;margin-bottom:clamp(4px,1vw,12px);border-radius:clamp(10px,1.4vw,18px);
+  background:radial-gradient(circle at 30% 32%,var(--c1),transparent 48%),radial-gradient(circle at 74% 26%,var(--c2),transparent 34%),radial-gradient(circle at 62% 80%,var(--c4),transparent 30%),var(--c3);
+  box-shadow:0 30px 60px -24px rgba(0,0,0,.85),0 0 0 1px rgba(243,235,221,.16)}
+.lt{font:600 clamp(15px,2vw,27px)/1.15 var(--serif)}
+.la{font-style:normal;font-size:clamp(11px,1.1vw,15px);color:var(--cream-2)}
+.lp{width:min(100%,290px);height:4px;margin-top:clamp(4px,.8vw,10px);border-radius:4px;background:rgba(243,235,221,.2);overflow:hidden}
+.lp i{display:block;height:100%;background:var(--acc);transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .9s linear}
+.lplay{width:clamp(34px,4vw,52px);aspect-ratio:1;margin-top:clamp(4px,.8vw,10px);border-radius:50%;display:grid;place-items:center;background:var(--cream);color:#0e1726;box-shadow:0 12px 26px -12px rgba(0,0,0,.9);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.lplay:hover{transform:scale(1.07)}
+.lplay svg{width:42%;height:42%}
+.lplay .i-play,.lplay[aria-pressed="false"] .i-pause{display:none}
+.lplay[aria-pressed="false"] .i-play{display:block}
+.live-r{position:relative;overflow:hidden;min-width:0;-webkit-mask-image:linear-gradient(180deg,transparent 2%,#000 24%,#000 76%,transparent 98%);mask-image:linear-gradient(180deg,transparent 2%,#000 24%,#000 76%,transparent 98%)}
+.lines{position:absolute;left:0;right:clamp(12px,3vw,44px);top:44%;transition:transform .95s cubic-bezier(.22,1,.36,1)}
+.lines p{font:600 clamp(15px,2.7vw,39px)/1.2 var(--serif);letter-spacing:-.012em;padding:.34em 0;color:rgba(243,235,221,.42);filter:blur(calc(var(--d,1) * .9px));transform-origin:0 50%;transition:color .6s,filter .7s,transform .8s cubic-bezier(.22,1,.36,1)}
+.lines p.on{color:var(--cream);filter:none;transform:scale(1.045);text-shadow:0 0 34px color-mix(in srgb,var(--acc) 45%,transparent)}
+.songs{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.song{display:inline-flex;align-items:center;gap:11px;padding:7px 16px 7px 7px;border-radius:999px;text-align:left;background:rgba(243,235,221,.06);box-shadow:inset 0 0 0 1px rgba(243,235,221,.12);transition:background .2s,box-shadow .3s,transform .25s cubic-bezier(.22,1,.36,1)}
+.song:hover{background:rgba(243,235,221,.11);transform:translateY(-1px)}
+.song[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.song i{flex:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 30% 32%,var(--s1),transparent 50%),radial-gradient(circle at 72% 30%,var(--s2),transparent 38%),var(--s3)}
+.song b{display:block;font:600 15px/1.2 var(--serif)}
+.song small{display:block;font-size:12px;color:var(--cream-3)}
+
+/* sections */
+section{padding-block:clamp(72px,11vw,150px) 0}
+.sec-h h2{font-size:clamp(36px,5.4vw,72px);line-height:1.02;margin-top:16px;max-width:17ch}
+.sec-h h2 em{font-style:italic;font-weight:500;color:var(--gold-2)}
+.sec-p{max-width:60ch;margin-top:22px;color:var(--cream-2)}
+
+/* scenes: captions pass, the screen holds */
+.scenes{margin-top:clamp(28px,4vw,48px)}
+.beat h3{font-size:clamp(26px,2.6vw,34px);line-height:1.12}
+.beat p{margin-top:14px;color:var(--cream-2);max-width:46ch}
+.beat .keys{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;font-size:13.5px;color:var(--cream-3)}
+.beat + .beat{margin-top:56px}
+.beat .frame{margin-top:24px}
+.screen{display:none}
+@media (min-width:960px){
+  .scenes{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:64px;align-items:start}
+  .beat{min-height:64vh;display:flex;flex-direction:column;justify-content:center;transition:opacity .5s}
+  .beat + .beat{margin-top:0}
+  .beat .frame{display:none}
+  .scenes.js .beat:not(.on){opacity:.42}
+  .screen{display:block;position:sticky;top:max(24px,calc(50vh - 17vw));padding-block:24px}
+  .screen .frame{aspect-ratio:1440/900}
+  .screen img{position:absolute;inset:0;height:100%;object-fit:cover;opacity:0;transform:scale(1.035);transition:opacity .7s ease,transform 1.4s cubic-bezier(.22,1,.36,1)}
+  .screen img.on{opacity:1;transform:none}
+}
+
+/* Ses: the instrument */
+.lab{display:grid;gap:40px;margin-top:clamp(28px,4vw,52px);align-items:start}
+@media (min-width:960px){.lab{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px}}
+.inst{padding:20px;border-radius:26px;background:linear-gradient(170deg,var(--ink-4),var(--ink-1));box-shadow:inset 0 1px 0 rgba(243,235,221,.13),inset 0 0 0 1px rgba(227,200,139,.24),0 50px 100px -40px rgba(0,0,0,.9);min-width:0}
+.inst-h{display:flex;align-items:center;gap:14px}
+.play{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--ink-2);box-shadow:0 12px 26px -10px rgba(0,0,0,.8);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.play:hover{transform:scale(1.06)}
+.play svg{width:22px;height:22px}
+.play .i-pause,.play[aria-pressed="true"] .i-play{display:none}
+.play[aria-pressed="true"] .i-pause{display:block}
+.inst-t{min-width:0;flex:1}
+.inst-t b{display:block;font:600 21px/1.15 var(--serif)}
+.inst-t i{display:block;font-style:normal;font-size:13.5px;color:var(--cream-2);margin-top:3px}
+.pill{flex:none;min-height:34px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--cream-2);box-shadow:inset 0 0 0 1px rgba(243,235,221,.2);transition:background .2s,color .2s}
+.pill:hover{background:rgba(243,235,221,.09)}
+.pill[aria-pressed="true"]{background:var(--cream);color:var(--ink-2);box-shadow:none}
+.viz{display:block;width:100%;height:190px;margin-top:18px;border-radius:18px;background:rgba(0,0,0,.26);box-shadow:inset 0 0 0 1px rgba(243,235,221,.07);cursor:ns-resize;touch-action:none}
+.lbl{margin-top:18px;font:700 11px/1 var(--sans);letter-spacing:.17em;text-transform:uppercase;color:var(--gold-2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;background:rgba(243,235,221,.07);box-shadow:inset 0 0 0 1px rgba(243,235,221,.11);transition:background .2s,color .2s,transform .25s cubic-bezier(.22,1,.36,1)}
+.chip:hover{background:rgba(243,235,221,.14);transform:translateY(-1px)}
+.chip[aria-pressed="true"]{background:var(--cream);color:var(--ink-2);box-shadow:none}
+.inst-n{margin-top:18px;font-size:13px;line-height:1.5;color:var(--cream-3)}
+.notes{display:grid;gap:30px}
+.notes h3{font-size:24px;line-height:1.15}
+.notes p{margin-top:10px;color:var(--cream-2)}
+.notes .keys{margin-top:12px;display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--cream-3)}
+.pair{display:grid;gap:24px;margin-top:clamp(40px,6vw,72px)}
+@media (min-width:820px){.pair{grid-template-columns:1fr 1fr}}
+
+/* Sayfa */
+.split{display:grid;gap:40px;margin-top:clamp(28px,4vw,52px);align-items:center}
+@media (min-width:960px){.split{grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:64px}}
+.list{margin:0;padding:0;list-style:none;display:grid;gap:22px}
+.list b{display:block;font:600 21px/1.2 var(--serif)}
+.list span{display:block;margin-top:6px;color:var(--cream-2)}
+
+/* keys */
+.keysheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 40px;margin-top:clamp(24px,4vw,44px)}
+.keysheet div{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15.5px;color:var(--cream-2)}
+.keysheet span{flex:none;display:inline-flex;gap:5px;min-width:92px}
+
+/* install */
+.steps{margin:clamp(28px,4vw,52px) 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 20px;padding:24px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s);font:500 italic 40px/1 var(--serif);color:var(--gold-2)}
+.steps b{display:block;font:600 21px/1.25 var(--serif)}
+.steps p{margin-top:6px;color:var(--cream-2);max-width:62ch}
+.steps .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}
+code{font:500 14px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:6px 10px;border-radius:8px;background:rgba(243,235,221,.08);box-shadow:inset 0 0 0 1px rgba(243,235,221,.12);user-select:all;overflow-wrap:anywhere}
+.file{font-size:13.5px;color:var(--cream-3);overflow-wrap:anywhere}
+.file code{font-size:12px;padding:3px 7px}
+.callout{margin-top:28px;padding:22px 24px;border-radius:var(--r);background:rgba(227,200,139,.08);box-shadow:inset 0 0 0 1px rgba(227,200,139,.28)}
+.callout b{font:600 19px/1.3 var(--serif);color:var(--gold-2)}
+.callout p{margin-top:8px;color:var(--cream-2);max-width:74ch}
+
+/* plain talk */
+.cols{display:grid;gap:36px 56px;margin-top:clamp(28px,4vw,52px)}
+@media (min-width:820px){.cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cols h3{font-size:23px;line-height:1.2}
+.cols ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:12px;color:var(--cream-2);font-size:16px}
+.cols li{padding-left:18px;position:relative}
+.cols li::before{content:"";position:absolute;left:0;top:.72em;width:7px;height:1px;background:var(--gold)}
+
+/* versions */
+.vers{margin-top:clamp(24px,4vw,44px);border-top:1px solid var(--line)}
+.vers div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 20px;padding:18px 0;border-bottom:1px solid var(--line)}
+.vers b{font:600 italic 22px/1.2 var(--serif);color:var(--gold-2)}
+.vers p{color:var(--cream-2)}
+.vers strong{color:var(--cream);font-weight:600}
+
+/* closing */
+.end{text-align:left;padding-block:clamp(80px,12vw,160px) clamp(40px,6vw,72px)}
+.end h2{font-size:clamp(40px,7vw,96px);line-height:1;max-width:14ch}
+.end h2 em{font-style:italic;font-weight:500;color:var(--gold-2)}
+footer{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline;padding-block:28px 44px;border-top:1px solid var(--line);font-size:13.5px;color:var(--cream-3)}
+footer p:first-child{margin-right:auto;color:var(--cream-2)}
+
+@media (max-width:720px){.live{aspect-ratio:auto;min-height:300px}.top nav{display:none}.steps li{grid-template-columns:44px minmax(0,1fr)}.steps li::before{font-size:30px}.viz{height:150px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#ust" aria-label="AnersM">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2944"/><stop offset="1" stop-color="#0b1220"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#lg)" stroke="rgba(227,200,139,.3)"/><g fill="none" stroke="#e3c88b" stroke-linecap="round"><circle cx="16" cy="16" r="9.2" stroke-width="1.7"/><ellipse cx="16" cy="16" rx="12.6" ry="4.3" transform="rotate(-24 16 16)" stroke-width="1.5"/><ellipse cx="16" cy="16" rx="3.9" ry="9.2" stroke-width="1.1" opacity=".55"/></g><circle cx="26.2" cy="9.6" r="1.6" fill="#f3ebdd"/></svg>
+      <span>Aners<b>M</b></span>
+    </a>
+    <nav aria-label="Bölümler"><a href="#ekran">Ekran</a><a href="#ses">Ses</a><a href="#sayfa">Sayfa</a><a href="#kurulum">Kurulum</a><a href="#acik">Gizlilik</a></nav>
+    <button type="button" class="btn gold sm" data-dl>İndir</button>
+  </header>
+
+  <main id="ust">
+    <div class="hero">
+      <div class="hero-a">
+        <p class="eyebrow">Aners · Chrome eklentisi · v3.8</p>
+        <h1>Şarkı aynı.<br><em>Sahne</em> senin.</h1>
+      </div>
+      <div class="hero-b">
+        <p class="lede">AnersM, YouTube Music'i sözleri şarkıyla akan sinematik bir ekrana çevirir. Müzik YouTube Music'in kendi oynatıcısından çalar; hesabın, listelerin ve önerilerin yerinde durur.</p>
+        <div class="cta">
+          <button type="button" class="btn gold" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v12M7 10.5l5 5 5-5M4.5 20h15"/></svg>AnersM 3.8'i indir <small>zip · 540 KB</small></button>
+          <a class="btn ghost" href="#kurulum">Kurulum 1 dakika</a>
+        </div>
+        <p class="dl-msg" role="status"></p>
+        <ul class="facts"><li>Ücretsiz</li><li>Chrome 111 ve üzeri</li><li>Sunucusu yok: Aners'e veri gitmez</li><li>Müzik indirmez</li></ul>
+      </div>
+    </div>
+    <figure class="stage">
+      <div class="frame live" id="live">
+        <div class="live-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="live-top" aria-hidden="true"><span class="bm"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#e3c88b" stroke-linecap="round"><circle cx="16" cy="16" r="9.2" stroke-width="1.7"/><ellipse cx="16" cy="16" rx="12.6" ry="4.3" transform="rotate(-24 16 16)" stroke-width="1.5"/><ellipse cx="16" cy="16" rx="3.9" ry="9.2" stroke-width="1.1" opacity=".55"/></g><circle cx="26.2" cy="9.6" r="1.6" fill="#f3ebdd"/></svg><span>Aners<b>M</b></span></span><span class="live-tabs"><span class="on">Sözler</span><span>Sıradaki</span><span>Kapak</span><span>Sahne</span><span>Özet</span></span></div>
+        <div class="live-l">
+          <div class="cover" aria-hidden="true"></div>
+          <b class="lt" id="lt"></b><i class="la" id="la"></i>
+          <div class="lp" aria-hidden="true"><i></i></div>
+          <button type="button" class="lplay" id="lplay" aria-pressed="true" aria-label="Sözlerin akışını durdur ya da başlat"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="6.5" y="5" width="4" height="14" rx="1.2"/><rect fill="currentColor" x="13.5" y="5" width="4" height="14" rx="1.2"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7z"/></svg></button>
+        </div>
+        <div class="live-r"><div class="lines" id="lines"></div></div>
+      </div>
+      <div class="songs" id="songs" role="group" aria-label="Şarkı seç"></div>
+      <figcaption class="cap">Canlı örnek: AnersM'in Sözler ekranı bu sayfa için yeniden kuruldu; ses çalmaz. Bir şarkı seç: eklentide olduğu gibi sayfanın tonu da kapağa göre değişir. Şarkılar, sözler ve kapaklar uydurma; aşağıdaki ekran görüntüleri eklentinin test sayfasından.</figcaption>
+    </figure>
+
+    <section id="ekran">
+      <div class="sec-h"><p class="eyebrow">Ekran</p><h2>Müzik çalar değil, <em>sahne.</em></h2></div>
+      <div class="scenes">
+        <div class="beats">
+          <article class="beat on">
+            <h3>Sözler şarkıyla akar</h3>
+            <p>Senkron sözler LRCLIB arşivinden gelir. Söylenen satır öne çıkar, ötekiler derinlikte bulanır; bir satıra dokunursan şarkı oraya atlar. Arşivde olmayan şarkıya sözü kendin ekler, dokunarak zamanlarsın.</p>
+            <p class="keys"><kbd>L</kbd> sözler <kbd>T</kbd> Türkçe çeviri <kbd>[</kbd><kbd>]</kbd> zamanı kaydır</p>
+            <div class="frame"><img loading="lazy" src="img/sozler.webp" width="1440" height="900" alt="Sözler ekranı."></div>
+          </article>
+          <article class="beat">
+            <h3>Dört yüz</h3>
+            <p>Klasik, Sinema, Plak ve Dergi. Aynı şarkı, dört ayrı sahne: biri kapağı bütün ekrana yayar, biri plağı döndürür, biri açık renkli bir dergi sayfası gibi durur.</p>
+            <p class="keys"><kbd>D</kbd> düzenler arasında gez</p>
+            <div class="frame"><img loading="lazy" src="img/dort-yuz.webp" width="1440" height="906" alt="Dört ekran düzeni yan yana: Klasik, Sinema, Plak, Dergi."></div>
+          </article>
+          <article class="beat">
+            <h3>Sahne ve karaoke</h3>
+            <p>Sahne'de tek satır bütün ekranı kaplar. Karaoke, ortadaki vokali kısar; mikrofonu açarsan söylediğin satır altın rengine döner.</p>
+            <p class="keys"><kbd>G</kbd> Sahne <kbd>V</kbd> karaoke</p>
+            <div class="frame"><img loading="lazy" src="img/sahne.webp" width="1440" height="900" alt="Sahne görünümü: tek bir söz satırı ekranın ortasında."></div>
+          </article>
+          <article class="beat">
+            <h3>Özet ve Replay</h3>
+            <p>Ne dinlediğin bu bilgisayarda sayılır: haftan, en çok dinlediklerin, film gibi akan Replay ve paylaşabileceğin özet kartı. Hiçbiri bir yere gönderilmez.</p>
+            <p class="keys"><kbd>S</kbd> özet <kbd>Y</kbd> Replay</p>
+            <div class="frame"><img loading="lazy" src="img/ozet.webp" width="1440" height="900" alt="Özet ekranı: haftalık dinleme süresi, günlere göre çubuklar ve en çok dinlenen şarkılar."></div>
+          </article>
+        </div>
+        <div class="screen" aria-hidden="true">
+          <div class="frame">
+            <img class="on" src="img/sozler.webp" alt=""><img loading="lazy" src="img/dort-yuz.webp" alt=""><img loading="lazy" src="img/sahne.webp" alt=""><img loading="lazy" src="img/ozet.webp" alt="">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ses">
+      <div class="sec-h"><p class="eyebrow">Ses</p><h2>Kulağına göre <em>ayarla.</em></h2></div>
+      <p class="sec-p">Beş bantlı ekolayzer, gece modu ve yedi efekt, YouTube Music'in çaldığı şarkının üzerinde çalışır. Aşağıdaki panel bir resim değil: eklentideki ses zincirinin aynı kodu. Dinle'ye bas, ön ayarları dene, eğrideki noktaları sürükle.</p>
+      <div class="lab">
+        <div class="inst" id="inst">
+          <div class="inst-h">
+            <button type="button" class="play" id="play" aria-pressed="false" aria-label="Demoyu çal ya da durdur"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="6.5" y="5" width="4" height="14" rx="1.2"/><rect fill="currentColor" x="13.5" y="5" width="4" height="14" rx="1.2"/></svg></button>
+            <div class="inst-t"><b>Ses</b><i id="st" role="status">Dinle'ye bas: kısa bir döngü çalar</i></div>
+            <button type="button" class="pill" id="orig" aria-pressed="false">Orijinal</button>
+          </div>
+          <canvas class="viz" id="viz" aria-hidden="true"></canvas>
+          <p class="lbl" id="l-eq">Ekolayzer</p>
+          <div class="chips" id="eq" role="group" aria-labelledby="l-eq"></div>
+          <p class="lbl" id="l-fx">Efekt</p>
+          <div class="chips" id="fx" role="group" aria-labelledby="l-fx"></div>
+          <p class="inst-n">Çalan döngü bir şarkı değil; tarayıcında, o anda üretilir. Demoda hız kaset gibi çalışır (yavaşlayınca ses kalınlaşır); eklentide perdeyi koruma seçeneği de var.</p>
+        </div>
+        <div class="notes">
+          <div><h3>Hızlı ses</h3><p>Oynatıcı çubuğundaki Ses düğmesi küçük bir panel açar: ekolayzer, efekt ve hız, AnersM ekranını açmadan elinin altında.</p><p class="keys"><kbd>Alt</kbd><kbd>S</kbd> her yerde</p></div>
+          <div><h3>Bu şarkıya özel</h3><p>Bir sesi tek bir şarkıya bağla. O şarkı her çaldığında kendi sesiyle gelir; ötekiler genel ayarla çalmaya devam eder.</p></div>
+          <div><h3>Orijinal</h3><p>Tek dokunuşla şarkıyı Ses olmadan dinle, farkı duy. Panel kapanınca kendiliğinden biter.</p></div>
+          <div><h3>Canlı spektrum</h3><p>Üstteki resim o an duyduğun sesin kendisi; çizgi ekolayzerin gerçek eğrisi. Lo-fi'yi açınca tizlerin kesildiğini görürsün.</p></div>
+        </div>
+      </div>
+      <div class="pair">
+        <figure><div class="frame"><img loading="lazy" src="img/ses.webp" width="1440" height="900" alt="Ses paneli: canlı spektrum, efekt ön ayarları, hız, yankı, genişlik ve lo-fi sürgüleri."></div><figcaption class="cap">Ses paneli, Efektler sekmesi.</figcaption></figure>
+        <figure><div class="frame"><img loading="lazy" src="img/hizli-ses.webp" width="1178" height="816" alt="Hızlı ses paneli oynatıcı çubuğunun üstünde açık."></div><figcaption class="cap">Hızlı ses, oynatıcı çubuğunun üstünde.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="sayfa">
+      <div class="sec-h"><p class="eyebrow">Sayfa</p><h2>YouTube Music'in kendisi de <em>değişir.</em></h2></div>
+      <div class="split">
+        <figure><div class="frame"><img loading="lazy" src="img/sayfa.webp" width="1178" height="736" alt="YouTube Music ana sayfası AnersM ile: karşılama, haftanın günleri ve sağda sözler paneli."></div><figcaption class="cap">Ana sayfa, karşılama ve sözler paneli.</figcaption></figure>
+        <ul class="list">
+          <li><b>Karşılama</b><span>Ana sayfanın üstünde haftan, çalan şarkı ve kaldığın yer.</span></li>
+          <li><b>Sözler paneli</b><span>Albüm gezerken, arama yaparken sözler sayfanın yanında akar. <kbd>Alt</kbd> <kbd>L</kbd></span></li>
+          <li><b>Ara ve komut</b><span>Şarkı ara, sayfaya git, her ayarı yazarak değiştir. <kbd>Ctrl</kbd> <kbd>K</kbd></span></li>
+          <li><b>Şarkının rengi</b><span>Arayüzün tonu çalan şarkının kapağından gelir. Hep lacivert kalsın istersen tek ayar.</span></li>
+          <li><b>Mix</b><span>Şarkı biterken söner, yenisi yumuşakça girer; aradaki sessizlik atlanır.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="klavye">
+      <div class="sec-h"><p class="eyebrow">Klavye</p><h2>Her şey bir <em>tuş</em> uzakta.</h2></div>
+      <div class="keysheet">
+        <div><span><kbd>Alt</kbd><kbd>A</kbd></span>AnersM ekranını aç ya da kapat</div>
+        <div><span><kbd>Alt</kbd><kbd>S</kbd></span>Hızlı ses</div>
+        <div><span><kbd>Alt</kbd><kbd>L</kbd></span>Sözler paneli</div>
+        <div><span><kbd>Ctrl</kbd><kbd>K</kbd></span>Ara ve komut</div>
+        <div><span><kbd>E</kbd></span>Ses: ekolayzer ve efektler</div>
+        <div><span><kbd>G</kbd></span>Sahne</div>
+        <div><span><kbd>V</kbd></span>Karaoke</div>
+        <div><span><kbd>D</kbd></span>Ekran düzenini değiştir</div>
+        <div><span><kbd>T</kbd></span>Sözleri Türkçeye çevir</div>
+        <div><span><kbd>R</kbd></span>Satırı döngüye al</div>
+        <div><span><kbd>P</kbd></span>Mini pencere</div>
+        <div><span><kbd>Y</kbd></span>Replay</div>
+      </div>
+    </section>
+
+    <section id="kurulum">
+      <div class="sec-h"><p class="eyebrow">Kurulum</p><h2>Bir dakika, <em>beş adım.</em></h2></div>
+      <p class="sec-p">AnersM şimdilik Chrome Web Mağazası'nda yok; bu yüzden Chrome'un geliştirici moduyla kurulur.</p>
+      <ol class="steps">
+        <li><div><b>İndir ve kalıcı bir klasöre çıkar</b><p>Örneğin Belgeler içinde bir AnersM klasörü. Bu klasörü sonradan silme: Chrome eklentiyi oradan çalıştırır.</p><p class="file">AnersM-3.8.0.zip · sürüm 3.8.0 · 23 dosya · 540 KB<br>SHA-256: <code>8b6bbbe1581455423742ed23279f7659d890a3f298ea4393a323996ec8f187e0</code></p><div class="row"><button type="button" class="btn gold sm" data-dl>AnersM 3.8'i indir</button><span class="dl-msg" role="status"></span></div></div></li>
+        <li><div><b>Chrome'da uzantılar sayfasını aç</b><p>Adres çubuğuna şunu yaz:</p><div class="row"><code id="ext-url">chrome://extensions</code><button type="button" class="btn ghost sm" id="copy">Kopyala</button></div></div></li>
+        <li><div><b>Geliştirici modu'nu aç</b><p>Sayfanın sağ üst köşesindeki anahtar.</p></div></li>
+        <li><div><b>Paketlenmemiş öğe yükle</b><p>Düğmeye bas ve içinde manifest.json bulunan klasörü seç.</p></div></li>
+        <li><div><b>YouTube Music'i aç, bir şarkı başlat</b><p>Alttaki oynatıcı çubuğunda AnersM düğmesi belirir. Ona bas ya da <kbd>Alt</kbd> <kbd>A</kbd>. Sekme kurulumdan önce açıksa bir kez yenile.</p></div></li>
+      </ol>
+      <div class="callout"><b>Güncellerken "Kaldır" deme</b><p>Dinleme özetin, kendi eklediğin sözler ve ayarların eklentinin kimliğine, o da kurduğun klasöre bağlıdır. Yeni sürümde aynı klasörün içindekileri yenileriyle değiştir, uzantılar sayfasında AnersM kartındaki yenile düğmesine bas, YouTube Music sekmesini yenile. Kaldırıp yeniden kurarsan veriler boş başlar.</p></div>
+    </section>
+
+    <section id="acik">
+      <div class="sec-h"><p class="eyebrow">Açık konuşalım</p><h2>Ne yapar, ne <em>yapmaz.</em></h2></div>
+      <div class="cols">
+        <div><h3>Bilgisayarından çıkanlar</h3><ul>
+          <li>Söz bulmak için şarkı adı, sanatçı ve süre LRCLIB'e gider.</li>
+          <li>Çeviriyi açarsan söz metni Google Çeviri'ye gider. "Cihaz içi" seçilirse gitmez.</li>
+          <li>Başka hiçbir şey. AnersM'in sunucusu yok; Aners'e veri gitmez, analitik yok.</li>
+        </ul></div>
+        <div><h3>Yapmadıkları</h3><ul>
+          <li>Müzik indirmez, sesi kaydetmez.</li>
+          <li>Reklamlara dokunmaz.</li>
+          <li>YouTube Music dışında hiçbir sitede çalışmaz.</li>
+          <li>Dinleme özetin ve şarkıya özel seslerin bilgisayarında kalır.</li>
+        </ul></div>
+        <div><h3>Bilinen sınırlar</h3><ul>
+          <li>YouTube Music arayüzünü değiştirirse beğen, sıra ve cam tema gibi parçalar bozulabilir; ekran ve sözler çalışmaya devam eder.</li>
+          <li>Söz kapsamı LRCLIB arşivine bağlıdır.</li>
+          <li>3.8'in yenilikleri test sayfasında doğrulandı; gerçek sitede henüz görülmedi.</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <section id="surumler">
+      <div class="sec-h"><p class="eyebrow">Sürümler</p><h2>Son <em>beş</em> sürüm.</h2></div>
+      <div class="vers">
+        <div><b>3.8</b><p><strong>Ses 2.</strong> Oynatıcı çubuğunda hızlı ses, canlı spektrum ve sürüklenebilir ekolayzer eğrisi, Lo-fi ve Geniş sahne, şarkıya özel ses, Orijinal ile karşılaştırma.</p></div>
+        <div><b>3.7</b><p><strong>Efektler ve zemin rengi.</strong> Slowed + Reverb, Nightcore, 8D, Konser salonu; arayüzün tonu şarkının kapağından.</p></div>
+        <div><b>3.6</b><p><strong>Sözler paneli ve ekolayzer.</strong> Sözler YouTube Music sayfalarının yanında; beş bant ve gece modu.</p></div>
+        <div><b>3.5</b><p><strong>Rötuş.</strong> 3.4 gerçek YouTube Music'te görüldü; zayıf kalan yerler düzeltildi, karşılama canlandı.</p></div>
+        <div><b>3.4</b><p><strong>Ara ve komut.</strong> Ctrl+K ile her şey, şarkının vurgu rengi, canlı karşılama.</p></div>
+      </div>
+    </section>
+
+    <div class="end">
+      <h2>Bir şarkı aç.<br><em>Gerisi sahnede.</em></h2>
+      <div class="cta"><button type="button" class="btn gold" data-dl>AnersM 3.8'i indir <small>zip · 540 KB</small></button><a class="btn ghost" href="#kurulum">Nasıl kurulur</a></div>
+      <p class="dl-msg" role="status"></p>
+    </div>
+  </main>
+
+  <footer>
+    <p>AnersM, bir Aners projesidir. Aners · AI Technologies</p>
+    <p>Sürüm 3.8.0</p>
+    <p>Bağımsızdır; Google ya da YouTube ile bağlantısı yoktur. YouTube Music, Google LLC'nin ticari markasıdır.</p>
+  </footer>
+</div>
+
+<script>
+/* ===== the sound chain: copied by the site's build from the extension (content/09t-sound.js), unchanged ===== */
+const EQ_FREQS = [60, 230, 910, 3600, 12000];
+const EQ_LABELS = ['60', '230', '910', '3,6k', '12k'];
+const EQ_PRESETS = {
+  flat: ['Düz', [0, 0, 0, 0, 0]],
+  bass: ['Bas', [6, 3, 0, 0, 1]],
+  vocal: ['Vokal', [-2, -1, 3, 4, 1]],
+  bright: ['Parlak', [0, 0, 0, 3, 5]],
+  warm: ['Sıcak', [4, 2, 0, -1, -2]],
+  small: ['Küçük hoparlör', [5, 4, 1, 2, 0]]
+};
+const FX_PRESETS = {
+  off: ['Yok', { speed: 1, pitchLock: true, reverb: 0, pan8d: false, width: 1, lofi: 0 }],
+  slowed: ['Slowed + Reverb', { speed: 0.85, pitchLock: false, reverb: 0.45, pan8d: false, width: 1, lofi: 0 }],
+  fast: ['Nightcore', { speed: 1.25, pitchLock: false, reverb: 0, pan8d: false, width: 1, lofi: 0 }],
+  lofi: ['Lo-fi', { speed: 0.92, pitchLock: false, reverb: 0.2, pan8d: false, width: 0.85, lofi: 0.7 }],
+  eightd: ['8D', { speed: 1, pitchLock: true, reverb: 0.25, pan8d: true, width: 1, lofi: 0 }],
+  hall: ['Konser salonu', { speed: 1, pitchLock: true, reverb: 0.5, pan8d: false, width: 1, lofi: 0 }],
+  wide: ['Geniş sahne', { speed: 1, pitchLock: true, reverb: 0.1, pan8d: false, width: 1.5, lofi: 0 }]
+};
+/** Everything that makes up "the sound": the keys a song can remember for itself. */
+const SND_KEYS = ['eq', 'eqBands', 'night', 'speed', 'pitchLock', 'reverb', 'pan8d', 'width', 'lofi'];
+/** A hall, generated: stereo noise dying away over ~2.6 s (fixed seed, so it is the same hall every time). */
+function reverbIR(ctx, seconds = 2.6) {
+  const n = Math.floor(ctx.sampleRate * seconds), buf = ctx.createBuffer(2, n, ctx.sampleRate);
+  let seed = 20261112;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 * 2 - 1; };
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < n; i++) { const t = i / n; d[i] = rnd() * Math.pow(1 - t, 3.2) * (i < 480 ? i / 480 : 1); }
+  }
+  return buf;
+}
+/** A vinyl surface for Lo-fi, generated: a faint hiss with sparse soft crackles (fixed seed; loops every 4 s). */
+function vinylNoise(ctx, seconds = 4) {
+  const sr = ctx.sampleRate, n = Math.floor(sr * seconds), buf = ctx.createBuffer(2, n, sr);
+  let seed = 3808;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const L = buf.getChannelData(0), R = buf.getChannelData(1);
+  for (const d of [L, R]) { let lp = 0; for (let i = 0; i < n; i++) { lp += ((rnd() * 2 - 1) - lp) * 0.25; d[i] = lp * 0.006; } }
+  const count = Math.floor(seconds * 7);                // about seven crackles a second, anywhere between the ears
+  for (let k = 0; k < count; k++) {
+    const at = Math.floor(rnd() * (n - 400)), amp = 0.02 + rnd() * rnd() * 0.12, pan = rnd(), len = 30 + Math.floor(rnd() * 120), sign = rnd() < 0.5 ? -1 : 1;
+    for (let i = 0; i < len; i++) {
+      const v = sign * amp * Math.exp(-i / (len / 5)) * (i % 2 ? -0.6 : 1);
+      L[at + i] += v * (1 - pan * 0.7); R[at + i] += v * (0.3 + pan * 0.7);
+    }
+  }
+  return buf;
+}
+/** Gentle tape saturation: tanh, scaled so full level stays full level. */
+function lofiCurve(k = 1.6, n = 1024) {
+  const c = new Float32Array(n), t = Math.tanh(k);
+  for (let i = 0; i < n; i++) c[i] = Math.tanh(k * (i / (n - 1) * 2 - 1)) / t;
+  return c;
+}
+/** One equaliser band on any context (the chain and the drawn curve share this, so the picture is the sound). */
+function eqBand(ctx, i) {
+  const b = ctx.createBiquadFilter(), last = EQ_FREQS.length - 1;
+  b.type = i === 0 ? 'lowshelf' : i === last ? 'highshelf' : 'peaking';
+  // the two shelves turn a little inside their labelled frequency, so 60 Hz and 12 kHz get (nearly) the whole gain
+  b.frequency.value = i === 0 ? 120 : i === last ? 7000 : EQ_FREQS[i]; b.Q.value = 0.9; b.gain.value = 0;
+  return b;
+}
+/** Stereo width as two mixing gains [same side, other side]: 1 → [1, 0] (as recorded), 0 → [.5, .5] (mono), above 1 the sides grow. */
+function widthGains(w) { return [(1 + w) / 2, (1 - w) / 2]; }
+/** Lo-fi amount (0…1) → filter corners (Hz), tape wobble depths (s) and the level of the vinyl surface. */
+function lofiParams(a) {
+  return { hp: 20 * Math.pow(170 / 20, a), lp: 16000 * Math.pow(3400 / 16000, a), wow: 0.0011 * a, flutter: 0.00006 * a, noise: 0.5 * a };
+}
+/** Build the chain on any (offline or live) context. */
+function buildSoundChain(ctx) {
+  const input = ctx.createGain(), pre = ctx.createGain();
+  input.connect(pre);
+  const bands = EQ_FREQS.map((f, i) => eqBand(ctx, i));
+  let last = pre;
+  for (const b of bands) { last.connect(b); last = b; }
+  // width: left and right are mixed across (mid/side). A mono song is first spread to both sides, so it never loses one.
+  const st = ctx.createGain(), split = ctx.createChannelSplitter(2), merge = ctx.createChannelMerger(2);
+  st.channelCount = 2; st.channelCountMode = 'explicit'; st.channelInterpretation = 'speakers';
+  const ll = ctx.createGain(), rr = ctx.createGain(), lr = ctx.createGain(), rl = ctx.createGain();
+  lr.gain.value = 0; rl.gain.value = 0;
+  last.connect(st); st.connect(split);
+  split.connect(ll, 0); ll.connect(merge, 0, 0);
+  split.connect(rl, 1); rl.connect(merge, 0, 0);
+  split.connect(rr, 1); rr.connect(merge, 0, 1);
+  split.connect(lr, 0); lr.connect(merge, 0, 1);
+  last = merge;
+  // lo-fi beside the straight path (0 = the straight path alone): band-limit → soft saturation → a delay that wobbles like tape
+  const lfDry = ctx.createGain(), lfWet = ctx.createGain(), lfOut = ctx.createGain();
+  const lfHp = ctx.createBiquadFilter(), lfLp = ctx.createBiquadFilter(), sat = ctx.createWaveShaper(), trim = ctx.createGain(), tape = ctx.createDelay(0.1);
+  lfHp.type = 'highpass'; lfHp.frequency.value = 20; lfHp.Q.value = 0.6;
+  lfLp.type = 'lowpass'; lfLp.frequency.value = 16000; lfLp.Q.value = 0.6;
+  sat.curve = lofiCurve(); sat.oversample = '2x'; trim.gain.value = 0.72; tape.delayTime.value = 0.012; lfWet.gain.value = 0;
+  const wow = ctx.createOscillator(), wowGain = ctx.createGain(), flut = ctx.createOscillator(), flutGain = ctx.createGain();
+  wow.frequency.value = 0.55; flut.frequency.value = 6.3; wowGain.gain.value = 0; flutGain.gain.value = 0;
+  wow.connect(wowGain); wowGain.connect(tape.delayTime); flut.connect(flutGain); flutGain.connect(tape.delayTime); wow.start(); flut.start();
+  last.connect(lfDry); lfDry.connect(lfOut);
+  last.connect(lfHp); lfHp.connect(lfLp); lfLp.connect(sat); sat.connect(trim); trim.connect(tape); tape.connect(lfWet); lfWet.connect(lfOut);
+  const noise = ctx.createBufferSource(), noiseGain = ctx.createGain();
+  noise.buffer = vinylNoise(ctx); noise.loop = true; noiseGain.gain.value = 0; noise.connect(noiseGain); noiseGain.connect(lfOut); noise.start();
+  last = lfOut;
+  // reverb: a send beside the straight path (0 = no reverb at all), its top end softened like a real room
+  const mix = ctx.createGain(), send = ctx.createGain(), conv = ctx.createConvolver(), soft = ctx.createBiquadFilter();
+  send.gain.value = 0; conv.buffer = reverbIR(ctx); soft.type = 'lowpass'; soft.frequency.value = 6500;
+  last.connect(mix);
+  last.connect(send); send.connect(conv); conv.connect(soft); soft.connect(mix);
+  // "8D": a very slow oscillator moves the pan; with its depth at 0 the panner sits in the middle and changes nothing
+  const pan = ctx.createStereoPanner(), lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+  lfo.type = 'sine'; lfo.frequency.value = 0.11; lfoGain.gain.value = 0;
+  lfo.connect(lfoGain); lfoGain.connect(pan.pan); lfo.start();
+  mix.connect(pan);
+  last = pan;
+  // night mode in parallel with the straight path, so switching it is a crossfade and never a click
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -30; comp.knee.value = 22; comp.ratio.value = 4; comp.attack.value = 0.012; comp.release.value = 0.28;
+  const wet = ctx.createGain(), dry = ctx.createGain(), main = ctx.createGain(), byp = ctx.createGain(), output = ctx.createGain();
+  wet.gain.value = 0; dry.gain.value = 1;
+  last.connect(dry); dry.connect(main);
+  last.connect(comp); comp.connect(wet); wet.connect(main);
+  main.connect(output);
+  // "Orijinal": the untouched song straight to the end, crossfaded with everything above
+  byp.gain.value = 0; input.connect(byp); byp.connect(output);
+  return { input, output, bands, pre, comp, wet, dry, send, pan, lfoGain, main, byp,
+    width: { ll, rr, lr, rl }, lofi: { dry: lfDry, wet: lfWet, hp: lfHp, lp: lfLp, wow: wowGain, flutter: flutGain, noise: noiseGain } };
+}
+const NIGHT_GAIN = 0.85;
+/** Pre-gain (dB) that keeps the loudest boost from clipping: the largest positive band gain, taken back in full. */
+function eqPreamp(gains) { return -Math.max(0, ...gains); }
+/** Room (dB) for a widened stage: a hard-panned instrument grows by (1 + w) / 2. */
+function widthPreamp(w) { return w > 1 ? -20 * Math.log10((1 + w) / 2) : 0; }
+
+/* ===== a short loop, made here: four bars at 84 bpm (keys, bass, drums, a small tune), rendered once and then looped ===== */
+async function renderLoop(sr) {
+  const beat = 60 / 84, len = 16 * beat;
+  const ctx = new OfflineAudioContext(2, Math.ceil(len * sr), sr);
+  const bus = ctx.createGain(); bus.gain.value = 0.9; bus.connect(ctx.destination);
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const tone = (m, t, dur, type, level, pan) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner();
+    o.type = type; o.frequency.value = hz(m); p.pan.value = pan;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(level, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(p); p.connect(bus); o.start(t); o.stop(t + dur + 0.02);
+  };
+  const nb = ctx.createBuffer(1, sr, sr), nd = nb.getChannelData(0);
+  let seed = 7;
+  for (let i = 0; i < sr; i++) { seed = (seed * 16807) % 2147483647; nd[i] = seed / 2147483647 * 2 - 1; }
+  const hit = (t, dur, level, type, freq, pan) => {
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner();
+    s.buffer = nb; f.type = type; f.frequency.value = freq; p.pan.value = pan;
+    g.gain.setValueAtTime(level, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(p); p.connect(bus); s.start(t, (t * 0.37) % 0.5); s.stop(t + dur + 0.02);
+  };
+  const kick = t => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.11);
+    g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.32);
+  };
+  const chords = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 64]], bass = [45, 41, 36, 43];
+  const tune = [[76, 0], [72, 1], [71, 1.5], [67, 2.5], [69, 4], [72, 5], [76, 6.5], [74, 8], [71, 9], [67, 10.5], [69, 12], [71, 13], [74, 13.5], [72, 14.5]];
+  chords.forEach((ch, b) => {
+    const t0 = b * 4 * beat;
+    for (const [at, d] of [[0, 2.4], [2.5, 1.3]]) ch.forEach((m, i) => {
+      tone(m, t0 + at * beat + i * 0.014, d * beat, 'triangle', 0.085, (i - 1.5) * 0.5);
+      tone(m + 12, t0 + at * beat + i * 0.014, d * beat * 0.5, 'sine', 0.028, (1.5 - i) * 0.5);
+    });
+    for (const [at, d] of [[0, 1.4], [1.5, 0.45], [2, 1.7]]) tone(bass[b], t0 + at * beat, d * beat, 'sine', 0.34, 0);
+    for (const at of [0, 2, 2.75]) kick(t0 + at * beat);
+    for (const at of [1, 3]) hit(t0 + at * beat, 0.16, 0.16, 'bandpass', 1900, 0.1);
+    for (let k = 0; k < 8; k++) hit(t0 + k * 0.5 * beat, 0.05, k % 2 ? 0.035 : 0.06, 'highpass', 7500, k % 2 ? 0.45 : -0.45);
+  });
+  for (const [m, at] of tune) tone(m, at * beat, 0.9 * beat, 'sine', 0.07, 0.35);
+  return ctx.startRendering();
+}
+
+/* ===== the instrument ===== */
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const F0 = 28, F1 = 18000, DB = 15, BARS = 64, PTS = 80;
+const Demo = {
+  ctx: null, chain: null, src: null, an: null, data: null, buf: null, playing: false, loading: false,
+  st: { eq: 'flat', bands: [0, 0, 0, 0, 0], fx: 'off', off: false },
+  bars: new Float32Array(BARS), curve: new Float32Array(PTS), target: new Float32Array(PTS), model: null, raf: 0, gKey: '',
+  gains() { return this.st.eq === 'custom' ? this.st.bands : EQ_PRESETS[this.st.eq][1]; },
+  fx() { return FX_PRESETS[this.st.fx][1]; },
+  async toggle() {
+    if (this.loading) return;
+    if (this.playing) { try { this.src.stop(); } catch (e) { /* already stopped */ } this.src = null; this.playing = false; this.apply(); this.paint(); return; }
+    this.loading = true;
+    try {
+      if (!this.ctx) {
+        this.ctx = new AudioContext();
+        this.ctx.resume();
+        $('st').textContent = 'Döngü hazırlanıyor…';
+        this.buf = await renderLoop(this.ctx.sampleRate);
+        this.chain = buildSoundChain(this.ctx);
+        this.an = this.ctx.createAnalyser();
+        this.an.fftSize = 4096; this.an.smoothingTimeConstant = 0.78; this.an.minDecibels = -92; this.an.maxDecibels = -12;
+        this.data = new Uint8Array(this.an.frequencyBinCount);
+        this.chain.output.connect(this.an);
+        this.chain.output.connect(this.ctx.destination);
+      }
+      await this.ctx.resume();
+      this.src = this.ctx.createBufferSource();
+      this.src.buffer = this.buf; this.src.loop = true;
+      this.src.connect(this.chain.input);
+      this.src.start();
+      this.playing = true;
+      this.apply(true);
+    } catch (e) { $('st').textContent = 'Bu tarayıcıda ses başlatılamadı.'; this.loading = false; return; }
+    this.loading = false;
+    this.paint();
+  },
+  /* the same mapping the extension's Sound.apply() uses */
+  apply(now) {
+    const c = this.chain;
+    if (!c) return;
+    const t = this.ctx.currentTime, tc = now ? 0.001 : 0.06, g = this.gains(), fx = this.fx(), w = fx.width, L = lofiParams(fx.lofi), lo = fx.lofi > 0, off = this.st.off;
+    const to = (p, v, k = tc) => p.setTargetAtTime(v, t, k);
+    c.bands.forEach((b, i) => to(b.gain, g[i]));
+    const [same, other] = widthGains(w);
+    to(c.width.ll.gain, same); to(c.width.rr.gain, same); to(c.width.lr.gain, other); to(c.width.rl.gain, other);
+    to(c.lofi.dry.gain, lo ? 0 : 1); to(c.lofi.wet.gain, lo ? 1 : 0);
+    to(c.lofi.hp.frequency, L.hp); to(c.lofi.lp.frequency, L.lp); to(c.lofi.wow.gain, L.wow, 0.3); to(c.lofi.flutter.gain, L.flutter, 0.3);
+    to(c.lofi.noise.gain, lo && this.playing && !off ? L.noise : 0, 0.12);
+    to(c.pre.gain, Math.pow(10, (eqPreamp(g) + widthPreamp(w)) / 20));
+    to(c.send.gain, fx.reverb * 0.9);
+    to(c.lfoGain.gain, fx.pan8d ? 0.85 : 0, 0.4);
+    to(c.byp.gain, off ? 1 : 0, 0.03); to(c.main.gain, off ? 0 : 1, 0.03);
+    if (this.src) this.src.playbackRate.setTargetAtTime(off ? 1 : fx.speed, t, 0.08);
+  },
+  label() {
+    const parts = [];
+    if (this.st.eq === 'custom') parts.push('Özel'); else if (this.st.eq !== 'flat') parts.push(EQ_PRESETS[this.st.eq][0]);
+    if (this.st.fx !== 'off') parts.push(FX_PRESETS[this.st.fx][0]);
+    return parts.join(' · ') || 'Düz';
+  },
+  paint() {
+    $('play').setAttribute('aria-pressed', this.playing);
+    $('orig').setAttribute('aria-pressed', this.st.off);
+    for (const b of $('eq').children) { b.setAttribute('aria-pressed', b.dataset.v === this.st.eq); if (b.dataset.v === 'custom') b.hidden = this.st.eq !== 'custom'; }
+    for (const b of $('fx').children) b.setAttribute('aria-pressed', b.dataset.v === this.st.fx);
+    $('st').textContent = this.st.off && this.playing ? 'Orijinal dinleniyor' : this.playing ? this.label() + ' · çalıyor' : this.ctx ? this.label() + ' · durdu' : this.label() === 'Düz' ? "Dinle'ye bas: kısa bir döngü çalar" : this.label() + " · Dinle'ye bas";
+    this.kick();
+  },
+  set(patch) { Object.assign(this.st, patch, { off: patch.off === undefined ? false : patch.off }); this.apply(); this.paint(); },
+  freq(x) { return F0 * Math.pow(F1 / F0, x); },
+  response(g) {
+    const key = g.join(',');
+    if (key === this.gKey) return;
+    this.gKey = key;
+    if (!this.model) {
+      const ctx = new OfflineAudioContext(1, 1, 48000);
+      this.model = { bands: EQ_FREQS.map((f, i) => eqBand(ctx, i)), f: Float32Array.from({ length: PTS }, (_, i) => this.freq(i / (PTS - 1))), mag: new Float32Array(PTS), ph: new Float32Array(PTS) };
+    }
+    const m = this.model;
+    this.target.fill(0);
+    m.bands.forEach((b, i) => { b.gain.value = g[i]; b.getFrequencyResponse(m.f, m.mag, m.ph); for (let k = 0; k < PTS; k++) this.target[k] += 20 * Math.log10(Math.max(1e-6, m.mag[k])); });
+  },
+  kick() { if (!this.raf) this.raf = requestAnimationFrame(() => this.frame()); },
+  frame() {
+    this.raf = 0;
+    if (document.hidden) return;
+    this.response(this.st.off ? [0, 0, 0, 0, 0] : this.gains());
+    let moving = false;
+    for (let i = 0; i < PTS; i++) { const d = this.target[i] - this.curve[i]; if (Math.abs(d) > 0.02) { this.curve[i] += d * 0.22; moving = true; } else this.curve[i] = this.target[i]; }
+    if (this.playing && this.an) {
+      this.an.getByteFrequencyData(this.data);
+      const d = this.data, hzPer = this.ctx.sampleRate / this.an.fftSize;
+      for (let i = 0; i < BARS; i++) {
+        const lo = this.freq(i / BARS) / hzPer, hi = this.freq((i + 1) / BARS) / hzPer;
+        let m = 0;
+        if (hi - lo < 1.5) { const c = (lo + hi) / 2, k = Math.min(d.length - 2, Math.floor(c)); m = d[k] + (d[k + 1] - d[k]) * (c - k); }
+        else for (let k = Math.floor(lo); k < hi && k < d.length; k++) if (d[k] > m) m = d[k];
+        const v = m / 255;
+        this.bars[i] += (v - this.bars[i]) * (v > this.bars[i] ? 0.55 : 0.16);
+      }
+      moving = true;
+    } else for (let i = 0; i < BARS; i++) { this.bars[i] *= 0.86; if (this.bars[i] > 0.004) moving = true; else this.bars[i] = 0; }
+    this.draw();
+    if (moving) this.kick();
+  },
+  draw() {
+    const c = $('viz'), w = c.clientWidth, h = c.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    const x = c.getContext('2d'), a = '227,200,139', mid = h / 2, span = h / 2 - 12, off = this.st.off;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.clearRect(0, 0, w, h);
+    const fx = f => Math.log(f / F0) / Math.log(F1 / F0) * w, dy = db => mid - clamp(db, -DB, DB) / DB * span;
+    const bw = w / BARS, grad = x.createLinearGradient(0, h, 0, 0);
+    grad.addColorStop(0, `rgba(${a},.28)`); grad.addColorStop(0.7, `rgba(${a},.9)`);
+    x.fillStyle = grad;
+    for (let i = 0; i < BARS; i++) {
+      const v = this.bars[i];
+      if (v <= 0) continue;
+      const bh = Math.max(2, v * (h - 8));
+      x.beginPath();
+      if (x.roundRect) x.roundRect(i * bw + 1, h - bh, Math.max(1, bw - 2), bh, [2, 2, 0, 0]); else x.rect(i * bw + 1, h - bh, Math.max(1, bw - 2), bh);
+      x.fill();
+    }
+    x.lineWidth = 1; x.font = '500 10.5px Inter, sans-serif';
+    for (const db of [-12, -6, 0, 6, 12]) { x.strokeStyle = db === 0 ? 'rgba(243,235,221,.24)' : 'rgba(243,235,221,.07)'; x.beginPath(); x.moveTo(0, Math.round(dy(db)) + 0.5); x.lineTo(w, Math.round(dy(db)) + 0.5); x.stroke(); }
+    x.fillStyle = 'rgba(243,235,221,.38)';
+    for (const [f, t] of [[100, '100 Hz'], [1000, '1 kHz'], [10000, '10 kHz']]) { x.fillRect(Math.round(fx(f)), h - 6, 1, 6); x.fillText(t, fx(f) + 5, h - 4); }
+    const pts = [];
+    for (let i = 0; i < PTS; i++) pts.push([i / (PTS - 1) * w, dy(this.curve[i])]);
+    x.beginPath(); x.moveTo(0, mid); for (const p of pts) x.lineTo(p[0], p[1]); x.lineTo(w, mid); x.closePath();
+    x.fillStyle = `rgba(${a},${off ? 0.04 : 0.13})`; x.fill();
+    x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])));
+    x.lineWidth = 2.2; x.lineJoin = 'round'; x.strokeStyle = off ? 'rgba(243,235,221,.4)' : '#f3ebdd';
+    if (off) x.setLineDash([5, 5]);
+    x.shadowColor = `rgba(${a},.8)`; x.shadowBlur = off ? 0 : 12; x.stroke(); x.shadowBlur = 0; x.setLineDash([]);
+    if (!off) for (const f of EQ_FREQS) {
+      const px = fx(f), k = clamp(px / w * (PTS - 1), 0, PTS - 1), i0 = Math.floor(k), i1 = Math.min(PTS - 1, i0 + 1);
+      const py = dy(this.curve[i0] + (this.curve[i1] - this.curve[i0]) * (k - i0));
+      x.beginPath(); x.arc(px, py, 5, 0, Math.PI * 2); x.fillStyle = '#f3ebdd'; x.fill(); x.lineWidth = 2.2; x.strokeStyle = `rgb(${a})`; x.stroke();
+    }
+  },
+  init() {
+    const chip = (v, name) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = v; b.textContent = name; b.setAttribute('aria-pressed', 'false'); return b; };
+    for (const [k, p] of Object.entries(EQ_PRESETS)) $('eq').appendChild(chip(k, p[0]));
+    const own = chip('custom', 'Özel'); own.hidden = true; $('eq').appendChild(own);
+    for (const [k, p] of Object.entries(FX_PRESETS)) $('fx').appendChild(chip(k, p[0]));
+    $('eq').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b && b.dataset.v !== 'custom') this.set({ eq: b.dataset.v }); });
+    $('fx').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) this.set({ fx: b.dataset.v }); });
+    $('play').addEventListener('click', () => this.toggle());
+    $('orig').addEventListener('click', () => this.set({ off: !this.st.off }));
+    // the dots on the curve can be dragged, as in the extension
+    const c = $('viz');
+    let band = -1, last = null, r = null;
+    const put = e => { const v = Math.round(clamp((r.height / 2 - (e.clientY - r.top)) / (r.height / 2 - 12) * DB, -12, 12)); if (v !== last) { last = v; const g = this.gains().slice(); g[band] = v; this.set({ eq: 'custom', bands: g }); } };
+    c.addEventListener('pointerdown', e => {
+      r = c.getBoundingClientRect();
+      let best = -1, dist = 40;
+      EQ_FREQS.forEach((f, i) => { const d = Math.abs(Math.log(f / F0) / Math.log(F1 / F0) * r.width - (e.clientX - r.left)); if (d < dist) { dist = d; best = i; } });
+      if (best < 0) return;
+      band = best; last = null;
+      try { c.setPointerCapture(e.pointerId); } catch (e2) { /* ignore */ }
+      e.preventDefault(); put(e);
+    });
+    c.addEventListener('pointermove', e => { if (band >= 0) put(e); });
+    const end = () => { band = -1; };
+    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+    document.addEventListener('visibilitychange', () => this.kick());
+    window.addEventListener('resize', () => this.kick());
+    this.paint();
+  }
+};
+Demo.init();
+
+/* ===== the live stage and "Zemin rengi şarkıdan": the tone functions are the extension's own (content/09r-tint.js) ===== */
+function hsl2rgb(h, s, l) {
+  h = ((h % 1) + 1) % 1;
+  if (s === 0) return [l, l, l];
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const f = t => { t = ((t % 1) + 1) % 1; if (t < 1 / 6) return p + (q - p) * 6 * t; if (t < 1 / 2) return q; if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6; return p; };
+  return [f(h + 1 / 3), f(h), f(h - 1 / 3)];
+}
+function rgb2hsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (d < 1e-6) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h /= 6; if (h < 0) h += 1;
+  return [h, Math.min(1, s), l];
+}
+const NAVY = [[6, 10, 18], [11, 18, 32], [14, 23, 38], [16, 26, 43], [22, 34, 58], [27, 41, 68]];
+function toneShades(h, sat, toNavy) {
+  return NAVY.map(n => {
+    const [, s, l] = rgb2hsl(n[0], n[1], n[2]);
+    // greens and yellows look brighter than blue at the same lightness: hold them a little darker
+    const dim = h > 0.12 && h < 0.5 ? 0.86 : 1;
+    const c = hsl2rgb(h, Math.min(1, s * sat), l * dim).map(v => v * 255);
+    return c.map((v, i) => Math.round(v * (1 - toNavy) + n[i] * toNavy));
+  });
+}
+const SONGS = {
+  kuzey: { t: 'Kuzey Rüzgârı', a: 'Ozan Ay — Kuzey', hue: null, c: ['#2f7fe0', '#7fdcf0', '#14326e', '#e8f6ff'],
+    l: ['Kuzeyden bir rüzgâr eser', 'Camlarda buğu, sokakta kimse yok', 'Adını yazarım buğuya', 'Silinir, yine yazarım', 'Bu şehir uyur, ben uyumam', 'Rüzgâr bilir nereye gittiğini'] },
+  gece: { t: 'Gece Yarısı Treni', a: 'Deniz Kara — Liman Işıkları', hue: 338 / 360, acc: [255, 122, 92], c: ['#ff6a3d', '#ffd24a', '#5a1688', '#b23ad6'],
+    l: ['Gece yarısı treni geçer limandan', 'Işıklar söner birer birer', 'Sen yoksun diye susmuyor şehir', 'Rüzgâr adını fısıldar', 'Kalbim bir istasyon gibi bekler', 'Gelmeyen yolcuları'] },
+  mavi: { t: 'Mavi Saat', a: 'Lale Su — Sabah', hue: 158 / 360, acc: [72, 200, 130], c: ['#2fbf71', '#f2d94e', '#0c4a3a', '#ff7a59'],
+    l: ['Mavi saat çalar, sabah olur', 'Perdeden sızan ilk ışık', 'Çay demlenir, gün başlar', 'Dün gece çoktan uzakta', 'Pencereyi açarım, içeri sabah dolar', 'Bugün her şey yeniden'] }
+};
+const Live = {
+  el: $('live'), box: $('lines'), key: '', i: 0, n: 0,
+  /** The page's deep tone and accent for a song — the same six navy shades moved to the cover's hue, as the extension does. */
+  tone(song) {
+    const st = document.documentElement.style, names = ['--ink-0', '--ink-1', '--ink-2', '--ink-3', '--ink-4'];
+    if (song.hue == null) { for (const n of names) st.removeProperty(n); st.removeProperty('--acc'); return; }
+    const sh = toneShades(song.hue, 0.78, 0);
+    [sh[0], sh[1], sh[2], sh[4], sh[5]].forEach((c, k) => st.setProperty(names[k], `rgb(${c.join(',')})`));
+    const [h, sat] = rgb2hsl(song.acc[0], song.acc[1], song.acc[2]);
+    st.setProperty('--acc', `rgb(${hsl2rgb(h, clamp(sat, 0.42, 0.66), 0.74).map(v => Math.round(v * 255)).join(',')})`);
+  },
+  load(key) {
+    const s = SONGS[key];
+    this.key = key; this.i = 0; this.n = s.l.length;
+    $('lt').textContent = s.t; $('la').textContent = s.a;
+    this.box.textContent = '';
+    for (const line of s.l) { const p = document.createElement('p'); p.textContent = line; this.box.appendChild(p); }
+    s.c.forEach((c, k) => this.el.style.setProperty('--c' + (k + 1), c));
+    for (const b of $('songs').children) b.setAttribute('aria-pressed', b.dataset.song === key);
+    this.tone(s);
+    this.paint();
+  },
+  paint() {
+    const ps = this.box.children, on = ps[this.i];
+    for (let k = 0; k < ps.length; k++) { ps[k].classList.toggle('on', k === this.i); ps[k].style.setProperty('--d', Math.min(3, Math.abs(k - this.i))); }
+    this.box.style.transform = `translateY(${-(on.offsetTop + on.offsetHeight / 2)}px)`;
+    this.el.style.setProperty('--p', (this.i + 1) / this.n);
+  },
+  init() {
+    for (const [k, s] of Object.entries(SONGS)) {
+      const b = document.createElement('button'), i = document.createElement('i'), tx = document.createElement('span'), t = document.createElement('b'), a = document.createElement('small');
+      b.type = 'button'; b.className = 'song'; b.dataset.song = k; b.setAttribute('aria-pressed', 'false');
+      i.style.setProperty('--s1', s.c[0]); i.style.setProperty('--s2', s.c[1]); i.style.setProperty('--s3', s.c[2]);
+      t.textContent = s.t; a.textContent = s.a.split(' — ')[0];
+      tx.append(t, a); b.append(i, tx); $('songs').appendChild(b);
+    }
+    $('songs').addEventListener('click', e => { const b = e.target.closest('.song'); if (b && b.dataset.song !== this.key) this.load(b.dataset.song); });
+    // the stage's clock: one CSS animation; each of its iterations is the next line
+    this.el.addEventListener('animationiteration', e => { if (e.animationName === 'tick') { this.i = (this.i + 1) % this.n; this.paint(); } });
+    $('lplay').addEventListener('click', () => { const on = this.el.classList.toggle('paused'); $('lplay').setAttribute('aria-pressed', !on); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { for (const e of es) this.el.classList.toggle('away', !e.isIntersecting); }).observe(this.el);
+    window.addEventListener('resize', () => this.paint());
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.paint());
+    this.load('kuzey');
+  }
+};
+Live.init();
+
+/* ===== scenes: the caption nearest the middle of the window chooses the picture ===== */
+(() => {
+  const scenes = document.querySelector('.scenes'), beats = [...scenes.querySelectorAll('.beat')], shots = [...scenes.querySelectorAll('.screen img')];
+  if (!('IntersectionObserver' in window)) return;
+  scenes.classList.add('js');
+  const io = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) {
+      const i = beats.indexOf(e.target);
+      beats.forEach((b, k) => b.classList.toggle('on', k === i));
+      shots.forEach((s, k) => s.classList.toggle('on', k === i));
+    }
+  }, { rootMargin: '-46% 0px -46% 0px' });
+  beats.forEach(b => io.observe(b));
+})();
+
+/* ===== the download =====
+   The page cannot serve an archive, so it packs one: the extension's files are published beside this page as what they
+   are (scripts, styles, fonts, icons), each is fetched and checked against its SHA-256 below, and the zip is written
+   here in the viewer's browser, then handed over through the host's own save prompt. */
+const PKG = [];
+const DIRECT = "AnersM-3.8.0.zip";      // a real file beside the page, where the host can serve one
+(() => {
+  const FILE = 'AnersM-3.8.0.zip';
+  const api = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+  let zip = null, busy = false;
+  const say = t => document.querySelectorAll('.dl-msg').forEach(el => { el.textContent = t; });
+  const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = crcT[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const deflate = async u8 => {
+    if (typeof CompressionStream !== 'function') return null;
+    try { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); } catch (e) { return null; }
+  };
+  /** A plain zip (deflate where the browser offers it, stored otherwise), names in UTF-8. */
+  async function makeZip(entries) {
+    const enc = new TextEncoder(), parts = [], central = [], TIME = (19 << 11) | (17 << 5), DATE = ((2026 - 1980) << 9) | (12 << 5) | 2;
+    let offset = 0;
+    for (const e of entries) {
+      const name = enc.encode(e.name), crc = crc32(e.data);
+      let body = await deflate(e.data), method = 8;
+      if (!body || body.length >= e.data.length) { body = e.data; method = 0; }
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, method, true); lh.setUint16(10, TIME, true); lh.setUint16(12, DATE, true);
+      lh.setUint32(14, crc, true); lh.setUint32(18, body.length, true); lh.setUint32(22, e.data.length, true); lh.setUint16(26, name.length, true);
+      parts.push(lh.buffer, name, body);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, method, true); ch.setUint16(12, TIME, true); ch.setUint16(14, DATE, true);
+      ch.setUint32(16, crc, true); ch.setUint32(20, body.length, true); ch.setUint32(24, e.data.length, true); ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+      central.push(ch.buffer, name);
+      offset += 30 + name.length + body.length;
+    }
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+    end.setUint32(12, central.reduce((n, p) => n + p.byteLength, 0), true); end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, end.buffer], { type: 'application/zip' });
+  }
+  async function pack() {
+    if (zip) return zip;
+    const files = await Promise.all(PKG.map(async f => {
+      const r = await fetch(f.u);
+      if (!r.ok) throw new Error('fetch');
+      const data = new Uint8Array(await r.arrayBuffer());
+      const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', data))].map(b => b.toString(16).padStart(2, '0')).join('');
+      if (sum !== f.h) throw Object.assign(new Error('checksum'), { code: 'mismatch' });
+      return { name: f.p, data };
+    }));
+    zip = await makeZip(files);
+    return zip;
+  }
+  async function go() {
+    if (busy) return;
+    if (DIRECT) { const a = document.createElement('a'); a.href = DIRECT; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); say('İndirme başladı. Sıradaki adım: zip\'i kalıcı bir klasöre çıkar.'); return; }
+    busy = true;
+    say('Paket hazırlanıyor…');
+    try {
+      const d = await api;
+      if (!d) { say('Bu görünümde dosya kaydedilemiyor. Sayfayı bilgisayarda, tarayıcıda açıp yeniden dene.'); return; }
+      await d.save({ filename: FILE, data: await pack() });
+      say('İndirildi. Sıradaki adım: zip\'i kalıcı bir klasöre çıkar.');
+    } catch (e) {
+      const c = e && e.code;
+      say(c === 'declined' ? 'İndirme iptal edildi.'
+        : c === 'mismatch' ? 'Paket doğrulanamadı; indirme durduruldu. Sayfayı yenileyip yeniden dene.'
+        : c === 'rate_limited' ? 'Açık bir indirme penceresi var; onu yanıtla ya da biraz sonra yeniden dene.'
+        : c === 'host_unavailable' ? 'Bu uygulama dosya kaydedemiyor. Sayfayı bilgisayarda, tarayıcıda aç.'
+        : c === 'unavailable' || c === 'not_granted' || c === 'capability_disabled' || c === 'capability_removed' ? 'Bu görünümde dosya kaydedilemiyor. Sayfayı bilgisayarda, tarayıcıda açıp yeniden dene.'
+        : 'İndirilemedi. Biraz sonra yeniden dene.');
+    } finally { busy = false; }
+  }
+  for (const b of document.querySelectorAll('[data-dl]')) b.addEventListener('click', go);
+  // copy the extensions address
+  const copy = $('copy');
+  copy.addEventListener('click', async () => {
+    const text = $('ext-url').textContent;
+    try { await navigator.clipboard.writeText(text); copy.textContent = 'Kopyalandı'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($('ext-url')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); copy.textContent = 'Seçildi: Ctrl+C'; }
+    setTimeout(() => { copy.textContent = 'Kopyala'; }, 2200);
+  });
+})();
+</script>
+
+</body>
+</html>
