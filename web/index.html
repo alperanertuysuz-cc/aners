@@ -130,7 +130,13 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 .ctl button{width:42px;height:42px;border:3px solid var(--ink);border-radius:13px;background:var(--paper);box-shadow:0 4px 0 var(--ink);font-family:"Paytone One",sans-serif;font-size:15px;padding:0;display:grid;place-items:center}
 .ctl button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .ctl svg{width:20px;height:20px}
-.feed{position:absolute;top:calc(66px + var(--st));left:calc(10px + var(--sl));width:min(310px,62vw);display:flex;flex-direction:column;gap:5px}
+.mis{position:absolute;top:calc(64px + var(--st));left:calc(10px + var(--sl));width:min(250px,56vw);background:rgba(246,235,207,.93);border:2.5px solid var(--ink);border-radius:11px;padding:4px 9px;font-size:12px;line-height:1.5;font-weight:800;pointer-events:none}
+.mis div{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.mis span{overflow:hidden;text-overflow:ellipsis}.mis b{color:#8c5a00;font-variant-numeric:tabular-nums}
+.spect .mis{display:none}
+.srow{display:flex;align-items:center;gap:9px;width:100%;padding:6px 4px;border:0;border-bottom:2px dashed rgba(20,17,13,.18);background:transparent;text-align:left;font:800 14px Nunito,sans-serif}
+.srow:hover{background:var(--paper2)}.srow .fl{width:28px;height:28px}.srow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow em{font-style:normal;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--ink);color:var(--paper)}.srow em.g{background:var(--green)}.srow em.b{background:#2f6bcf}.srow i.n{font-style:normal;width:20px;opacity:.6}.srow b{font-variant-numeric:tabular-nums}
+.dom{cursor:pointer}
+.feed{position:absolute;top:calc(134px + var(--st));left:calc(10px + var(--sl));width:min(310px,62vw);display:flex;flex-direction:column;gap:5px}
 .feed div{align-self:flex-start;background:rgba(20,17,13,.84);color:var(--paper);border-left:5px solid #8fa3ad;border-radius:4px 10px 10px 4px;padding:5px 10px;font-size:13px;animation:fin .25s ease-out;transition:opacity .5s}
 .feed div.good{border-color:#7fd08f}.feed div.bad{border-color:var(--red)}
 .feed div.out{opacity:0}
@@ -189,7 +195,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 }
 @media (max-width:620px) and (orientation:portrait){
   #hud .top{flex-wrap:wrap}.dom{order:3;flex-basis:100%;max-width:none;margin:2px 0 0;height:18px}
-  .chip{flex:1}.feed{top:calc(92px + var(--st))}.clock{top:calc(88px + var(--st));font-size:14px}.miniBox{top:calc(100% + 36px)}
+  .chip{flex:1}.mis{top:calc(90px + var(--st))}.feed{top:calc(160px + var(--st))}.clock{top:calc(88px + var(--st));font-size:14px}.miniBox{top:calc(100% + 36px)}
   #hud .bottom{flex-wrap:wrap}
   .card{order:-1;width:100%;margin-left:66px}
   .lcol{position:absolute;left:calc(10px + var(--sl));bottom:calc(84px + var(--sb))}
@@ -199,6 +205,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 @media (max-height:480px){
   .tag{margin:8px 0 12px}.col{gap:8px}.btn.big{min-height:44px;font-size:17px}.btn{min-height:40px}
   .logo{font-size:clamp(40px,15vh,80px)}
+  .mis div:nth-child(n+2){display:none}.feed{top:calc(96px + var(--st))}
   .looks canvas{width:48px;height:48px}.panel{padding:14px}.panel h2{font-size:22px}.trow{padding:5px 0}
   .pickBox{padding:8px 12px}.pickHead .fl{width:40px;height:40px}.pickRow{margin-top:7px}
   .card{width:214px;padding:5px 9px}.card .btn{margin-top:5px;min-height:30px}.card #cGather{margin-top:5px;min-height:28px}.brow{margin-top:5px}.brow button{min-height:26px;padding:3px 0}.card .bar{height:7px}.card .fl{width:30px;height:30px}.card .ln{margin-top:4px}.hint{font-size:13px;padding:6px 12px}
@@ -222,6 +229,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
     </div><div class="miniBox hidden" id="miniBox" title="Mini harita"><canvas id="mini"></canvas><i id="miniV"></i></div></div>
   </div>
   <b class="clock hidden" id="clock"></b>
+  <div class="mis" id="mis" title="Görevler: tamamlayınca altın kazanırsın"></div>
   <div class="feed" id="feed"></div>
   <div class="bottom">
     <div class="hintRow"><div class="hint hidden" id="hint"></div></div>
@@ -265,7 +273,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
     <a class="btn" id="bApk" href="topyekun.apk" download>Android APK indir</a>
     <button class="btn sm" id="bMute" style="align-self:center"></button>
   </div>
-  <div class="foot" id="foot">Aners · Topyekûn 2.0</div>
+  <div class="foot" id="foot">Aners · Topyekûn 2.1</div>
 </div>
 
 <div id="maps" class="screen dim">
@@ -283,6 +291,9 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
       <li><b>Komşuluk şart.</b> Saldırı, senin topraklarından geçen bir yolla ulaşabildiğin ülkelere yapılır. Kesik çizgiler deniz yollarıdır.</li>
       <li><b>Geliştir.</b> Ülkene dokunup altınla seviye atlat: üretim, kapasite ve savunma artar.</li>
       <li><b>Güçler.</b> Hava saldırısı, takviye, kalkan ve ateşkes altınla çalışır. Güce bas, sonra hedefe dokun.</li>
+      <li><b>Görevler.</b> Sol üstteki üç görevi tamamladıkça altın kazanırsın; biten görevin yerine yenisi gelir.</li>
+      <li><b>Özellikler.</b> Her devletin bir özelliği var (Ada devleti, Azimli, Geniş topraklar, Tüccar, Savaşçı); ülke seçerken görünür.</li>
+      <li><b>Devletler.</b> Üstteki hâkimiyet çubuğuna dokun: sıralama, ilişkiler ve haritada hızlı geçiş.</li>
       <li><b>İttifak.</b> Bir devletin ülkesine dokunup ittifak teklif et: kabul ederse birbirinize saldıramazsınız ve düşmanlarına yüklenir. En fazla iki müttefik; fazla büyürsen seni bırakırlar.</li>
       <li><b>Araştırma.</b> Sağ üstteki şişe düğmesi: altınla hız, savunma, üretim, gelir ve topçu geliştir.</li>
       <li><b>Modlar.</b> Klasik, Bloklar (takım savaşı) ve Süreli (8 dakika) — ülke seçerken belirlenir.</li>
@@ -317,6 +328,15 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
   </div>
 </div>
 
+<div id="states" class="screen dim">
+  <div class="panel">
+    <h2>Devletler</h2>
+    <p style="opacity:.75">Toprak sayısına göre sıralama. Satıra dokununca haritada oraya gidersin.</p>
+    <div id="stList"></div>
+    <div class="row"><button class="btn red" id="sOk">Kapat</button></div>
+  </div>
+</div>
+
 <div id="pause" class="screen dim">
   <div class="panel">
     <h2>Duraklatıldı</h2>
@@ -325,6 +345,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
       <button class="btn big red" id="zResume">Devam</button>
       <button class="btn" id="zHow">Nasıl Oynanır</button>
       <button class="btn" id="zMute"></button>
+      <button class="btn" id="zMusic"></button>
       <button class="btn" id="zRestart">Baştan Başla</button>
       <button class="btn" id="zQuit">Kaydet ve Ana Menü</button>
     </div>

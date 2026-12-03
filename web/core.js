@@ -9,9 +9,9 @@ const DIFFS = {
 const GM = [0, 1, 1.5, 2.1], CM = [0, 1, 1.6, 2.4], DEF = [0, 1, 1.15, 1.3], HOME = 1.15;
 const BUILD = [null, { n: 'Kale', d: 'Savunma ×1,5 · yaklaşan düşmana ateş eder' }, { n: 'Fabrika', d: 'Üretim ×1,5 · kapasite ×1,25' }, { n: 'Banka', d: 'Bu ülkenin altın geliri ×2,5' }];
 const buildCost = i => round5(40 + 20 * CN[i].p);
-const growOf = i => (0.3 + 0.42 * CN[i].p) * GM[G.level[i]] * (G.build[i] === 2 ? 1.5 : 1);
-const goldOf = i => (0.35 + 0.35 * CN[i].p) * (G.build[i] === 3 ? 2.5 : 1);
-const defOf = i => DEF[G.level[i]] * (G.owner[i] === i ? HOME : 1) * (G.build[i] === 1 ? 1.5 : 1) * (G.shield[i] > 0 ? 2.5 : 1) * (G.owner[i] === G.player ? 1 + 0.1 * G.tech.def : 1);
+const growOf = i => (0.3 + 0.42 * CN[i].p) * GM[G.level[i]] * (G.build[i] === 2 ? 1.5 : 1) * (G.trait[G.owner[i]] === 2 ? 1.2 : 1);
+const goldOf = i => (0.35 + 0.35 * CN[i].p) * (G.build[i] === 3 ? 2.5 : 1) * (G.trait[G.owner[i]] === 4 ? 1.25 : 1);
+const defOf = i => DEF[G.level[i]] * (G.owner[i] === i ? HOME : 1) * (G.build[i] === 1 ? 1.5 : 1) * (G.shield[i] > 0 ? 2.5 : 1) * (G.owner[i] === G.player ? 1 + 0.1 * G.tech.def : 1) * (G.trait[G.owner[i]] === 1 ? 1.25 : 1);
 const POW = {
   air: { n: 'Hava saldırısı', d: 'Düşman ülkenin askerini yarıya indirir', cost: 80, cd: 18, on: 'enemy' },
   para: { n: 'Takviye', d: 'Kendi ülkene anında asker indirir', cost: 60, cd: 14, on: 'own' },
@@ -25,7 +25,7 @@ const G = { mode: 'idle', player: -1, units: [], fx: [], speed: 1, paused: false
 
 const mapById = id => D.maps.find(m => m.id === id);
 const lk = (a, b) => a < b ? a * 1000 + b : b * 1000 + a;
-const capOf = i => (12 + 22 * CN[i].p) * CM[G.level[i]] * (G.build[i] === 2 ? 1.25 : 1);
+const capOf = i => (12 + 22 * CN[i].p) * CM[G.level[i]] * (G.build[i] === 2 ? 1.25 : 1) * (G.trait[G.owner[i]] === 3 ? 1.15 : 1);
 function round5(v) { return Math.max(5, Math.round(v / 5) * 5); }
 const upCost = i => round5((G.level[i] === 1 ? 30 : 80) * (1 + CN[i].p));
 // dostluk: aynı blok, ittifak (süresiz) ya da ateşkes (süreli)
@@ -37,6 +37,31 @@ const TECH = {
 const TEAMC = ['#d8382f', '#2f6bcf', '#3a9a55', '#e09a16'], TEAMN = ['Kızıl Blok', 'Mavi Blok', 'Yeşil Blok', 'Turuncu Blok'];
 const MODES = { klasik: { n: 'Klasik', d: 'Herkes tek başına. Haritanın %70\'ini al.' }, blok: { n: 'Bloklar', d: 'Harita bloklara bölünür; bloğunla birlikte kazanırsın.' }, sureli: { n: 'Süreli', d: '8 dakika. Süre bitince en çok toprağı olan kazanır.' } };
 const TIME_LIMIT = 480;
+// devlet özellikleri: sahibi olan devletin bütün topraklarına işler
+const TRAIT = [null, { n: 'Ada devleti', d: 'Savunma +%25' }, { n: 'Azimli', d: 'Üretim +%20' }, { n: 'Geniş topraklar', d: 'Kapasite +%15' }, { n: 'Tüccar', d: 'Altın +%25' }, { n: 'Savaşçı', d: 'Saldırı gücü +%12' }];
+const MIS = {
+  cap: { t: n => `${n} ülke fethet`, v: () => G.stats.cap, n: [3, 6, 10, 15, 22] },
+  elim: { t: n => `${n} devleti haritadan sil`, v: () => G.stats.elim, n: [1, 3, 5, 8, 12] },
+  capital: { t: n => `${n} başkent düşür`, v: () => G.stats.capitals || 0, n: [1, 2, 4, 6, 9] },
+  built: { t: n => `${n} yapı kur`, v: () => G.stats.built || 0, n: [2, 4, 7, 10, 14] },
+  tech: { t: n => `${n} araştırma tamamla`, v: () => G.stats.tech || 0, n: [1, 3, 5, 8, 12] },
+  clash: { t: n => `Yolda ${n} düşman askeri durdur`, v: () => Math.floor(G.stats.clash || 0), n: [25, 60, 120, 200, 320] },
+  lands: { t: n => `${n} ülkeye ulaş`, v: () => G.fcount[G.player], n: [4, 7, 11, 16, 24] }
+};
+function newMission(skip) {
+  const keys = Object.keys(MIS).filter(k => k !== skip && !G.mis.some(m => m.k === k)), k = keys[Math.floor(Math.random() * keys.length)], lv = Math.min(4, G.misLv[k] || 0);
+  G.misLv[k] = lv + 1;
+  let n = MIS[k].n[lv]; if (k === 'lands' || k === 'elim') n = Math.min(n, Math.max(2, Math.floor(G.members.length * 0.75)));
+  if (k === 'lands') n = Math.max(n, G.fcount[G.player] + 2);
+  return { k, n, r: 50 + lv * 30 };
+}
+function checkMissions() {
+  for (let j = 0; j < G.mis.length; j++) {
+    const m = G.mis[j]; if (MIS[m.k].v() < m.n) continue;
+    G.gold[G.player] += m.r; uiEvent(`Görev tamam: <b>${MIS[m.k].t(m.n)}</b> +${m.r} altın`, 'good'); sfx('cap');
+    G.mis[j] = newMission(m.k);
+  }
+}
 const allyCost = o => round5(60 + 25 * G.fcount[o]);
 function powCost(k, target) {
   let c = POW[k].cost * (1 + Math.max(0, G.fcount[G.player] - 1) * 0.06);
@@ -62,7 +87,8 @@ function setupMap(m) {
   G.gold = new Float32Array(N); G.fcount = new Int16Array(N); G.aiT = new Float32Array(N); G.idle = new Uint8Array(N);
   G.truce = new Map(); G.units = []; G.fx = []; G.time = 0; G.over = null; G.domShown = false;
   G.leader = -1; G.leaderShare = 0; G.tick = 0; G.saveT = 0; G.clashT = 0; G.capN = 0; G.threat = new Float32Array(N); G.sayT = 0;
-  G.team = new Int8Array(N); G.teamOn = false; G.gmode = 'klasik'; G.tech = { log: 0, def: 0, prod: 0, gold: 0, art: 0 }; G.allies = new Set(); G.pEnemy = new Float32Array(N); G.dipCd = new Float32Array(N); G.betray = 0; G.fcol = CN.map(c => c.col);
+  G.team = new Int8Array(N); G.teamOn = false; G.gmode = 'klasik'; G.tech = { log: 0, def: 0, prod: 0, gold: 0, art: 0 }; G.allies = new Set(); G.pEnemy = new Float32Array(N); G.dipCd = new Float32Array(N); G.betray = 0; G.fcol = CN.map(c => c.col); G.mis = []; G.misLv = {};
+  G.trait = new Uint8Array(N); for (const i of m.ids) G.trait[i] = G.adj[i].every(n => G.seaL.has(lk(i, n))) ? 1 : CN[i].p < 0.95 ? 2 : CN[i].p >= 1.6 ? 3 : (i % 2 ? 4 : 5);
   G.build = new Uint8Array(N); G.fortT = new Float32Array(N); G.evT = 50 + Math.random() * 30; G.hist = { p: [], l: [] }; G.histT = 0; G.autoT = 0; G.auto = false;
   G.cd = { air: 0, para: 0, shield: 0, truce: 0 };
   G.stats = { cap: 0, lost: 0, sent: 0, elim: 0 };
@@ -88,6 +114,7 @@ function newGame(mapId, player, diff, gmode) {
   G.gold[player] = 40;
   G.gmode = MODES[gmode] ? gmode : 'klasik';
   if (G.gmode === 'blok') makeTeams();
+  for (let k = 0; k < 3; k++) G.mis.push(newMission());
 }
 function startAttract() {
   setupMap(mapById('dunya'));
@@ -151,6 +178,7 @@ function capture(c, f, rem) {
   G.fx.push({ k: 'ring', x: L.x, y: L.y, t: 0, dur: 0.7, col: CN[f].col });
   if (f === G.player) { G.stats.cap++; uiEvent(`<b>${CN[c].n}</b> artık senin!`, 'good'); sfx('cap'); }
   else if (prev === G.player) { G.stats.lost++; uiEvent(`<b>${CN[f].n}</b>, ${CN[c].n} topraklarını aldı!`, 'bad'); sfx('lost'); }
+  if (c === prev && f === G.player) G.stats.capitals = (G.stats.capitals || 0) + 1;
   if (c === prev && G.fcount[prev] > 0) {
     // başkent düştü: kalan topraklardaki ordunun yarısı dağılır
     const keep = prev === G.player ? (G.diffc.capKeep || 0.5) : 0.5; // oyuncuya zorluk düzeyine göre daha hafif
@@ -166,7 +194,7 @@ function arrive(u, c) {
   const o = G.owner[c];
   if (o === u.f || inTruce(o, u.f)) { G.troops[c] += u.v; return; } // dosta varan birlik takviye olur
   const def = defOf(c);
-  G.troops[c] -= u.v / def; G.hit[c] = 0.3;
+  G.troops[c] -= u.v * (G.trait[u.f] === 5 ? 1.12 : 1) / def; G.hit[c] = 0.3;
   if (G.troops[c] < 0) capture(c, u.f, -G.troops[c] * def);
 }
 function upgrade(c, f) {
@@ -184,7 +212,7 @@ function build(c, f, type) {
   if (G.gold[f] < cost) return false;
   G.gold[f] -= cost; G.build[c] = type;
   const L = G.lab[c]; G.fx.push({ k: 'ring', x: L.x, y: L.y, t: 0, dur: 0.6, col: '#f2b632' });
-  if (f === G.player) say(c, [BUILD[type].n + ' hazır!']);
+  if (f === G.player) { say(c, [BUILD[type].n + ' hazır!']); G.stats.built = (G.stats.built || 0) + 1; }
   return true;
 }
 function airstrike(f, c) {
@@ -404,6 +432,7 @@ function slowTick() {
   G.histT -= 0.5;
   if (G.histT <= 0) { G.histT = 4; let mx2 = 0; for (const f of G.members) if (f !== G.player && G.fcount[f] > mx2) mx2 = G.fcount[f]; G.hist.p.push(pc); G.hist.l.push(mx2); }
   if (G.time >= G.evT) worldEvent();
+  checkMissions();
   G.saveT -= 0.5;
   if (G.saveT <= 0) { G.saveT = 8; saveGame(); }
 }
@@ -433,7 +462,7 @@ function worldEvent() {
 }
 function research(k) {
   const l = G.tech[k]; if (l >= 3 || G.gold[G.player] < TECHC[l]) return false;
-  G.gold[G.player] -= TECHC[l]; G.tech[k]++; return true;
+  G.gold[G.player] -= TECHC[l]; G.tech[k]++; G.stats.tech = (G.stats.tech || 0) + 1; return true;
 }
 function sayF(f, lines) { for (const i of G.members) if (G.owner[i] === f) { say(i, lines); return; } }
 function proposeAlly(o) {
@@ -471,7 +500,7 @@ function saveGame() {
     for (const u of G.units) pend[u.path[0]] += G.owner[u.path[0]] === u.f ? u.v : 0;
     const gold = {}; for (const f of m) if (G.fcount[f] > 0) gold[f] = Math.round(G.gold[f]);
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      v: 1, map: G.map.id, player: G.player, diff: G.diff, time: Math.round(G.time), dom: G.domShown, gm: G.gmode, tech: G.tech, al: [...G.allies], bet: G.betray,
+      v: 1, map: G.map.id, player: G.player, diff: G.diff, time: Math.round(G.time), dom: G.domShown, gm: G.gmode, tech: G.tech, mis: G.mis, misLv: G.misLv, al: [...G.allies], bet: G.betray,
       b: m.map(i => G.build[i]), o: m.map(i => G.owner[i]), t: m.map(i => Math.round((G.troops[i] + pend[i]) * 10) / 10), l: m.map(i => G.level[i]), gold, stats: G.stats, n: CN[G.player].n
     }));
   } catch (e) { /* depolama kapalı olabilir */ }
@@ -487,6 +516,7 @@ function loadGame(s) {
   G.gold.fill(0); for (const f in s.gold) G.gold[+f] = s.gold[f];
   G.time = s.time || 0; G.stats = s.stats || G.stats; G.domShown = !!s.dom;
   if (s.tech) Object.assign(G.tech, s.tech);
+  if (s.mis && s.mis.length && s.mis.every(m => MIS[m.k])) { G.mis = s.mis; G.misLv = s.misLv || {}; }
   G.betray = s.bet || 0; for (const o of (s.al || [])) { G.allies.add(o); G.truce.set(lk(G.player, o), Infinity); }
   for (const i of m.ids) G.aiT[i] = G.time + 2 + Math.random() * 5;
   mapDirty = true;

@@ -38,11 +38,32 @@ function sfx(k) {
     }
   } catch (e) { }
 }
-function muteLabel() { const t = muted ? 'Ses: Kapalı' : 'Ses: Açık'; $('bMute').textContent = t; $('zMute').textContent = t; }
+function muteLabel() { const t = muted ? 'Ses: Kapalı' : 'Ses: Açık'; $('bMute').textContent = t; $('zMute').textContent = t; $('zMusic').textContent = musicOn ? 'Marş: Açık' : 'Marş: Kapalı'; }
+/* marş: davul + bas, WebAudio ile üretilir (ses dosyası yok) */
+let musicOn = LS.get('ty_music', '0') === '1', musT = 0, musStep = 0, noiseBuf = null;
+function musHit(t, kind, f) {
+  const g = AC.createGain(); g.connect(AC.destination);
+  if (kind === 'k' || kind === 'b') { const o = AC.createOscillator(); o.type = kind === 'k' ? 'sine' : 'triangle'; o.frequency.setValueAtTime(kind === 'k' ? 130 : f, t); if (kind === 'k') o.frequency.exponentialRampToValueAtTime(45, t + 0.14); g.gain.setValueAtTime(kind === 'k' ? 0.3 : 0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + (kind === 'k' ? 0.18 : 0.26)); o.connect(g); o.start(t); o.stop(t + 0.3); return; }
+  if (!noiseBuf) { noiseBuf = AC.createBuffer(1, 4410, 44100); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = AC.createBufferSource(), hp = AC.createBiquadFilter(); s.buffer = noiseBuf; hp.type = 'highpass'; hp.frequency.value = 1800;
+  g.gain.setValueAtTime(kind === 's' ? 0.13 : 0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + (kind === 's' ? 0.11 : 0.05)); s.connect(hp).connect(g); s.start(t); s.stop(t + 0.12);
+}
+setInterval(() => {
+  if (!musicOn || muted || !AC || AC.state !== 'running') return;
+  if (G.mode !== 'play' || G.paused) { musT = 0; return; }
+  if (musT < AC.currentTime) { musT = AC.currentTime + 0.06; musStep = 0; }
+  while (musT < AC.currentTime + 0.35) {
+    const s = musStep % 16, bar = Math.floor(musStep / 16) % 4;
+    if (s === 0 || s === 8 || s === 10) musHit(musT, 'k'); if (s === 4 || s === 12) musHit(musT, 's'); if (s === 7 || s === 14 || s === 15 || (bar === 3 && s >= 12)) musHit(musT, 'g');
+    if (s % 4 === 0) musHit(musT, 'b', [55, 55, 65.41, 49][bar] * (s === 8 ? 1.5 : 1));
+    musT += 60 / 108 / 4; musStep++;
+  }
+}, 110);
+function toggleMusic() { musicOn = !musicOn; LS.set('ty_music', musicOn ? '1' : '0'); try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { } muteLabel(); }
 function toggleMute() { muted = !muted; LS.set('ty_mute', muted ? '1' : '0'); muteLabel(); sfx('click'); }
 
 /* ---- ekranlar ---- */
-const SCREENS = ['title', 'maps', 'how', 'pause', 'end', 'tech', 'looks'];
+const SCREENS = ['title', 'maps', 'how', 'pause', 'end', 'tech', 'looks', 'states'];
 function show(id) { for (const s of SCREENS) $(s).classList.toggle('show', s === id); }
 function toast(txt) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = txt; document.body.appendChild(d); setTimeout(() => d.remove(), 950); }
 function uiEvent(html, kind) {
@@ -57,7 +78,7 @@ let wins = {}; try { wins = JSON.parse(LS.get('ty_wins', '{}')) || {}; } catch (
 function refreshStars() {
   let tot = 0;
   for (const el of document.querySelectorAll('.stars')) { const w = wins[el.dataset.m] || {}; ['kolay', 'normal', 'zor'].forEach((d, k) => { el.children[k].classList.toggle('on', !!w[d]); if (w[d]) tot++; }); }
-  $('foot').textContent = `Aners · Topyekûn 2.0 · ${tot}/${D.maps.length * 3} yıldız`;
+  $('foot').textContent = `Aners · Topyekûn 2.1 · ${tot}/${D.maps.length * 3} yıldız`;
 }
 function showMaps() { refreshStars(); show('maps'); }
 function goTitle() {
@@ -100,7 +121,7 @@ function enterPick(mapId) {
 function pickUpdate() {
   const i = UIS.pick, c = CN[i]; flagCss($('pFlag'), i); $('pName').textContent = c.n;
   const n = Math.max(1, Math.min(5, Math.round((c.p - 0.6) / 1.5 * 4) + 1));
-  $('pInfo').innerHTML = `Güç <span class="pips">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span> · ${G.adj[i].length} komşu`;
+  $('pInfo').innerHTML = `Güç <span class="pips">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span> · ${G.adj[i].length} komşu · <b>${TRAIT[G.trait[i]].n}</b> (${TRAIT[G.trait[i]].d})`;
   for (const b of $('pDiff').children) b.classList.toggle('on', b.dataset.d === pickDiff);
   for (const b of $('pMode').children) b.classList.toggle('on', b.dataset.m === pickMode);
   $('pModeInfo').textContent = MODES[pickMode].d;
@@ -165,7 +186,7 @@ function hintRender() {
   h.innerHTML = txt; h.classList.toggle('hidden', !txt);
 }
 function select(i) { UIS.sel = i; cardKey = ''; hudAt = 0; if (i >= 0) sfx('click'); }
-let cardKey = '', hudAt = 0, domAt = 0;
+let cardKey = '', hudAt = 0, domAt = 0, misHtml = '';
 function cardUpdate() {
   const i = UIS.sel, card = $('card');
   if (i < 0 || G.mode !== 'play') { card.classList.add('hidden'); return; }
@@ -203,6 +224,7 @@ function hudTick(now) {
     b.children[2].style.transform = `scaleY(${Math.max(0, Math.min(1, (G.cd[k] - G.time) / POW[k].cd))})`;
   }
   cardUpdate();
+  const mh = G.mis.map(m => `<div><span>${MIS[m.k].t(m.n)}</span><b>${Math.min(m.n, MIS[m.k].v())}/${m.n} · +${m.r}</b></div>`).join(''); if (mh !== misHtml) { misHtml = mh; $('mis').innerHTML = mh; }
   if (tut === 1 && G.stats.cap > 0) tutStep(2);
   if (tut === 2 && now - tutT > 12000) tutStep(3);
   if (now - domAt > 600) {
@@ -217,7 +239,7 @@ function hudTick(now) {
 function openPause() {
   if (G.mode !== 'play') return;
   G.paused = true; saveGame();
-  $('pzInfo').textContent = `${CN[G.player].n} · ${G.map.n} · ${G.diffc.n} · ${fmtT(G.time)}`;
+  $('pzInfo').textContent = `${CN[G.player].n} (${TRAIT[G.trait[G.player]].n}: ${TRAIT[G.trait[G.player]].d}) · ${G.map.n} · ${MODES[G.gmode].n} · ${G.diffc.n} · ${fmtT(G.time)}`;
   show('pause');
 }
 function uiEnd(kind) {
@@ -327,6 +349,7 @@ window.addEventListener('keydown', e => {
 window.TY_back = () => {
   if ($('how').classList.contains('show')) { $('hOk').click(); return true; }
   if ($('tech').classList.contains('show')) { $('tOk').click(); return true; }
+  if ($('states').classList.contains('show')) { $('sOk').click(); return true; }
   if ($('looks').classList.contains('show')) { $('lOk').click(); return true; }
   if ($('pause').classList.contains('show')) { $('zResume').click(); return true; }
   if ($('end').classList.contains('show')) { goTitle(); return true; }
@@ -363,6 +386,25 @@ function renderLooks() {
 $('bLooks').onclick = () => { renderLooks(); show('looks'); };
 $('lOk').onclick = () => show('title');
 $('cAlly').onclick = () => { const i = UIS.sel; if (i < 0) return; const o = G.owner[i]; if (o === G.player) return; if (G.allies.has(o)) breakAlly(o, false); else { const err = proposeAlly(o); if (err) toast(err); } hudAt = 0; };
+/* devletler paneli */
+function renderStates() {
+  const pl = G.player, tr = new Float32Array(N);
+  for (const i of G.members) tr[G.owner[i]] += G.troops[i];
+  const fs = G.members.filter(f => G.fcount[f] > 0).sort((a, b) => G.fcount[b] - G.fcount[a] || tr[b] - tr[a]).slice(0, 14);
+  if (G.fcount[pl] > 0 && !fs.includes(pl)) fs[fs.length - 1] = pl;
+  const box = $('stList'); box.innerHTML = '';
+  fs.forEach((f, k) => {
+    const b = document.createElement('button'); b.className = 'srow';
+    const rel = f === pl ? ['Sen', 'g'] : (G.teamOn && G.team[f] === G.team[pl]) ? ['Blok', 'b'] : G.allies.has(f) ? ['Müttefik', 'b'] : inTruce(pl, f) ? ['Ateşkes', ''] : ['Düşman', ''];
+    b.innerHTML = `<i class="n">${k + 1}</i><i class="fl"></i><span>${CN[f].n} <small style="opacity:.6">· ${TRAIT[G.trait[f]].n}</small></span><b>${G.fcount[f]} ülke · ${Math.floor(tr[f])} asker</b><em class="${rel[1]}">${rel[0]}</em>`;
+    flagCss(b.children[1], f);
+    b.onclick = () => { let best = -1; for (const i of G.members) if (G.owner[i] === f && (best < 0 || G.troops[i] > G.troops[best])) best = i; show(null); G.paused = false; if (best >= 0) { const L = G.lab[best]; cam.x = L.x; cam.y = L.y; cam.s = Math.max(cam.s, 0.55); clampCam(); select(best); } };
+    box.appendChild(b);
+  });
+}
+$('dom').onclick = () => { if (G.mode !== 'play' || G.over) return; G.paused = true; renderStates(); show('states'); };
+$('sOk').onclick = () => { show(null); G.paused = false; };
+$('zMusic').onclick = toggleMusic;
 $('bAuto').onclick = () => { G.auto = !G.auto; LS.set('ty_auto', G.auto ? '1' : '0'); $('bAuto').classList.toggle('on', G.auto); sfx('click'); toast(G.auto ? 'Oto sevk açık' : 'Oto sevk kapalı'); };
 $('cBuild').onclick = e => { const t = +e.target.dataset.b; if (!t || UIS.sel < 0) return; if (G.build[UIS.sel] === t) return; if (build(UIS.sel, G.player, t)) { sfx('pow'); hudAt = 0; } else toast(`Altın yetmiyor (${buildCost(UIS.sel)})`); };
 $('cGather').onclick = () => { if (UIS.sel >= 0 && G.owner[UIS.sel] === G.player) doGather(UIS.sel); };
