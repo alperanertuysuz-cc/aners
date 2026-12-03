@@ -96,6 +96,16 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 .seg button.on{background:var(--ink);color:var(--paper)}
 .pickRow{display:flex;gap:10px;margin-top:10px;align-items:stretch}
 .pickRow .seg{flex:1.2}.pickRow .btn{flex:1;white-space:nowrap}
+#pModeInfo{flex:1;font-size:12.5px;line-height:1.25;opacity:.8;align-self:center}
+.clock{position:absolute;top:calc(40px + var(--st));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--gold);font-family:"Paytone One",sans-serif;font-size:17px;padding:2px 14px;border-radius:99px;font-variant-numeric:tabular-nums}
+.trow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:2px dashed rgba(20,17,13,.2)}
+.trow div{flex:1}.trow b{font-family:"Paytone One",sans-serif;font-weight:400;font-size:17px}.trow small{display:block;font-size:12.5px;opacity:.75}
+.trow .btn{min-width:92px}
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.looks button{border:3px solid var(--ink);border-radius:14px;background:var(--paper2);padding:8px 4px;font:800 12.5px Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px}
+.looks button.on{background:var(--gold);box-shadow:0 4px 0 var(--ink)}
+.looks button.lock{opacity:.5}
+.looks canvas{width:64px;height:64px}
 
 /* oyun arayüzü */
 #hud{position:fixed;inset:0;pointer-events:none}
@@ -179,7 +189,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 }
 @media (max-width:620px) and (orientation:portrait){
   #hud .top{flex-wrap:wrap}.dom{order:3;flex-basis:100%;max-width:none;margin:2px 0 0;height:18px}
-  .chip{flex:1}.feed{top:calc(92px + var(--st))}.miniBox{top:calc(100% + 36px)}
+  .chip{flex:1}.feed{top:calc(92px + var(--st))}.clock{top:calc(88px + var(--st));font-size:14px}.miniBox{top:calc(100% + 36px)}
   #hud .bottom{flex-wrap:wrap}
   .card{order:-1;width:100%;margin-left:66px}
   .lcol{position:absolute;left:calc(10px + var(--sl));bottom:calc(84px + var(--sb))}
@@ -189,6 +199,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 @media (max-height:480px){
   .tag{margin:8px 0 12px}.col{gap:8px}.btn.big{min-height:44px;font-size:17px}.btn{min-height:40px}
   .logo{font-size:clamp(40px,15vh,80px)}
+  .looks canvas{width:48px;height:48px}.panel{padding:14px}.panel h2{font-size:22px}.trow{padding:5px 0}
   .pickBox{padding:8px 12px}.pickHead .fl{width:40px;height:40px}.pickRow{margin-top:7px}
   .card{width:214px;padding:5px 9px}.card .btn{margin-top:5px;min-height:30px}.card #cGather{margin-top:5px;min-height:28px}.brow{margin-top:5px}.brow button{min-height:26px;padding:3px 0}.card .bar{height:7px}.card .fl{width:30px;height:30px}.card .ln{margin-top:4px}.hint{font-size:13px;padding:6px 12px}
 }
@@ -205,10 +216,12 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
     <div class="chip"><i class="fl" id="meFlag"></i><div><b id="meName"></b><div class="st"><span title="Ülke"><i class="ic land"></i><span id="sLand">1</span></span><span title="Asker"><i class="ic troop"></i><span id="sTroop">0</span></span><span title="Altın"><i class="ic coin"></i><span id="sGold">0</span></span></div></div></div>
     <div class="dom" id="dom" title="Dünya hâkimiyeti"></div>
     <div class="rcol"><div class="ctl">
+      <button id="bTech" title="Araştırma" aria-label="Araştırma"><svg viewBox="0 0 24 24" fill="none" stroke="#14110d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.500 15h9" /></svg></button>
       <button id="bSpeed" title="Hız">1×</button>
       <button id="bPause" title="Duraklat / menü" aria-label="Duraklat"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
     </div><div class="miniBox hidden" id="miniBox" title="Mini harita"><canvas id="mini"></canvas><i id="miniV"></i></div></div>
   </div>
+  <b class="clock hidden" id="clock"></b>
   <div class="feed" id="feed"></div>
   <div class="bottom">
     <div class="hintRow"><div class="hint hidden" id="hint"></div></div>
@@ -226,6 +239,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
       <button class="btn sm" id="cGather">Buraya topla</button>
       <div class="brow" id="cBuild"><button data-b="1">Kale</button><button data-b="2">Fabrika</button><button data-b="3">Banka</button></div>
       <small id="cBInfo"></small>
+      <button class="btn sm" id="cAlly"></button>
       <div class="tip" id="cTip"></div>
     </div>
   </div>
@@ -235,6 +249,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
   <div class="pickTop"><button class="btn sm" id="pBack">← Geri</button><span class="d" id="pTitle">Ülkeni seç</span></div>
   <div class="pickBox">
     <div class="pickHead"><i class="fl" id="pFlag"></i><div><h3 id="pName"></h3><small id="pInfo"></small></div><button class="btn sm" id="pRand" style="margin-left:auto">Rastgele</button></div>
+    <div class="pickRow"><div class="seg" id="pMode"><button data-m="klasik">Klasik</button><button data-m="blok">Bloklar</button><button data-m="sureli">Süreli</button></div><small id="pModeInfo"></small></div>
     <div class="pickRow"><div class="seg" id="pDiff"><button data-d="kolay">Kolay</button><button data-d="normal">Normal</button><button data-d="zor">Zor</button></div><button class="btn red" id="pGo">Savaşı Başlat</button></div>
   </div>
 </div>
@@ -246,10 +261,11 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
     <button class="btn big red" id="bNew">Yeni Savaş</button>
     <button class="btn big hidden" id="bCont">Devam Et</button>
     <button class="btn" id="bHow">Nasıl Oynanır</button>
+    <button class="btn" id="bLooks">Görünüm</button>
     <a class="btn" id="bApk" href="topyekun.apk" download>Android APK indir</a>
     <button class="btn sm" id="bMute" style="align-self:center"></button>
   </div>
-  <div class="foot" id="foot">Aners · Topyekûn 1.3</div>
+  <div class="foot" id="foot">Aners · Topyekûn 2.0</div>
 </div>
 
 <div id="maps" class="screen dim">
@@ -267,6 +283,9 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
       <li><b>Komşuluk şart.</b> Saldırı, senin topraklarından geçen bir yolla ulaşabildiğin ülkelere yapılır. Kesik çizgiler deniz yollarıdır.</li>
       <li><b>Geliştir.</b> Ülkene dokunup altınla seviye atlat: üretim, kapasite ve savunma artar.</li>
       <li><b>Güçler.</b> Hava saldırısı, takviye, kalkan ve ateşkes altınla çalışır. Güce bas, sonra hedefe dokun.</li>
+      <li><b>İttifak.</b> Bir devletin ülkesine dokunup ittifak teklif et: kabul ederse birbirinize saldıramazsınız ve düşmanlarına yüklenir. En fazla iki müttefik; fazla büyürsen seni bırakırlar.</li>
+      <li><b>Araştırma.</b> Sağ üstteki şişe düğmesi: altınla hız, savunma, üretim, gelir ve topçu geliştir.</li>
+      <li><b>Modlar.</b> Klasik, Bloklar (takım savaşı) ve Süreli (8 dakika) — ülke seçerken belirlenir.</li>
       <li><b>Yapılar.</b> Ülkene dokunup Kale (savunma, top ateşi), Fabrika (üretim) ya da Banka (altın) kur. Ülke el değiştirince yapı yıkılır.</li>
       <li><b>Başkent.</b> Taçlı top başkenttir. Başkenti düşen devletin kalan ordusu yarıya iner — seninki de.</li>
       <li><b>Oto sevk.</b> Açıkken iç bölgelerdeki asker dolunca kendiliğinden en yakın cepheye yürür.</li>
@@ -277,6 +296,24 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
     </ul>
     <p style="opacity:.7;font-size:13px">Klavye: Boşluk duraklatır, 1–4 gönderim oranını seçer. Tekerlek / iki parmak yakınlaştırır.</p>
     <div class="row"><button class="btn red" id="hOk">Anladım</button></div>
+  </div>
+</div>
+
+<div id="tech" class="screen dim">
+  <div class="panel">
+    <h2>Araştırma</h2>
+    <p style="opacity:.75">Altınla kalıcı gelişmeler; yalnızca senin devletine işler. Altının: <b id="tGold"></b></p>
+    <div id="techList"></div>
+    <div class="row"><button class="btn red" id="tOk">Kapat</button></div>
+  </div>
+</div>
+
+<div id="looks" class="screen dim">
+  <div class="panel">
+    <h2>Görünüm</h2>
+    <p style="opacity:.75">Topuna aksesuar seç. Yeni aksesuarlar yıldız kazandıkça açılır. Yıldızların: <b id="lStars"></b></p>
+    <div class="looks" id="lookGrid"></div>
+    <div class="row"><button class="btn red" id="lOk">Tamam</button></div>
   </div>
 </div>
 

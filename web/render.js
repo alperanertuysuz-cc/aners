@@ -6,6 +6,7 @@ const hx = document.createElement('canvas').getContext('2d');
 let VW = 0, VH = 0, DPR = 1, MDPR = 1, QL = 0, OX = 0, OY = 0, lastMapAt = 0, lastPatchAt = 0, camMovedAt = 0, mapTf = '';
 const OS = 0.15, SHADOW = '#0c2130'; // harita katmanı ekrandan %15 taşar: küçük kaydırmalarda yeniden boyama gerekmez
 const QD = [2, 1.5, 1.15], QM = [1.5, 1.25, 1];
+let camPadB = 0; // alt panel kadar fazladan aşağı kaydırma payı (ülke seçimi ekranı)
 const cam = { x: MW / 2, y: MH / 2, s: 0.1 }, cc = { x: -1, y: -1, s: -1 }, pc = { x: -1, y: -1, s: -1 };
 const INK = '#14110d', SEA = '#16364d', DECOR = '#2b495d', DECOR_D = '#132b3b', PAPER = '#f6ebcf';
 const FD = '"Paytone One",Nunito,sans-serif';
@@ -88,6 +89,41 @@ let badgeCv = null, crownCv = null;
   h.fillStyle = '#f2b632'; h.fill(); h.lineWidth = 3.5; h.lineJoin = 'round'; h.strokeStyle = INK; h.stroke();
   crownCv = k;
 })();
+/* ---- aksesuarlar: oyuncunun topuna çizilir, yıldızlarla açılır ---- */
+const ACCS = [
+  { id: 'yok', n: 'Sade', need: 0 }, { id: 'kask', n: 'Kask', need: 0 }, { id: 'gozluk', n: 'Güneş gözlüğü', need: 2 },
+  { id: 'korsan', n: 'Korsan bandı', need: 4 }, { id: 'bandana', n: 'Bandana', need: 7 }, { id: 'altin', n: 'Altın kask', need: 10 }
+];
+function drawAcc(g, id, x, y, R) {
+  g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = R * 0.1;
+  if (id === 'kask' || id === 'altin') {
+    g.beginPath(); g.arc(x, y, R + 1, Math.PI * 1.12, Math.PI * 1.88); g.lineTo(x + R * 1.04, y - R * 0.4); g.lineTo(x - R * 1.04, y - R * 0.4); g.closePath();
+    g.fillStyle = id === 'altin' ? '#f2b632' : '#5d7a43'; g.fill(); g.stroke();
+    g.fillStyle = id === 'altin' ? '#fff3c4' : '#f2b632'; g.beginPath(); g.arc(x, y - R * 0.7, R * 0.11, 0, 7); g.fill();
+  } else if (id === 'gozluk') {
+    g.fillStyle = INK;
+    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(x + s * R * 0.34, y - R * 0.12, R * 0.29, R * 0.23, 0, 0, 7); g.fill(); }
+    g.beginPath(); g.moveTo(x - R * 0.1, y - R * 0.16); g.lineTo(x + R * 0.1, y - R * 0.16); g.moveTo(x - R * 0.62, y - R * 0.18); g.lineTo(x - R * 0.95, y - R * 0.3); g.moveTo(x + R * 0.62, y - R * 0.18); g.lineTo(x + R * 0.95, y - R * 0.3); g.stroke();
+    g.strokeStyle = '#fff'; g.lineWidth = R * 0.06; g.beginPath(); g.moveTo(x - R * 0.46, y - R * 0.2); g.lineTo(x - R * 0.36, y - R * 0.26); g.moveTo(x + R * 0.22, y - R * 0.2); g.lineTo(x + R * 0.32, y - R * 0.26); g.stroke();
+  } else if (id === 'korsan') {
+    g.beginPath(); g.moveTo(x - R * 0.9, y - R * 0.5); g.lineTo(x + R * 0.97, y - R * 0.2); g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.ellipse(x + R * 0.33, y - R * 0.12, R * 0.27, R * 0.3, 0, 0, 7); g.fill();
+  } else if (id === 'bandana') {
+    g.beginPath(); g.arc(x, y, R, 0, 7); g.clip();
+    g.fillStyle = '#e2472f'; g.fillRect(x - R, y - R * 0.78, 2 * R, R * 0.32);
+    g.beginPath(); g.moveTo(x - R, y - R * 0.78); g.lineTo(x + R, y - R * 0.78); g.moveTo(x - R, y - R * 0.46); g.lineTo(x + R, y - R * 0.46); g.lineWidth = R * 0.08; g.stroke();
+    g.fillStyle = '#fff'; for (const k of [-0.5, 0, 0.5]) { g.beginPath(); g.arc(x + k * R, y - R * 0.62, R * 0.05, 0, 7); g.fill(); }
+  }
+  g.restore();
+}
+function applyAcc(f, id) {
+  if (!sheetN || !id || id === 'yok') return;
+  const col = f % D.cols, row = Math.floor(f / D.cols);
+  for (const sh of [sheetN, sheetA]) {
+    drawAcc(sh[0].getContext('2d'), id, col * SPR + SPR / 2, row * SPR + SPR / 2, SR);
+    for (let l = 1; l < MIP.length; l++) { const S = MIP[l], P = MIP[l - 1], dg = sh[l].getContext('2d'); dg.clearRect(col * S, row * S, S, S); dg.drawImage(sh[l - 1], col * P, row * P, P, P, col * S, row * S, S, S); }
+  }
+}
 function blitBall(g, angry, f, x, y, r) {
   const need = r * 2.4 * DPR, l = need > 42 ? 0 : need > 21 ? 1 : 2, S = MIP[l], k = r * 1.2;
   g.drawImage((angry ? sheetA : sheetN)[l], (f % D.cols) * S, Math.floor(f / D.cols) * S, S, S, x - k, y - k, 2 * k, 2 * k);
@@ -150,7 +186,7 @@ function clampCam() {
   cam.s = Math.max(smin, Math.min(1.9, cam.s));
   const hw = VW / 2 / cam.s, hh = VH / 2 / cam.s, mw = (v[2] - v[0]) / 2, mh = (v[3] - v[1]) / 2, cxm = (v[0] + v[2]) / 2, cym = (v[1] + v[3]) / 2;
   const rx = Math.max(0, mw - hw * 0.6), ry = Math.max(0, mh - hh * 0.6);
-  cam.x = Math.max(cxm - rx, Math.min(cxm + rx, cam.x)); cam.y = Math.max(cym - ry, Math.min(cym + ry, cam.y));
+  cam.x = Math.max(cxm - rx, Math.min(cxm + rx, cam.x)); cam.y = Math.max(cym - ry, Math.min(cym + ry + camPadB / cam.s, cam.y));
 }
 function fitRect(x0, y0, x1, y1, pad, top, bottom) {
   const ah = Math.max(80, VH - (top || 0) - (bottom || 0));
@@ -201,7 +237,7 @@ function renderMap(now) {
   const dp = decorP[L];
   g.save(); g.translate(0, ex); g.fillStyle = SHADOW; g.fill(landP[L]); g.restore();
   g.fillStyle = DECOR; g.fill(dp);
-  for (const i of vis) { const o = G.owner[i]; g.fillStyle = o < 0 ? DECOR : CN[o].col; g.fill(geo[i].p[L], 'evenodd'); }
+  for (const i of vis) { const o = G.owner[i]; g.fillStyle = o < 0 ? DECOR : G.fcol[o]; g.fill(geo[i].p[L], 'evenodd'); }
   g.lineJoin = 'bevel';
   g.strokeStyle = 'rgba(12,24,33,.55)'; g.lineWidth = lw; g.stroke(dp);
   const pl = G.player;
@@ -215,7 +251,7 @@ function renderMap(now) {
 function repaint(c) {
   const g = mx, L = lodOf(cam.s), lw = 1 / cam.s, o = G.owner[c], pl = G.player, ink = [c];
   mapTfm(g); g.lineJoin = 'bevel';
-  g.fillStyle = CN[o].col; g.fill(geo[c].p[L], 'evenodd');
+  g.fillStyle = G.fcol[o]; g.fill(geo[c].p[L], 'evenodd');
   if (pl >= 0) {
     g.strokeStyle = PAPER; g.lineWidth = 4.2 * lw;
     if (o === pl) g.stroke(geo[c].p[L]);
@@ -348,7 +384,7 @@ function draw(now) {
     if (crown) g.drawImage(crownCv, x - r * 0.42, y - r * 1.36, r * 0.84, r * 0.61);
     if (G.build[i] && big) { const bs = Math.max(11, r * 0.66); g.drawImage(badgeCv, (G.build[i] - 1) * 32, 0, 32, 32, x + r * 0.45, y + r * 0.25, bs, bs); }
     if (G.level[i] > 1 && big) { const n = G.level[i] - 1; for (let k = 0; k < n; k++) { g.fillStyle = '#f2b632'; g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.arc(x + (k - (n - 1) / 2) * 8, y - r - (crown ? r * 0.4 + 5 : 5), 3.2, 0, 7); g.fill(); g.stroke(); } }
-    if (pl >= 0 && o !== pl && big && inTruce(pl, o)) { g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.rect(x + r * 0.55, y - r - 6, 9, 6.5); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x + r * 0.55, y - r - 6); g.lineTo(x + r * 0.55, y - r + 6); g.stroke(); }
+    if (pl >= 0 && o !== pl && big && inTruce(pl, o)) { g.fillStyle = G.teamOn || G.allies.has(o) ? '#6fb7e6' : '#fff'; g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.rect(x + r * 0.55, y - r - 6, 9, 6.5); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x + r * 0.55, y - r - 6); g.lineTo(x + r * 0.55, y - r + 6); g.stroke(); }
     if (nums && (r >= 10.5 || mine)) { const fs = r * 0.78; drawNum(g, Math.floor(G.troops[i]), x, y + r + Math.max(7, r * 0.42), fs < 12.5 ? 0 : fs < 15.5 ? 1 : 2, mine ? 1 : 0); }
     if (showNames && r >= 13.5 && !thr) { const e = nameSprite(i); g.drawImage(e.c, x - e.w / 2, y - r - (G.level[i] > 1 ? 15 : 9) - (crown ? r * 0.36 : 0) - e.h / 2, e.w, e.h); }
   }

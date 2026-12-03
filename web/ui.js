@@ -42,7 +42,7 @@ function muteLabel() { const t = muted ? 'Ses: Kapalı' : 'Ses: Açık'; $('bMut
 function toggleMute() { muted = !muted; LS.set('ty_mute', muted ? '1' : '0'); muteLabel(); sfx('click'); }
 
 /* ---- ekranlar ---- */
-const SCREENS = ['title', 'maps', 'how', 'pause', 'end'];
+const SCREENS = ['title', 'maps', 'how', 'pause', 'end', 'tech', 'looks'];
 function show(id) { for (const s of SCREENS) $(s).classList.toggle('show', s === id); }
 function toast(txt) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = txt; document.body.appendChild(d); setTimeout(() => d.remove(), 950); }
 function uiEvent(html, kind) {
@@ -57,11 +57,11 @@ let wins = {}; try { wins = JSON.parse(LS.get('ty_wins', '{}')) || {}; } catch (
 function refreshStars() {
   let tot = 0;
   for (const el of document.querySelectorAll('.stars')) { const w = wins[el.dataset.m] || {}; ['kolay', 'normal', 'zor'].forEach((d, k) => { el.children[k].classList.toggle('on', !!w[d]); if (w[d]) tot++; }); }
-  $('foot').textContent = `Aners · Topyekûn 1.3 · ${tot}/${D.maps.length * 3} yıldız`;
+  $('foot').textContent = `Aners · Topyekûn 2.0 · ${tot}/${D.maps.length * 3} yıldız`;
 }
 function showMaps() { refreshStars(); show('maps'); }
 function goTitle() {
-  startAttract(); UIS.sel = -1; UIS.pick = -1; UIS.drag = null; setPower(null);
+  startAttract(); camPadB = 0; UIS.sel = -1; UIS.pick = -1; UIS.drag = null; setPower(null);
   $('hud').classList.add('hidden'); $('pick').classList.remove('show'); show('title'); refreshStars();
   const s = readSave(); $('bCont').classList.toggle('hidden', !s);
   if (s) $('bCont').textContent = `Devam Et · ${s.n || ''}`;
@@ -84,19 +84,26 @@ function buildMaps() {
   }
 }
 let pickDiff = LS.get('ty_diff', 'normal'); if (!DIFFS[pickDiff]) pickDiff = 'normal';
+let pickMode = LS.get('ty_mode', 'klasik'); if (!MODES[pickMode]) pickMode = 'klasik';
+let accId = LS.get('ty_acc', 'kask'); if (!ACCS.some(a => a.id === accId)) accId = 'kask';
+const totalStars = () => { let t = 0; for (const m in wins) for (const d in wins[m]) if (wins[m][d]) t++; return t; };
 function enterPick(mapId) {
   const m = mapById(mapId); setupMap(m);
   G.mode = 'pick'; G.player = -1; G.diffc = DIFFS.normal;
   UIS.pick = G.inMap[TR] ? TR : m.rec; UIS.sel = -1;
   show(null); $('pick').classList.add('show'); $('pTitle').textContent = `${m.n} — ülkeni seç`;
-  const v = m.view; fitRect(v[0], v[1], v[2], v[3], 0, 50, 150);
   pickUpdate();
+  const v = m.view, bh = document.querySelector('.pickBox').offsetHeight + 24; camPadB = bh; fitRect(v[0], v[1], v[2], v[3], 0, 50, bh);
+  const py = w2sy(G.lab[UIS.pick].y), lim = VH - bh - 36; // seçili ülke kutunun altında kalmasın
+  if (py > lim) { cam.y += (py - lim) / cam.s; clampCam(); cc.s = -1; }
 }
 function pickUpdate() {
   const i = UIS.pick, c = CN[i]; flagCss($('pFlag'), i); $('pName').textContent = c.n;
   const n = Math.max(1, Math.min(5, Math.round((c.p - 0.6) / 1.5 * 4) + 1));
   $('pInfo').innerHTML = `Güç <span class="pips">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span> · ${G.adj[i].length} komşu`;
   for (const b of $('pDiff').children) b.classList.toggle('on', b.dataset.d === pickDiff);
+  for (const b of $('pMode').children) b.classList.toggle('on', b.dataset.m === pickMode);
+  $('pModeInfo').textContent = MODES[pickMode].d;
 }
 function focusPlayer() {
   const L = G.lab[G.player]; let x0 = L.x, x1 = L.x, y0 = L.y, y1 = L.y;
@@ -104,9 +111,11 @@ function focusPlayer() {
   fitRect(x0, y0, x1, y1, 110, 70, 110); cam.s = Math.max(0.3, Math.min(1.15, cam.s)); clampCam();
 }
 function enterPlay() {
-  show(null); $('pick').classList.remove('show'); $('hud').classList.remove('hidden'); $('feed').innerHTML = '';
+  camPadB = 0; show(null); $('pick').classList.remove('show'); $('hud').classList.remove('hidden'); $('feed').innerHTML = '';
   UIS.sel = -1; UIS.pick = -1; UIS.drag = null; setPower(null); cardKey = ''; miniCap = -1; miniMap = null;
   flagCss($('meFlag'), G.player); $('meName').textContent = CN[G.player].n;
+  if (sheetN) { buildSprites(); if (ACCS.find(a => a.id === accId).need <= totalStars()) applyAcc(G.player, accId); }
+  $('clock').classList.toggle('hidden', G.gmode !== 'sureli');
   $('bSpeed').textContent = G.speed + '×';
   focusPlayer(); hudAt = 0; domAt = 0; mapDirty = true;
   G.auto = LS.get('ty_auto', '0') === '1'; $('bAuto').classList.toggle('on', G.auto);
@@ -177,7 +186,9 @@ function cardUpdate() {
   for (const b of br.children) b.classList.toggle('on', +b.dataset.b === G.build[i]);
   bi.textContent = G.build[i] ? `${BUILD[G.build[i]].n}: ${BUILD[G.build[i]].d}` : (mine ? `Yapı kur · ${buildCost(i)} altın` : '');
   if (mine && lvl < 3) { const c = upCost(i); up.textContent = `Geliştir · ${c} altın`; up.disabled = G.gold[pl] < c; }
-  if (!mine) tip.textContent = inTruce(pl, o) ? `Ateşkes: ${Math.ceil(G.truce.get(lk(pl, o)) - G.time)} sn kaldı` : 'Saldırmak için kendi ülkenden buraya sürükle.';
+  const al = $('cAlly'), ally = G.allies.has(o); al.classList.toggle('hidden', mine || G.teamOn);
+  if (!mine && !G.teamOn) al.textContent = ally ? 'İttifakı boz' : `İttifak teklif et · ${allyCost(o)} altın`;
+  if (!mine) tip.textContent = G.teamOn && G.team[o] === G.team[pl] ? 'Aynı bloktasınız: birbirinize saldıramazsınız.' : ally ? 'Müttefik: birbirinize saldıramazsınız.' : inTruce(pl, o) ? `Ateşkes: ${Math.ceil(G.truce.get(lk(pl, o)) - G.time)} sn kaldı` : 'Saldırmak için kendi ülkenden buraya sürükle.';
 }
 function hudTick(now) {
   if (now - hudAt < 200) return; hudAt = now;
@@ -198,7 +209,9 @@ function hudTick(now) {
     domAt = now;
     const top = G.members.filter(f => G.fcount[f] > 0).sort((a, b) => G.fcount[b] - G.fcount[a]).slice(0, 7);
     if (pl >= 0 && G.fcount[pl] > 0 && !top.includes(pl)) top[top.length - 1] = pl;
-    $('dom').innerHTML = top.map(f => `<i class="${f === pl ? 'me' : ''}" style="width:${G.fcount[f] / G.members.length * 100}%;background-color:${CN[f].col}" title="${CN[f].n}: ${G.fcount[f]}"></i>`).join('');
+    if (G.teamOn) { const tc = [0, 0, 0, 0]; for (const f of G.members) tc[G.team[f] - 1] += G.fcount[f]; $('dom').innerHTML = tc.map((n, k) => n ? `<i class="${k === 0 ? 'me' : ''}" style="width:${n / G.members.length * 100}%;background-color:${TEAMC[k]}" title="${TEAMN[k]}: ${n}"></i>` : '').join(''); }
+    else $('dom').innerHTML = top.map(f => `<i class="${f === pl ? 'me' : ''}" style="width:${G.fcount[f] / G.members.length * 100}%;background-color:${CN[f].col}" title="${CN[f].n}: ${G.fcount[f]}"></i>`).join('');
+    if (G.gmode === 'sureli') $('clock').textContent = fmtT(Math.max(0, TIME_LIMIT - G.time));
   }
 }
 function openPause() {
@@ -209,8 +222,9 @@ function openPause() {
 }
 function uiEnd(kind) {
   const c = CN[G.player].n, st = G.stats;
-  if (kind !== 'lose') { (wins[G.map.id] = wins[G.map.id] || {})[G.diff] = 1; LS.set('ty_wins', JSON.stringify(wins)); }
-  const T = { win: ['Topyekûn zafer!', `Haritada senden başka top kalmadı. ${G.map.n} artık ${c}.`], dom: ['Hâkimiyet senin', 'Haritanın yüzde yetmişi elinde. Burada bırakabilir ya da son topa kadar devam edebilirsin.'], lose: ['Haritadan silindin', `${c} tarihe karıştı. Bir dahaki sefere sınırlarını boş bırakma.`] }[kind];
+  const good = kind === 'win' || kind === 'dom' || kind === 'timewin';
+  if (good) { (wins[G.map.id] = wins[G.map.id] || {})[G.diff] = 1; LS.set('ty_wins', JSON.stringify(wins)); }
+  const T = { timewin: ['Süre doldu — kazandın!', `Sekiz dakikanın sonunda en çok toprak ${c} elinde.`], timelose: ['Süre doldu', 'Sekiz dakikanın sonunda bir rakibin senden çok toprağı vardı.'], win: ['Topyekûn zafer!', `Haritada senden başka top kalmadı. ${G.map.n} artık ${c}.`], dom: ['Hâkimiyet senin', 'Haritanın yüzde yetmişi elinde. Burada bırakabilir ya da son topa kadar devam edebilirsin.'], lose: ['Haritadan silindin', `${c} tarihe karıştı. Bir dahaki sefere sınırlarını boş bırakma.`] }[kind];
   $('eTitle').textContent = T[0]; $('eText').textContent = T[1];
   $('eStats').innerHTML = [[st.cap, 'fethedilen ülke'], [st.lost, 'kaybedilen ülke'], [st.elim, 'silinen devlet'], [fmtT(G.time), 'süre']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   // toprak grafiği
@@ -222,19 +236,20 @@ function uiEnd(kind) {
     for (const [arr, col, lw] of [[H.l, '#14110d', 5], [H.p, '#e2472f', 7]]) { cg.strokeStyle = col; cg.lineWidth = lw; cg.beginPath(); arr.forEach((v, k) => k ? cg.lineTo(X(k), Y(v)) : cg.moveTo(X(k), Y(v))); cg.stroke(); }
   }
   ch.classList.toggle('hidden', n < 2); ch.nextElementSibling.classList.toggle('hidden', n < 2);
-  if (kind !== 'lose') {
+  if (good) {
     const cf = document.createElement('div'); cf.className = 'confetti'; const cols = ['#e2472f', '#f2b632', '#3f9c58', '#f6ebcf', '#6fb7e6'];
     for (let k = 0; k < 44; k++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = cols[k % 5]; p.style.animationDelay = Math.random() * 0.9 + 's'; p.style.transform = `rotate(${Math.random() * 360}deg)`; cf.appendChild(p); }
     document.body.appendChild(cf); setTimeout(() => cf.remove(), 4200);
   }
   const box = $('eBtns'); box.innerHTML = '';
   const btn = (txt, cls, fn) => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = txt; b.onclick = fn; box.appendChild(b); };
-  const mapId = G.map.id, pl = G.player, df = G.diff;
+  const mapId = G.map.id, pl = G.player, df = G.diff, gm = G.gmode;
   if (kind === 'dom') btn('Devam Et', 'red', () => { G.over = null; G.paused = false; show(null); });
-  if (kind === 'lose') { btn('Tekrar Dene', 'red', () => { newGame(mapId, pl, df); enterPlay(); hintRender(); }); btn('İzle', '', () => { G.paused = false; UIS.sel = -1; show(null); hintRender(); }); }
-  if (kind === 'win') btn('Yeni Savaş', 'red', () => { goTitle(); showMaps(); });
+  if (kind === 'timelose') btn('Tekrar Dene', 'red', () => { newGame(mapId, pl, df, gm); enterPlay(); hintRender(); });
+  if (kind === 'lose') { btn('Tekrar Dene', 'red', () => { newGame(mapId, pl, df, gm); enterPlay(); hintRender(); }); btn('İzle', '', () => { G.paused = false; UIS.sel = -1; show(null); hintRender(); }); }
+  if (kind === 'win' || kind === 'timewin') btn('Yeni Savaş', 'red', () => { goTitle(); showMaps(); });
   btn('Ana Menü', '', goTitle);
-  show('end'); sfx(kind === 'lose' ? 'lose' : 'win');
+  show('end'); sfx(good ? 'win' : 'lose');
 }
 
 /* ---- girdi ---- */
@@ -311,6 +326,8 @@ window.addEventListener('keydown', e => {
 });
 window.TY_back = () => {
   if ($('how').classList.contains('show')) { $('hOk').click(); return true; }
+  if ($('tech').classList.contains('show')) { $('tOk').click(); return true; }
+  if ($('looks').classList.contains('show')) { $('lOk').click(); return true; }
   if ($('pause').classList.contains('show')) { $('zResume').click(); return true; }
   if ($('end').classList.contains('show')) { goTitle(); return true; }
   if (G.mode === 'play') { openPause(); return true; }
@@ -321,6 +338,31 @@ window.TY_back = () => {
 
 /* ---- düğmeler ---- */
 $('bNew').onclick = () => { sfx('click'); showMaps(); };
+/* araştırma */
+function renderTech() {
+  $('tGold').textContent = Math.floor(G.gold[G.player]);
+  $('techList').innerHTML = Object.keys(TECH).map(k => { const l = G.tech[k], t = TECH[k]; return `<div class="trow"><div><b>${t.n}</b> <span class="pips">${[1, 2, 3].map(n => `<i class="${n <= l ? 'on' : ''}"></i>`).join('')}</span><small>${t.d}</small></div><button class="btn sm gold" data-t="${k}" ${l >= 3 || G.gold[G.player] < TECHC[l] ? 'disabled' : ''}>${l >= 3 ? 'Tamam' : TECHC[l] + ' altın'}</button></div>`; }).join('');
+}
+$('bTech').onclick = () => { if (G.mode !== 'play' || G.fcount[G.player] === 0 || G.over) return; G.paused = true; renderTech(); show('tech'); };
+$('techList').onclick = e => { const k = e.target.dataset.t; if (k && research(k)) { sfx('pow'); renderTech(); hudAt = 0; } };
+$('tOk').onclick = () => { show(null); G.paused = false; };
+/* görünüm */
+function renderLooks() {
+  const st = totalStars(), grid = $('lookGrid'); $('lStars').textContent = st; grid.innerHTML = '';
+  for (const a of ACCS) {
+    const b = document.createElement('button'), c = document.createElement('canvas'), ok = a.need <= st; c.width = c.height = 144;
+    const g = c.getContext('2d'); g.save(); g.beginPath(); g.arc(72, 72, 60, 0, 7); g.clip(); g.drawImage(flagsImg, (TR % D.cols) * D.cell, Math.floor(TR / D.cols) * D.cell, D.cell, D.cell, 12, 12, 120, 120); g.restore();
+    g.lineWidth = 8; g.strokeStyle = INK; g.beginPath(); g.arc(72, 72, 60, 0, 7); g.stroke();
+    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(72 + s * 20, 65, 12, 16, 0, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 5; g.stroke(); }
+    drawAcc(g, a.id, 72, 72, 60);
+    b.className = (a.id === accId ? 'on ' : '') + (ok ? '' : 'lock'); b.appendChild(c); b.appendChild(document.createTextNode(ok ? a.n : `${a.n} · ${a.need} yıldız`));
+    b.onclick = () => { if (!ok) { toast(`${a.need} yıldız gerekli`); return; } accId = a.id; LS.set('ty_acc', accId); sfx('click'); renderLooks(); };
+    grid.appendChild(b);
+  }
+}
+$('bLooks').onclick = () => { renderLooks(); show('looks'); };
+$('lOk').onclick = () => show('title');
+$('cAlly').onclick = () => { const i = UIS.sel; if (i < 0) return; const o = G.owner[i]; if (o === G.player) return; if (G.allies.has(o)) breakAlly(o, false); else { const err = proposeAlly(o); if (err) toast(err); } hudAt = 0; };
 $('bAuto').onclick = () => { G.auto = !G.auto; LS.set('ty_auto', G.auto ? '1' : '0'); $('bAuto').classList.toggle('on', G.auto); sfx('click'); toast(G.auto ? 'Oto sevk açık' : 'Oto sevk kapalı'); };
 $('cBuild').onclick = e => { const t = +e.target.dataset.b; if (!t || UIS.sel < 0) return; if (G.build[UIS.sel] === t) return; if (build(UIS.sel, G.player, t)) { sfx('pow'); hudAt = 0; } else toast(`Altın yetmiyor (${buildCost(UIS.sel)})`); };
 $('cGather').onclick = () => { if (UIS.sel >= 0 && G.owner[UIS.sel] === G.player) doGather(UIS.sel); };
@@ -333,11 +375,12 @@ $('mBack').onclick = () => show('title');
 $('pBack').onclick = () => { goTitle(); showMaps(); };
 $('pRand').onclick = () => { UIS.pick = G.members[Math.floor(Math.random() * G.members.length)]; pickUpdate(); sfx('click'); const L = G.lab[UIS.pick]; if (cam.s > minScale() * 1.2) { cam.x = L.x; cam.y = L.y; clampCam(); } };
 $('pDiff').onclick = e => { const d = e.target.dataset.d; if (d) { pickDiff = d; LS.set('ty_diff', d); pickUpdate(); sfx('click'); } };
-$('pGo').onclick = () => { if (UIS.pick < 0) return; newGame(G.map.id, UIS.pick, pickDiff); sfx('pow'); enterPlay(); hintRender(); uiEvent(`<b>${CN[G.player].n}</b> savaşa girdi. Bol şans!`, 'info'); };
+$('pGo').onclick = () => { if (UIS.pick < 0) return; newGame(G.map.id, UIS.pick, pickDiff, pickMode); sfx('pow'); enterPlay(); hintRender(); uiEvent(G.teamOn ? `<b>${CN[G.player].n}</b> ${TEAMN[0]} saflarında. Mavi bayraklı toplar dostun.` : G.gmode === 'sureli' ? `<b>${CN[G.player].n}</b>: 8 dakikan var!` : `<b>${CN[G.player].n}</b> savaşa girdi. Bol şans!`, 'info'); };
+$('pMode').onclick = e => { const m = e.target.dataset.m; if (m) { pickMode = m; LS.set('ty_mode', m); pickUpdate(); sfx('click'); } };
 $('bSpeed').onclick = () => { G.speed = G.speed >= 3 ? 1 : G.speed + 1; $('bSpeed').textContent = G.speed + '×'; sfx('click'); };
 $('bPause').onclick = () => openPause();
 $('zResume').onclick = () => { show(null); G.paused = false; };
-$('zRestart').onclick = () => { newGame(G.map.id, G.player, G.diff); enterPlay(); hintRender(); };
+$('zRestart').onclick = () => { newGame(G.map.id, G.player, G.diff, G.gmode); enterPlay(); hintRender(); };
 $('zQuit').onclick = () => { saveGame(); goTitle(); };
 $('ratio').onclick = e => { const r = +e.target.dataset.r; if (r) { setRatio(r); sfx('click'); } };
 $('cUp').onclick = () => { if (UIS.sel >= 0 && upgrade(UIS.sel, G.player)) { sfx('pow'); hudAt = 0; if (tut === 2) tutStep(3); } else toast('Altın yetmiyor'); };
@@ -361,7 +404,7 @@ function miniUpdate(now) {
     miniCap = G.capN; miniAt = now; const pl = G.player;
     mg.setTransform(2 * k, 0, 0, 2 * k, -v[0] * 2 * k, -v[1] * 2 * k);
     mg.fillStyle = SEA; mg.fillRect(v[0], v[1], vw, vh); mg.fillStyle = DECOR; mg.fill(decorP[2]);
-    for (const i of ORDER) { const o = G.owner[i]; mg.fillStyle = o < 0 ? DECOR : CN[o].col; mg.fill(geo[i].p[2], 'evenodd'); }
+    for (const i of ORDER) { const o = G.owner[i]; mg.fillStyle = o < 0 ? DECOR : G.fcol[o]; mg.fill(geo[i].p[2], 'evenodd'); }
     mg.strokeStyle = '#fff'; mg.lineWidth = 1.1 / k; mg.lineJoin = 'bevel';
     for (const i of G.members) if (G.owner[i] === pl) mg.stroke(geo[i].p[2]);
   }
