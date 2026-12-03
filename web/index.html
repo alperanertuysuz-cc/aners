@@ -159,6 +159,10 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 .brow button{flex:1;border:2.5px solid var(--ink);border-radius:9px;background:var(--paper2);font-family:"Paytone One",sans-serif;font-size:12px;padding:5px 0;min-height:30px}
 .brow button.on{background:var(--ink);color:var(--paper)}
 #cBInfo{margin-top:4px;min-height:14px}
+#ruleList button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:2px dashed rgba(20,17,13,.2);background:transparent;padding:10px 2px;font:800 15px Nunito,sans-serif;text-align:left}
+#ruleList small{display:block;font-weight:600;font-size:12.5px;opacity:.7}
+#ruleList em{font-style:normal;font-family:"Paytone One",sans-serif;padding:3px 14px;border-radius:99px;border:2.5px solid var(--ink);background:var(--paper2)}
+#ruleList em.on{background:var(--green);color:#fff8e8}
 #eChart{width:100%;height:auto;margin-top:12px;border:2px solid var(--ink);border-radius:12px;background:var(--paper2);display:block}
 .legend{display:flex;gap:14px;font-size:12px;margin-top:5px;opacity:.8}.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
@@ -241,7 +245,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
   <div class="feed" id="feed"></div>
   <div class="bottom">
     <div class="hintRow"><div class="hint hidden" id="hint"></div></div>
-    <div class="lcol"><button class="autoBtn" id="bAuto" title="Oto sevk: iç bölgelerdeki asker kendiliğinden cepheye yürür">Oto sevk</button>
+    <div class="lcol"><button class="autoBtn" id="bAutoB" title="Oto imar: altın biriktikçe kendiliğinden yapı kurar ve geliştirir">Oto imar</button><button class="autoBtn" id="bAuto" title="Oto sevk: iç bölgelerdeki asker kendiliğinden cepheye yürür">Oto sevk</button>
     <div class="ratio" id="ratio" title="Gönderilecek asker oranı">
       <button data-r="1">Hepsi</button><button data-r="0.75">%75</button><button data-r="0.5" class="on">%50</button><button data-r="0.25">%25</button>
     </div></div>
@@ -265,7 +269,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 <div id="pick">
   <div class="pickTop"><button class="btn sm" id="pBack">← Geri</button><span class="d" id="pTitle">Ülkeni seç</span></div>
   <div class="pickBox">
-    <div class="pickHead"><i class="fl" id="pFlag"></i><div><h3 id="pName"></h3><small id="pInfo"></small></div><button class="btn sm" id="pRand" style="margin-left:auto">Rastgele</button></div>
+    <div class="pickHead"><i class="fl" id="pFlag"></i><div><h3 id="pName"></h3><small id="pInfo"></small></div><button class="btn sm" id="pRules" style="margin-left:auto">Kurallar</button><button class="btn sm" id="pRand">Rastgele</button></div>
     <div class="pickRow"><div class="seg" id="pMode"><button data-m="klasik">Klasik</button><button data-m="blok">Bloklar</button><button data-m="sureli">Süreli</button><button data-m="zombi">Zombi</button></div><small id="pModeInfo"></small></div>
     <div class="pickRow"><div class="seg" id="pDiff"><button data-d="kolay">Kolay</button><button data-d="normal">Normal</button><button data-d="zor">Zor</button></div><button class="btn red" id="pGo">Savaşı Başlat</button></div>
   </div>
@@ -284,7 +288,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
     <a class="btn" id="bApk" href="topyekun.apk" download>Android APK indir</a>
     <button class="btn sm" id="bMute" style="align-self:center"></button>
   </div>
-  <div class="foot" id="foot">Aners · Topyekûn 3.0</div>
+  <div class="foot" id="foot">Aners · Topyekûn 3.1</div>
 </div>
 
 <div id="maps" class="screen dim">
@@ -302,6 +306,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
       <li><b>Komşuluk şart.</b> Saldırı, senin topraklarından geçen bir yolla ulaşabildiğin ülkelere yapılır. Kesik çizgiler deniz yollarıdır.</li>
       <li><b>Geliştir.</b> Ülkene dokunup altınla seviye atlat: üretim, kapasite ve savunma artar.</li>
       <li><b>Güçler.</b> Hava saldırısı, takviye, kalkan ve ateşkes altınla çalışır. Güce bas, sonra hedefe dokun.</li>
+      <li><b>Kurallar ve oto imar.</b> Ülke seçerken “Kurallar”dan hava, olaylar, başkent kuralı ve hızlı üretimi aç/kapat. Oyundaki “Oto imar” altınla kendiliğinden yapı kurar.</li>
       <li><b>Hava.</b> Kış üretimi yavaşlatır, fırtına deniz yollarını kapatır, bereket üretimi artırır.</li>
       <li><b>Yeni güçler.</b> Sabotaj hedefin üretimini durdurur ve yapısını yıkar; Füze askerin çoğunu yok eder.</li>
       <li><b>Teslim.</b> Çok zayıflamış bir devletin kartında “Teslim olmaya çağır” çıkar: toprakları savaşsız sana geçer.</li>
@@ -352,6 +357,15 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
   </div>
 </div>
 
+<div id="rules" class="screen dim">
+  <div class="panel">
+    <h2>Kurallar</h2>
+    <p style="opacity:.75">Bu ayarlar yeni başlatacağın savaşlara uygulanır.</p>
+    <div id="ruleList"></div>
+    <div class="row"><button class="btn red" id="rOk">Tamam</button></div>
+  </div>
+</div>
+
 <div id="pause" class="screen dim">
   <div class="panel">
     <h2>Duraklatıldı</h2>
@@ -361,6 +375,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
       <button class="btn" id="zHow">Nasıl Oynanır</button>
       <button class="btn" id="zMute"></button>
       <button class="btn" id="zMusic"></button>
+      <button class="btn" id="zVib"></button>
       <button class="btn" id="zRestart">Baştan Başla</button>
       <button class="btn" id="zQuit">Kaydet ve Ana Menü</button>
     </div>

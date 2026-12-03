@@ -190,7 +190,11 @@ const maps = [
   { id: 'ortadogu', n: 'Orta Doğu', d: 'Kısa ve sert. İlk oyun için ideal.', ids: ME, view: box(23, 10, 65, 45), rec: 'TR' },
   { id: 'asya', n: 'Asya', d: 'Devler arasında büyümeye çalış.', ids: AS, view: box(42, -12, 152, 74), rec: 'JP' },
   { id: 'afrika', n: 'Afrika', d: 'Elli küsur ülke, her yönden cephe.', ids: AF, view: box(-21, -37, 54, 39), rec: 'EG' },
-  { id: 'amerika', n: 'Amerika', d: 'Kuzeyden güneye tek hat.', ids: AM, view: box(-172, -57, -28, 78), rec: 'BR' }
+  { id: 'amerika', n: 'Amerika', d: 'Kuzeyden güneye tek hat.', ids: AM, view: box(-172, -57, -28, 78), rec: 'BR' },
+  { id: 'balkan', n: 'Balkanlar', d: 'Küçük devletler, bitmeyen kavga.', ids: L('TR GR BG RO RS HR BA ME XK AL MK SI HU MD CY'), view: box(12, 33.5, 46, 49), rec: 'TR' },
+  { id: 'akdeniz', n: 'Akdeniz', d: 'Üç kıta, tek deniz.', ids: L('PT ES FR IT SI HR BA ME AL GR TR CY SY LB IL PS EG LY TN DZ MA'), view: box(-12, 19, 45, 48), rec: 'TR' },
+  { id: 'guneyamerika', n: 'Güney Amerika', d: 'Dev Brezilya ve komşuları.', ids: L('AR BO BR CL CO EC GY PY PE SR UY VE FK TT'), view: box(-84, -57, -32, 14), rec: 'BR' },
+  { id: 'uzakdogu', n: 'Uzak Doğu', d: 'Adalar, yarımadalar ve dev Çin.', ids: L('CN MN KP KR JP TW PH VN LA KH TH MM'), view: box(90, 3, 150, 54), rec: 'JP' }
 ];
 for (const m of maps) {
   const mem = m.ids.map(id => byId.get(id));

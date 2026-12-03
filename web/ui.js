@@ -14,7 +14,9 @@ function flagCss(el, i) {
 const fmtT = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 /* ---- ses ---- */
-let AC = null, muted = LS.get('ty_mute', '0') === '1', lastSfx = {};
+let AC = null, muted = LS.get('ty_mute', '0') === '1', lastSfx = {}, vibOn = LS.get('ty_vib', '1') === '1';
+const VIB = { cap: 25, lost: [40, 50, 40], alarm: 35, boom: 70, win: [30, 60, 30, 60, 80], lose: 120 };
+try { Object.assign(OPT, JSON.parse(LS.get('ty_opt', '{}')) || {}); } catch (e) { }
 const SFX = {
   click: [[420, 0.05, 'triangle', 0.12]], send: [[520, 0.06, 'triangle', 0.14], [700, 0.07, 'triangle', 0.12]],
   cap: [[523, 0.09, 'square', 0.1], [659, 0.09, 'square', 0.1], [784, 0.16, 'square', 0.1]],
@@ -24,7 +26,9 @@ const SFX = {
   lose: [[330, 0.2, 'sawtooth', 0.1], [262, 0.2, 'sawtooth', 0.1], [196, 0.45, 'sawtooth', 0.1]]
 };
 function sfx(k) {
-  if (muted || G.mode === 'attract') return;
+  if (G.mode === 'attract') return;
+  if (vibOn && VIB[k] && navigator.vibrate) { try { navigator.vibrate(VIB[k]); } catch (e) { } }
+  if (muted) return;
   const now = performance.now(); if (now - (lastSfx[k] || 0) < 90) return; lastSfx[k] = now;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
@@ -38,7 +42,7 @@ function sfx(k) {
     }
   } catch (e) { }
 }
-function muteLabel() { const t = muted ? 'Ses: Kapalı' : 'Ses: Açık'; $('bMute').textContent = t; $('zMute').textContent = t; $('zMusic').textContent = musicOn ? 'Marş: Açık' : 'Marş: Kapalı'; }
+function muteLabel() { const t = muted ? 'Ses: Kapalı' : 'Ses: Açık'; $('bMute').textContent = t; $('zMute').textContent = t; $('zMusic').textContent = musicOn ? 'Marş: Açık' : 'Marş: Kapalı'; $('zVib').textContent = vibOn ? 'Titreşim: Açık' : 'Titreşim: Kapalı'; }
 /* marş: davul + bas, WebAudio ile üretilir (ses dosyası yok) */
 let musicOn = LS.get('ty_music', '0') === '1', musT = 0, musStep = 0, noiseBuf = null;
 function musHit(t, kind, f) {
@@ -63,7 +67,7 @@ function toggleMusic() { musicOn = !musicOn; LS.set('ty_music', musicOn ? '1' : 
 function toggleMute() { muted = !muted; LS.set('ty_mute', muted ? '1' : '0'); muteLabel(); sfx('click'); }
 
 /* ---- ekranlar ---- */
-const SCREENS = ['title', 'maps', 'how', 'pause', 'end', 'tech', 'looks', 'states'];
+const SCREENS = ['title', 'maps', 'how', 'pause', 'end', 'tech', 'looks', 'states', 'rules'];
 function show(id) { for (const s of SCREENS) $(s).classList.toggle('show', s === id); }
 function toast(txt) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = txt; document.body.appendChild(d); setTimeout(() => d.remove(), 950); }
 function uiEvent(html, kind) {
@@ -87,8 +91,8 @@ function uiThreat(c) { const now = performance.now(); if (now - lastAlarm > 2500
 let wins = {}; try { wins = JSON.parse(LS.get('ty_wins', '{}')) || {}; } catch (e) { wins = {}; }
 function refreshStars() {
   let tot = 0;
-  for (const el of document.querySelectorAll('.stars')) { const w = wins[el.dataset.m] || {}; ['kolay', 'normal', 'zor'].forEach((d, k) => { el.children[k].classList.toggle('on', !!w[d]); if (w[d]) tot++; }); }
-  $('foot').textContent = `Aners · Topyekûn 3.0 · ${tot}/${D.maps.length * 3} yıldız`;
+  for (const el of document.querySelectorAll('.stars')) { const w = wins[el.dataset.m] || {}; ['kolay', 'normal', 'zor'].forEach((d, k) => { el.children[k].classList.toggle('on', !!w[d]); if (w[d]) tot++; }); el.children[3].textContent = w.t ? 'En iyi ' + fmtT(w.t) : ''; }
+  $('foot').textContent = `Aners · Topyekûn 3.1 · ${tot}/${D.maps.length * 3} yıldız`;
 }
 function showMaps() { refreshStars(); show('maps'); }
 function goTitle() {
@@ -103,7 +107,7 @@ function buildMaps() {
   for (const m of D.maps) {
     const b = document.createElement('button'); b.className = 'mcard';
     const c = document.createElement('canvas'); c.width = 400; c.height = 225; b.appendChild(c);
-    const info = document.createElement('div'); info.innerHTML = `<b>${m.n}<span>${m.ids.length} ülke</span></b><small>${m.d}</small><em class="stars" data-m="${m.id}" title="Kolay · Normal · Zor zaferleri"><i></i><i></i><i></i></em>`; b.appendChild(info);
+    const info = document.createElement('div'); info.innerHTML = `<b>${m.n}<span>${m.ids.length} ülke</span></b><small>${m.d}</small><em class="stars" data-m="${m.id}" title="Kolay · Normal · Zor zaferleri"><i></i><i></i><i></i><span></span></em>`; b.appendChild(info);
     const g = c.getContext('2d'), v = m.view, k = Math.min(400 / (v[2] - v[0]), 225 / (v[3] - v[1])) * 0.96, mem = new Set(m.ids);
     g.fillStyle = SEA; g.fillRect(0, 0, 400, 225);
     g.setTransform(k, 0, 0, k, 200 - (v[0] + v[2]) / 2 * k, 112.5 - (v[1] + v[3]) / 2 * k);
@@ -117,7 +121,7 @@ function buildMaps() {
 let pickDiff = LS.get('ty_diff', 'normal'); if (!DIFFS[pickDiff]) pickDiff = 'normal';
 let pickMode = LS.get('ty_mode', 'klasik'); if (!MODES[pickMode]) pickMode = 'klasik';
 let accId = LS.get('ty_acc', 'kask'); if (!ACCS.some(a => a.id === accId)) accId = 'kask';
-const totalStars = () => { let t = 0; for (const m in wins) for (const d in wins[m]) if (wins[m][d]) t++; return t; };
+const totalStars = () => { let t = 0; for (const m in wins) for (const d of ['kolay', 'normal', 'zor']) if (wins[m][d]) t++; return t; };
 function enterPick(mapId) {
   const m = mapById(mapId); setupMap(m);
   G.mode = 'pick'; G.player = -1; G.diffc = DIFFS.normal;
@@ -151,6 +155,7 @@ function enterPlay() {
   $('bSpeed').textContent = G.speed + '×';
   focusPlayer(); hudAt = 0; domAt = 0; mapDirty = true; G.xpDone = false;
   G.auto = LS.get('ty_auto', '0') === '1'; $('bAuto').classList.toggle('on', G.auto);
+  G.autoB = LS.get('ty_autob', '0') === '1'; $('bAutoB').classList.toggle('on', G.autoB);
 }
 
 /* ---- oyun arayüzü ---- */
@@ -259,7 +264,7 @@ function openPause() {
 function uiEnd(kind) {
   const c = CN[G.player].n, st = G.stats;
   const good = kind === 'win' || kind === 'dom' || kind === 'timewin';
-  if (good) { (wins[G.map.id] = wins[G.map.id] || {})[G.diff] = 1; LS.set('ty_wins', JSON.stringify(wins)); }
+  if (good) { const w = wins[G.map.id] = wins[G.map.id] || {}; w[G.diff] = 1; if (kind !== 'timewin' && (!w.t || G.time < w.t)) w.t = Math.round(G.time); LS.set('ty_wins', JSON.stringify(wins)); }
   const T = { timewin: ['Süre doldu — kazandın!', `Sekiz dakikanın sonunda en çok toprak ${c} elinde.`], timelose: ['Süre doldu', 'Sekiz dakikanın sonunda bir rakibin senden çok toprağı vardı.'], win: ['Topyekûn zafer!', `Haritada senden başka top kalmadı. ${G.map.n} artık ${c}.`], dom: ['Hâkimiyet senin', 'Haritanın yüzde yetmişi elinde. Burada bırakabilir ya da son topa kadar devam edebilirsin.'], lose: ['Haritadan silindin', `${c} tarihe karıştı. Bir dahaki sefere sınırlarını boş bırakma.`] }[kind];
   if (G.zom >= 0 && kind === 'win' && G.fcount[G.zom] === 0) { T[0] = 'Salgın bitti!'; T[1] = `Zombiler haritadan temizlendi. ${c} dünyayı kurtardı.`; }
   if (G.zom >= 0 && kind === 'lose' && G.fcount[G.player] > 0) { T[0] = 'Dünya zombilere kaldı'; T[1] = 'Salgın haritanın çoğunu yuttu.'; }
@@ -291,6 +296,12 @@ function uiEnd(kind) {
   if (kind === 'timelose') btn('Tekrar Dene', 'red', () => { newGame(mapId, pl, df, gm); enterPlay(); hintRender(); });
   if (kind === 'lose') { btn('Tekrar Dene', 'red', () => { newGame(mapId, pl, df, gm); enterPlay(); hintRender(); }); btn('İzle', '', () => { G.paused = false; UIS.sel = -1; show(null); hintRender(); }); }
   if (kind === 'win' || kind === 'timewin') btn('Yeni Savaş', 'red', () => { goTitle(); showMaps(); });
+  btn('Paylaş', '', () => {
+    const txt = `Topyekûn: ${c} ile ${G.map.n} (${MODES[G.gmode].n}, ${G.diffc.n}) — ${T[0]} ${st.cap} fetih, ${fmtT(G.time)}. https://topyekun.vercel.app`;
+    if (navigator.share) navigator.share({ text: txt }).catch(() => { });
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('Panoya kopyalandı'), () => toast('Kopyalanamadı'));
+    else toast('Paylaşım desteklenmiyor');
+  });
   btn('Ana Menü', '', goTitle);
   show('end'); sfx(good ? 'win' : 'lose');
 }
@@ -371,6 +382,7 @@ window.TY_back = () => {
   if ($('how').classList.contains('show')) { $('hOk').click(); return true; }
   if ($('tech').classList.contains('show')) { $('tOk').click(); return true; }
   if ($('states').classList.contains('show')) { $('sOk').click(); return true; }
+  if ($('rules').classList.contains('show')) { $('rOk').click(); return true; }
   if ($('looks').classList.contains('show')) { $('lOk').click(); return true; }
   if ($('pause').classList.contains('show')) { $('zResume').click(); return true; }
   if ($('end').classList.contains('show')) { goTitle(); return true; }
@@ -437,6 +449,13 @@ function renderStates() {
 $('dom').onclick = () => { if (G.mode !== 'play' || G.over) return; G.paused = true; renderStates(); show('states'); };
 $('sOk').onclick = () => { show(null); G.paused = false; };
 $('zMusic').onclick = toggleMusic;
+$('bAutoB').onclick = () => { G.autoB = !G.autoB; LS.set('ty_autob', G.autoB ? '1' : '0'); $('bAutoB').classList.toggle('on', G.autoB); sfx('click'); toast(G.autoB ? 'Oto imar açık' : 'Oto imar kapalı'); };
+$('zVib').onclick = () => { vibOn = !vibOn; LS.set('ty_vib', vibOn ? '1' : '0'); muteLabel(); if (vibOn && navigator.vibrate) { try { navigator.vibrate(30); } catch (e) { } } };
+const RULES = { wx: ['Hava olayları', 'Kış, fırtına ve bereket'], ev: ['Dünya olayları', 'Gönüllü akını, altın damarı, salgın'], cap: ['Başkent kuralı', 'Başkenti düşen devletin ordusu dağılır'], fast: ['Hızlı üretim', 'Herkes %60 daha hızlı asker üretir'] };
+function renderRules() { $('ruleList').innerHTML = Object.keys(RULES).map(k => `<button data-k="${k}"><span>${RULES[k][0]}<small>${RULES[k][1]}</small></span><em class="${OPT[k] ? 'on' : ''}">${OPT[k] ? 'Açık' : 'Kapalı'}</em></button>`).join(''); }
+$('pRules').onclick = () => { renderRules(); show('rules'); };
+$('ruleList').onclick = e => { const b = e.target.closest('button'); if (!b) return; OPT[b.dataset.k] = !OPT[b.dataset.k]; LS.set('ty_opt', JSON.stringify(OPT)); sfx('click'); renderRules(); };
+$('rOk').onclick = () => show(null);
 $('bAuto').onclick = () => { G.auto = !G.auto; LS.set('ty_auto', G.auto ? '1' : '0'); $('bAuto').classList.toggle('on', G.auto); sfx('click'); toast(G.auto ? 'Oto sevk açık' : 'Oto sevk kapalı'); };
 $('cBuild').onclick = e => { const t = +e.target.dataset.b; if (!t || UIS.sel < 0) return; if (G.build[UIS.sel] === t) return; if (build(UIS.sel, G.player, t)) { sfx('pow'); hudAt = 0; } else toast(`Altın yetmiyor (${buildCost(UIS.sel)})`); };
 $('cGather').onclick = () => { if (UIS.sel >= 0 && G.owner[UIS.sel] === G.player) doGather(UIS.sel); };
