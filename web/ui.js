@@ -71,6 +71,16 @@ function uiEvent(html, kind) {
   while (f.children.length > 4) f.firstChild.remove();
   setTimeout(() => d.classList.add('out'), 4200); setTimeout(() => d.remove(), 4800);
 }
+/* kariyer: rütbe ve toplamlar */
+const RANKS = [[0, 'Er'], [150, 'Onbaşı'], [400, 'Çavuş'], [900, 'Teğmen'], [1800, 'Yüzbaşı'], [3200, 'Albay'], [5200, 'General'], [8000, 'Mareşal']];
+let car = { xp: 0, games: 0, wins: 0, cap: 0, elim: 0 }; try { Object.assign(car, JSON.parse(LS.get('ty_car', '{}')) || {}); } catch (e) { }
+const rankOf = xp => { let r = RANKS[0][1], nx = null; for (const [t, n] of RANKS) { if (xp >= t) r = n; else { nx = t; break; } } return [r, nx]; };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+function rankLine() { const [r, nx] = rankOf(car.xp); $('rank').innerHTML = `Rütbe <b>${r}</b> · ${car.xp} XP${nx ? ` / ${nx}` : ''} · ${car.wins} zafer · ${car.cap} fetih`; $('bDaily').textContent = LS.get('ty_daily', '') === today() ? 'Günün Savaşı ✓' : 'Günün Savaşı'; }
+function uiWeather() {
+  const k = G.wx.k; $('wxo').className = k || ''; $('wx').classList.toggle('hidden', !k);
+  if (k) { $('wx').textContent = `${WX[k].n}: ${WX[k].d}`; uiEvent(`<b>${WX[k].n}</b> bastırdı: ${WX[k].d}`, k === 'bereket' ? 'good' : 'info'); }
+}
 let howFrom = 'title', lastAlarm = 0, lastTap = { hit: -1, t: 0 }, chatAt = 0;
 function uiThreat(c) { const now = performance.now(); if (now - lastAlarm > 2500) { lastAlarm = now; sfx('alarm'); } say(c, SAY.hit); }
 /* yıldızlar: harita başına kolay / normal / zor zaferleri */
@@ -78,12 +88,12 @@ let wins = {}; try { wins = JSON.parse(LS.get('ty_wins', '{}')) || {}; } catch (
 function refreshStars() {
   let tot = 0;
   for (const el of document.querySelectorAll('.stars')) { const w = wins[el.dataset.m] || {}; ['kolay', 'normal', 'zor'].forEach((d, k) => { el.children[k].classList.toggle('on', !!w[d]); if (w[d]) tot++; }); }
-  $('foot').textContent = `Aners · Topyekûn 2.1 · ${tot}/${D.maps.length * 3} yıldız`;
+  $('foot').textContent = `Aners · Topyekûn 3.0 · ${tot}/${D.maps.length * 3} yıldız`;
 }
 function showMaps() { refreshStars(); show('maps'); }
 function goTitle() {
   startAttract(); camPadB = 0; UIS.sel = -1; UIS.pick = -1; UIS.drag = null; setPower(null);
-  $('hud').classList.add('hidden'); $('pick').classList.remove('show'); show('title'); refreshStars();
+  $('hud').classList.add('hidden'); $('pick').classList.remove('show'); show('title'); refreshStars(); rankLine(); $('wxo').className = '';
   const s = readSave(); $('bCont').classList.toggle('hidden', !s);
   if (s) $('bCont').textContent = `Devam Et · ${s.n || ''}`;
   fitRect(3250, 650, 5700, 1950, 0, 0, 0);
@@ -136,9 +146,10 @@ function enterPlay() {
   UIS.sel = -1; UIS.pick = -1; UIS.drag = null; setPower(null); cardKey = ''; miniCap = -1; miniMap = null;
   flagCss($('meFlag'), G.player); $('meName').textContent = CN[G.player].n;
   if (sheetN) { buildSprites(); if (ACCS.find(a => a.id === accId).need <= totalStars()) applyAcc(G.player, accId); }
-  $('clock').classList.toggle('hidden', G.gmode !== 'sureli');
+  $('clock').classList.toggle('hidden', G.gmode !== 'sureli'); $('wxo').className = ''; $('wx').classList.add('hidden');
+  if (G.zom >= 0) { zombify(G.zom); uiEvent(`<b>${CN[G.zom].n}</b> topraklarında salgın başladı — zombiler geliyor!`, 'bad'); }
   $('bSpeed').textContent = G.speed + '×';
-  focusPlayer(); hudAt = 0; domAt = 0; mapDirty = true;
+  focusPlayer(); hudAt = 0; domAt = 0; mapDirty = true; G.xpDone = false;
   G.auto = LS.get('ty_auto', '0') === '1'; $('bAuto').classList.toggle('on', G.auto);
 }
 
@@ -147,6 +158,8 @@ const ICON = {
   air: '<svg viewBox="0 0 24 24"><path d="M12 2l2 7 8 4v2l-8-2-.5 6 2.5 2v1l-4-1-4 1v-1l2.5-2-.5-6-8 2v-2l8-4z" fill="#14110d"/></svg>',
   para: '<svg viewBox="0 0 24 24" fill="none" stroke="#14110d" stroke-width="2" stroke-linejoin="round"><path d="M3 11a9 9 0 0118 0z" fill="#3f9c58"/><path d="M3 11l8 7M21 11l-8 7M12 11v7"/><rect x="9.5" y="17.5" width="5" height="4.5" fill="#f6ebcf"/></svg>',
   shield: '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5.5-3.5 9.5-8 11-4.500-1.500-8-5.500-8-11V5z" fill="#6fb7e6" stroke="#14110d" stroke-width="2" stroke-linejoin="round"/></svg>',
+  sabo: '<svg viewBox="0 0 24 24" stroke="#14110d" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="14.5" r="6.5" fill="#14110d"/><path d="M15 9.5l3-3" fill="none"/><path d="M19 4l1-1.5M20.500 6.500l2 .5M18 3l-.5-2" stroke="#e2472f" fill="none"/></svg>',
+  nuke: '<svg viewBox="0 0 24 24" stroke="#14110d" stroke-width="2" stroke-linejoin="round"><path d="M12 2c3 2.500 4.500 6 4.500 10v5h-9v-5C7.500 8 9 4.500 12 2z" fill="#e2472f"/><path d="M7.500 13L4 17v3l3.500-2M16.500 13L20 17v3l-3.500-2M10 20l2 2.500L14 20" fill="#f2b632"/></svg>',
   truce: '<svg viewBox="0 0 24 24" stroke="#14110d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3v19"/><path d="M6 4h13l-3 4.5 3 4.500H6z" fill="#fff"/></svg>'
 };
 function buildPowers() {
@@ -207,6 +220,7 @@ function cardUpdate() {
   for (const b of br.children) b.classList.toggle('on', +b.dataset.b === G.build[i]);
   bi.textContent = G.build[i] ? `${BUILD[G.build[i]].n}: ${BUILD[G.build[i]].d}` : (mine ? `Yapı kur · ${buildCost(i)} altın` : '');
   if (mine && lvl < 3) { const c = upCost(i); up.textContent = `Geliştir · ${c} altın`; up.disabled = G.gold[pl] < c; }
+  $('cSurr').classList.toggle('hidden', mine || !canSurrender(o));
   const al = $('cAlly'), ally = G.allies.has(o); al.classList.toggle('hidden', mine || G.teamOn);
   if (!mine && !G.teamOn) al.textContent = ally ? 'İttifakı boz' : `İttifak teklif et · ${allyCost(o)} altın`;
   if (!mine) tip.textContent = G.teamOn && G.team[o] === G.team[pl] ? 'Aynı bloktasınız: birbirinize saldıramazsınız.' : ally ? 'Müttefik: birbirinize saldıramazsınız.' : inTruce(pl, o) ? `Ateşkes: ${Math.ceil(G.truce.get(lk(pl, o)) - G.time)} sn kaldı` : 'Saldırmak için kendi ülkenden buraya sürükle.';
@@ -224,7 +238,6 @@ function hudTick(now) {
     b.children[2].style.transform = `scaleY(${Math.max(0, Math.min(1, (G.cd[k] - G.time) / POW[k].cd))})`;
   }
   cardUpdate();
-  const mh = G.mis.map(m => `<div><span>${MIS[m.k].t(m.n)}</span><b>${Math.min(m.n, MIS[m.k].v())}/${m.n} · +${m.r}</b></div>`).join(''); if (mh !== misHtml) { misHtml = mh; $('mis').innerHTML = mh; }
   if (tut === 1 && G.stats.cap > 0) tutStep(2);
   if (tut === 2 && now - tutT > 12000) tutStep(3);
   if (now - domAt > 600) {
@@ -234,6 +247,7 @@ function hudTick(now) {
     if (G.teamOn) { const tc = [0, 0, 0, 0]; for (const f of G.members) tc[G.team[f] - 1] += G.fcount[f]; $('dom').innerHTML = tc.map((n, k) => n ? `<i class="${k === 0 ? 'me' : ''}" style="width:${n / G.members.length * 100}%;background-color:${TEAMC[k]}" title="${TEAMN[k]}: ${n}"></i>` : '').join(''); }
     else $('dom').innerHTML = top.map(f => `<i class="${f === pl ? 'me' : ''}" style="width:${G.fcount[f] / G.members.length * 100}%;background-color:${CN[f].col}" title="${CN[f].n}: ${G.fcount[f]}"></i>`).join('');
     if (G.gmode === 'sureli') $('clock').textContent = fmtT(Math.max(0, TIME_LIMIT - G.time));
+    if (G.wx.k) $('wx').textContent = `${WX[G.wx.k].n}: ${WX[G.wx.k].d} · ${Math.max(0, Math.ceil(G.wx.until - G.time))} sn`;
   }
 }
 function openPause() {
@@ -247,7 +261,14 @@ function uiEnd(kind) {
   const good = kind === 'win' || kind === 'dom' || kind === 'timewin';
   if (good) { (wins[G.map.id] = wins[G.map.id] || {})[G.diff] = 1; LS.set('ty_wins', JSON.stringify(wins)); }
   const T = { timewin: ['Süre doldu — kazandın!', `Sekiz dakikanın sonunda en çok toprak ${c} elinde.`], timelose: ['Süre doldu', 'Sekiz dakikanın sonunda bir rakibin senden çok toprağı vardı.'], win: ['Topyekûn zafer!', `Haritada senden başka top kalmadı. ${G.map.n} artık ${c}.`], dom: ['Hâkimiyet senin', 'Haritanın yüzde yetmişi elinde. Burada bırakabilir ya da son topa kadar devam edebilirsin.'], lose: ['Haritadan silindin', `${c} tarihe karıştı. Bir dahaki sefere sınırlarını boş bırakma.`] }[kind];
-  $('eTitle').textContent = T[0]; $('eText').textContent = T[1];
+  if (G.zom >= 0 && kind === 'win' && G.fcount[G.zom] === 0) { T[0] = 'Salgın bitti!'; T[1] = `Zombiler haritadan temizlendi. ${c} dünyayı kurtardı.`; }
+  if (G.zom >= 0 && kind === 'lose' && G.fcount[G.player] > 0) { T[0] = 'Dünya zombilere kaldı'; T[1] = 'Salgın haritanın çoğunu yuttu.'; }
+  const dm = { kolay: 0.6, normal: 1, zor: 1.6 }[G.diff] || 1, daily = good && G.daily === today() && LS.get('ty_daily', '') !== G.daily;
+  const xp = G.xpDone ? 0 : Math.round(st.cap * 10 + st.elim * 15 + (good ? 120 * dm : 0) + (daily ? 150 : 0)), r0 = rankOf(car.xp)[0];
+  if (xp) { G.xpDone = true; car.xp += xp; car.games++; car.cap += st.cap; car.elim += st.elim; if (good) car.wins++; LS.set('ty_car', JSON.stringify(car)); }
+  if (daily) LS.set('ty_daily', G.daily);
+  const r1 = rankOf(car.xp)[0];
+  $('eTitle').textContent = T[0]; $('eText').textContent = T[1] + (xp ? ` +${xp} XP${daily ? ' (günün savaşı dahil)' : ''}.` : '') + (r1 !== r0 ? ` Terfi: ${r1}!` : '');
   $('eStats').innerHTML = [[st.cap, 'fethedilen ülke'], [st.lost, 'kaybedilen ülke'], [st.elim, 'silinen devlet'], [fmtT(G.time), 'süre']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   // toprak grafiği
   const ch = $('eChart'), cg = ch.getContext('2d'), H = G.hist, n = H.p.length, W = ch.width, Hh = ch.height;
@@ -383,8 +404,19 @@ function renderLooks() {
     grid.appendChild(b);
   }
 }
-$('bLooks').onclick = () => { renderLooks(); show('looks'); };
+$('bLooks').onclick = () => { renderLooks(); themeUi(); show('looks'); };
 $('lOk').onclick = () => show('title');
+$('cSurr').onclick = () => { const i = UIS.sel; if (i >= 0 && demandSurrender(G.owner[i])) { sfx('cap'); hudAt = 0; cardKey = ''; } };
+let themeId = LS.get('ty_theme', 'okyanus'); if (!THEMES[themeId]) themeId = 'okyanus';
+function themeUi() { for (const b of $('themeSeg').children) b.classList.toggle('on', b.dataset.t === themeId); }
+$('themeSeg').onclick = e => { const t = e.target.dataset.t; if (t) { themeId = t; LS.set('ty_theme', t); setTheme(t); themeUi(); sfx('click'); } };
+$('bDaily').onclick = () => {
+  // tarihten türetilen sabit kurulum: herkes için aynı gün aynı savaş
+  const d = new Date(), seed = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(), m = D.maps[1 + seed % (D.maps.length - 1)];
+  const pl = m.ids[(seed * 7) % m.ids.length], df = ['normal', 'zor', 'normal'][seed % 3], gm = ['klasik', 'zombi', 'sureli', 'blok'][seed % 4];
+  newGame(m.id, pl, df, gm); G.daily = today(); sfx('pow'); enterPlay(); hintRender();
+  uiEvent(`Günün Savaşı: <b>${CN[pl].n}</b> · ${m.n} · ${MODES[gm].n} · ${DIFFS[df].n}`, 'info');
+};
 $('cAlly').onclick = () => { const i = UIS.sel; if (i < 0) return; const o = G.owner[i]; if (o === G.player) return; if (G.allies.has(o)) breakAlly(o, false); else { const err = proposeAlly(o); if (err) toast(err); } hudAt = 0; };
 /* devletler paneli */
 function renderStates() {
@@ -486,7 +518,7 @@ window.addEventListener('resize', resize);
 flagCss($('oball'), TR); buildMaps(); buildPowers(); muteLabel();
 if (IN_APP) $('bApk').classList.add('hidden');
 if ((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && (window.devicePixelRatio || 1) >= 2)) QL = 1;
-resize(); goTitle();
+setTheme(themeId); resize(); goTitle();
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('16px "Paytone One"'), document.fonts.load('800 11px Nunito')]).then(() => buildText()).catch(() => { });
 requestAnimationFrame(loop);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });

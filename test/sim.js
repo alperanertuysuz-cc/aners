@@ -1,6 +1,6 @@
 // başsız denge simülasyonu
 const fs=require('fs'),vm=require('vm');
-const ctx={window:{},console,performance:{now:()=>Date.now()},localStorage:{getItem(){return null},setItem(){},removeItem(){}},uiEvent(){},sfx(){},uiEnd(){},uiThreat(){},Math,JSON,Float32Array,Int16Array,Uint8Array,Map,Set};
+const ctx={window:{},console,performance:{now:()=>Date.now()},localStorage:{getItem(){return null},setItem(){},removeItem(){}},uiEvent(){},sfx(){},uiEnd(){},uiThreat(){},uiWeather(){},Math,JSON,Float32Array,Int16Array,Uint8Array,Map,Set};
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('web/data.js','utf8').replace('window.TY_DATA=','var __D=window.TY_DATA='),ctx);
 vm.runInContext(fs.readFileSync('web/core.js','utf8')+';this.API={G,CN,D,newGame,step,aiThink,startAttract,setupMap,mapById,DIFFS,upgrade,upCost,capOf};',ctx);

@@ -4,11 +4,21 @@ const cv = document.getElementById('cv'), cx = cv.getContext('2d');
 const mapCv = document.getElementById('mapcv'), mx = mapCv.getContext('2d', { alpha: false });
 const hx = document.createElement('canvas').getContext('2d');
 let VW = 0, VH = 0, DPR = 1, MDPR = 1, QL = 0, OX = 0, OY = 0, lastMapAt = 0, lastPatchAt = 0, camMovedAt = 0, mapTf = '';
-const OS = 0.15, SHADOW = '#0c2130'; // harita katmanı ekrandan %15 taşar: küçük kaydırmalarda yeniden boyama gerekmez
+const OS = 0.15; // harita katmanı ekrandan %15 taşar: küçük kaydırmalarda yeniden boyama gerekmez
 const QD = [2, 1.5, 1.15], QM = [1.5, 1.25, 1];
 let camPadB = 0; // alt panel kadar fazladan aşağı kaydırma payı (ülke seçimi ekranı)
 const cam = { x: MW / 2, y: MH / 2, s: 0.1 }, cc = { x: -1, y: -1, s: -1 }, pc = { x: -1, y: -1, s: -1 };
-const INK = '#14110d', SEA = '#16364d', DECOR = '#2b495d', DECOR_D = '#132b3b', PAPER = '#f6ebcf';
+const INK = '#14110d', DECOR_D = '#132b3b', PAPER = '#f6ebcf';
+const THEMES = {
+  okyanus: { n: 'Okyanus', sea: '#16364d', decor: '#2b495d', shadow: '#0c2130', grid: 'rgba(255,255,255,.05)', link: 'rgba(246,235,207,.34)' },
+  gece: { n: 'Gece', sea: '#080c18', decor: '#182033', shadow: '#020308', grid: 'rgba(120,180,255,.08)', link: 'rgba(160,200,255,.4)' },
+  kagit: { n: 'Kâğıt', sea: '#d8c8a2', decor: '#bfae89', shadow: '#84745a', grid: 'rgba(20,17,13,.09)', link: 'rgba(20,17,13,.45)' }
+};
+let SEA = '#16364d', DECOR = '#2b495d', SHADOW = '#0c2130', GRIDC = THEMES.okyanus.grid, LINKC = THEMES.okyanus.link;
+function setTheme(id) {
+  const t = THEMES[id] || THEMES.okyanus; SEA = t.sea; DECOR = t.decor; SHADOW = t.shadow; GRIDC = t.grid; LINKC = t.link;
+  document.documentElement.style.setProperty('--sea', t.sea); document.body.style.background = t.sea; mapDirty = true; cc.s = -1;
+}
 const FD = '"Paytone One",Nunito,sans-serif';
 const UIS = { sel: -1, pick: -1, drag: null, power: null, ratio: 0.5, hover: -1 };
 
@@ -115,6 +125,20 @@ function drawAcc(g, id, x, y, R) {
     g.fillStyle = '#fff'; for (const k of [-0.5, 0, 0.5]) { g.beginPath(); g.arc(x + k * R, y - R * 0.62, R * 0.05, 0, 7); g.fill(); }
   }
   g.restore();
+}
+function zombify(f) {
+  if (!sheetN) return;
+  const col = f % D.cols, row = Math.floor(f / D.cols), x = col * SPR + SPR / 2, y = row * SPR + SPR / 2;
+  for (const sh of [sheetN, sheetA]) {
+    const g = sh[0].getContext('2d'); g.clearRect(col * SPR, row * SPR, SPR, SPR);
+    g.beginPath(); g.arc(x, y, SR, 0, 7); g.fillStyle = '#7fa53a'; g.fill();
+    g.fillStyle = '#5f8327'; for (const [dx, dy, r] of [[-12, 12, 7], [14, 6, 5], [2, -18, 6], [-17, -8, 4]]) { g.beginPath(); g.arc(x + dx, y + dy, r, 0, 7); g.fill(); }
+    g.lineWidth = 4; g.strokeStyle = INK; g.beginPath(); g.arc(x, y, SR, 0, 7); g.stroke();
+    g.lineWidth = 4.5; g.lineCap = 'round';
+    for (const s of [-1, 1]) { const ex = x + s * 10, ey = y - 4; g.beginPath(); g.moveTo(ex - 5, ey - 6); g.lineTo(ex + 5, ey + 6); g.moveTo(ex + 5, ey - 6); g.lineTo(ex - 5, ey + 6); g.stroke(); }
+    g.lineWidth = 3.5; g.beginPath(); g.moveTo(x - 10, y + 14); g.lineTo(x - 4, y + 10); g.lineTo(x + 2, y + 14); g.lineTo(x + 9, y + 10); g.stroke();
+    for (let l = 1; l < MIP.length; l++) { const S = MIP[l], P = MIP[l - 1], dg = sh[l].getContext('2d'); dg.clearRect(col * S, row * S, S, S); dg.drawImage(sh[l - 1], col * P, row * P, P, P, col * S, row * S, S, S); }
+  }
 }
 function applyAcc(f, id) {
   if (!sheetN || !id || id === 'yok') return;
@@ -227,7 +251,7 @@ function renderMap(now) {
   const X0 = s2wx(-OX), X1 = s2wx(VW + OX), Y0 = s2wy(-OY), Y1 = s2wy(VH + OY);
   mapTfm(g);
   g.fillStyle = SEA; g.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
-  g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = lw; g.beginPath();
+  g.strokeStyle = GRIDC; g.lineWidth = lw; g.beginPath();
   const GS = MW / 36;
   for (let x = Math.floor(X0 / GS) * GS; x < X1; x += GS) { g.moveTo(x, Y0); g.lineTo(x, Y1); }
   for (let y = Math.floor(Y0 / GS) * GS; y < Y1; y += GS) { g.moveTo(X0, y); g.lineTo(X1, y); }
@@ -310,7 +334,7 @@ function draw(now) {
   worldTf(g, DPR); g.lineJoin = 'round';
   if (G.seaL.size) {
     const lw = 1 / s, X0 = s2wx(0), X1 = s2wx(VW), Y0 = s2wy(0), Y1 = s2wy(VH);
-    g.setLineDash([7 * lw, 6 * lw]); g.strokeStyle = 'rgba(246,235,207,.34)'; g.lineWidth = 1.6 * lw; g.beginPath();
+    g.setLineDash([7 * lw, 6 * lw]); g.strokeStyle = G.wx && G.wx.k === 'firtina' ? 'rgba(226,71,47,.5)' : LINKC; g.lineWidth = 1.6 * lw; g.beginPath();
     for (const k of G.seaL) {
       const a = G.lab[Math.floor(k / 1000)], b = G.lab[k % 1000]; let dx = b.x - a.x;
       if (Math.abs(dx) > MW / 2) { dx += dx > 0 ? -MW : MW; g.moveTo(a.x, a.y); g.lineTo(a.x + dx, b.y); g.moveTo(b.x - dx, a.y); g.lineTo(b.x, b.y); }
@@ -347,14 +371,14 @@ function draw(now) {
   }
 
   // yürüyen birlikler
-  const ur = Math.max(4.5, Math.min(11, 13 * s)), lane = Math.min(9, 7 / s), boats = ur >= 6.2;
+  const ur = Math.max(4.5, Math.min(11, 13 * s)), lane = Math.min(9, 7 / s), boats = ur >= 6.2, thin = G.units.length > 260; // uzak görünümde çok kalabalıksa birliklerin yarısı çizilir
   for (const u of G.units) {
     if (u.t < 0) continue;
     const p = u.t / u.dur; let wx = u.ax + u.dx * p + u.nx * u.side * lane; const wy = u.ay + u.dy * p + u.ny * u.side * lane;
     if (wx < 0) wx += MW; else if (wx >= MW) wx -= MW;
     const x = w2sx(wx), y0 = w2sy(wy);
     if (x < -20 || x > VW + 20 || y0 < -20 || y0 > VH + 20) continue;
-    if (!boats) { blitBall(g, true, u.f, x, y0 - Math.abs(Math.sin(T * 9 + u.ph)) * ur * 0.5, ur); continue; }
+    if (!boats) { if (thin && u.ph > 3) continue; blitBall(g, true, u.f, x, y0 - Math.abs(Math.sin(T * 9 + u.ph)) * ur * 0.5, ur); continue; }
     const seaLeg = G.seaL.has(lk(u.path[u.seg], u.path[u.seg + 1]));
     const y = y0 - (seaLeg ? Math.sin(T * 5 + u.ph) * ur * 0.12 : Math.abs(Math.sin(T * 9 + u.ph)) * ur * 0.5);
     if (seaLeg) { g.fillStyle = '#7a4e2b'; g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y + ur * 0.75, ur * 1.25, ur * 0.6, 0, 0, Math.PI); g.closePath(); g.fill(); g.stroke(); }
