@@ -2,6 +2,8 @@
 /* Topyekûn — arayüz, girdi, döngü */
 const $ = id => document.getElementById(id);
 const IN_APP = /TopyekunApp/.test(navigator.userAgent);
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const STANDALONE = !!navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches);
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -67,7 +69,7 @@ function toggleMusic() { musicOn = !musicOn; LS.set('ty_music', musicOn ? '1' : 
 function toggleMute() { muted = !muted; LS.set('ty_mute', muted ? '1' : '0'); muteLabel(); sfx('click'); }
 
 /* ---- ekranlar ---- */
-const SCREENS = ['title', 'maps', 'how', 'pause', 'end', 'tech', 'looks', 'states', 'rules'];
+const SCREENS = ['title', 'maps', 'how', 'pause', 'end', 'tech', 'looks', 'states', 'rules', 'ios'];
 function show(id) { for (const s of SCREENS) $(s).classList.toggle('show', s === id); }
 function toast(txt) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = txt; document.body.appendChild(d); setTimeout(() => d.remove(), 950); }
 function uiEvent(html, kind) {
@@ -92,7 +94,7 @@ let wins = {}; try { wins = JSON.parse(LS.get('ty_wins', '{}')) || {}; } catch (
 function refreshStars() {
   let tot = 0;
   for (const el of document.querySelectorAll('.stars')) { const w = wins[el.dataset.m] || {}; ['kolay', 'normal', 'zor'].forEach((d, k) => { el.children[k].classList.toggle('on', !!w[d]); if (w[d]) tot++; }); el.children[3].textContent = w.t ? 'En iyi ' + fmtT(w.t) : ''; }
-  $('foot').textContent = `Aners · Topyekûn 3.1 · ${tot}/${D.maps.length * 3} yıldız`;
+  $('foot').textContent = `Aners · Topyekûn 3.2 · ${tot}/${D.maps.length * 3} yıldız`;
 }
 function showMaps() { refreshStars(); show('maps'); }
 function goTitle() {
@@ -211,7 +213,7 @@ function cardUpdate() {
   card.classList.remove('hidden');
   const o = G.owner[i], pl = G.player, mine = o === pl, lvl = G.level[i], cap = capOf(i), t = G.troops[i], key = i + ':' + o;
   if (key !== cardKey) {
-    cardKey = key; flagCss($('cFlag'), o); $('cName').textContent = CN[i].n;
+    cardKey = key; flagCss($('cFlag'), o); $('cName').textContent = CN[i].n; card.style.setProperty('--fc', G.fcol[o]);
     $('cSub').textContent = o === i ? (mine ? 'Başkentin · +%15 savunma' : 'Başkent · +%15 savunma') : (mine ? 'Fethettiğin toprak' : `İşgalci: ${CN[o].n}`);
   }
   $('cTroop').textContent = `${Math.floor(t)} / ${Math.round(cap)}`;
@@ -383,6 +385,7 @@ window.TY_back = () => {
   if ($('tech').classList.contains('show')) { $('tOk').click(); return true; }
   if ($('states').classList.contains('show')) { $('sOk').click(); return true; }
   if ($('rules').classList.contains('show')) { $('rOk').click(); return true; }
+  if ($('ios').classList.contains('show')) { $('iOk').click(); return true; }
   if ($('looks').classList.contains('show')) { $('lOk').click(); return true; }
   if ($('pause').classList.contains('show')) { $('zResume').click(); return true; }
   if ($('end').classList.contains('show')) { goTitle(); return true; }
@@ -535,7 +538,14 @@ flagsImg.onload = () => { buildSprites(); };
 flagsImg.src = 'flags.webp';
 window.addEventListener('resize', resize);
 flagCss($('oball'), TR); buildMaps(); buildPowers(); muteLabel();
-if (IN_APP) $('bApk').classList.add('hidden');
+if (IN_APP || IS_IOS) $('bApk').classList.add('hidden');
+if (IN_APP || STANDALONE) $('bIos').classList.add('hidden');
+$('bIos').onclick = () => show('ios'); $('iOk').onclick = () => show('title');
+// iOS Safari: çift dokunuş/kıstırma yakınlaştırmasını ve ses kilidini ele al
+document.addEventListener('gesturestart', e => e.preventDefault());
+window.addEventListener('pointerdown', () => { if (AC && AC.state === 'suspended') AC.resume(); }, { passive: true });
+// harita üstüne hafif kâğıt dokusu
+(() => { try { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'), im = g.createImageData(96, 96); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() < 0.5 ? 255 : 0; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 5 + Math.random() * 13; } g.putImageData(im, 0, 0); $('vg').style.backgroundImage = `radial-gradient(ellipse at 50% 50%,rgba(6,16,24,0) 45%,rgba(6,16,24,.42) 100%),url(${c.toDataURL()})`; } catch (e) { } })();
 if ((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && (window.devicePixelRatio || 1) >= 2)) QL = 1;
 setTheme(themeId); resize(); goTitle();
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('16px "Paytone One"'), document.fonts.load('800 11px Nunito')]).then(() => buildText()).catch(() => { });

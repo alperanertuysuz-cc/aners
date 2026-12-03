@@ -1,6 +1,6 @@
 // Topyekûn — çevrimdışı önbellek
-const V = 'topyekun-v8';
-const CORE = ['./', 'index.html', 'data.js', 'core.js', 'render.js', 'ui.js', 'flags.webp', 'icon-192.png', 'manifest.webmanifest',
+const V = 'topyekun-v9';
+const CORE = ['./', 'index.html', 'data.js', 'core.js', 'render.js', 'ui.js', 'flags.webp', 'icon-192.png', 'icon-180.png', 'manifest.webmanifest',
   'paytone-one-latin-400-normal.woff2', 'paytone-one-latin-ext-400-normal.woff2', 'nunito-latin-600-normal.woff2', 'nunito-latin-800-normal.woff2', 'nunito-latin-ext-600-normal.woff2', 'nunito-latin-ext-800-normal.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -10,13 +10,13 @@ let camPadB = 0; // alt panel kadar fazladan aşağı kaydırma payı (ülke se�
 const cam = { x: MW / 2, y: MH / 2, s: 0.1 }, cc = { x: -1, y: -1, s: -1 }, pc = { x: -1, y: -1, s: -1 };
 const INK = '#14110d', DECOR_D = '#132b3b', PAPER = '#f6ebcf';
 const THEMES = {
-  okyanus: { n: 'Okyanus', sea: '#16364d', decor: '#2b495d', shadow: '#0c2130', grid: 'rgba(255,255,255,.05)', link: 'rgba(246,235,207,.34)' },
-  gece: { n: 'Gece', sea: '#080c18', decor: '#182033', shadow: '#020308', grid: 'rgba(120,180,255,.08)', link: 'rgba(160,200,255,.4)' },
-  kagit: { n: 'Kâğıt', sea: '#d8c8a2', decor: '#bfae89', shadow: '#84745a', grid: 'rgba(20,17,13,.09)', link: 'rgba(20,17,13,.45)' }
+  okyanus: { n: 'Okyanus', sea: '#16364d', decor: '#2b495d', shadow: '#0c2130', grid: 'rgba(255,255,255,.05)', link: 'rgba(246,235,207,.34)', coast: 'rgba(150,205,240,.17)' },
+  gece: { n: 'Gece', sea: '#080c18', decor: '#182033', shadow: '#020308', grid: 'rgba(120,180,255,.08)', link: 'rgba(160,200,255,.4)', coast: 'rgba(80,140,255,.2)' },
+  kagit: { n: 'Kâğıt', sea: '#d8c8a2', decor: '#bfae89', shadow: '#84745a', grid: 'rgba(20,17,13,.09)', link: 'rgba(20,17,13,.45)', coast: 'rgba(255,252,240,.5)' }
 };
-let SEA = '#16364d', DECOR = '#2b495d', SHADOW = '#0c2130', GRIDC = THEMES.okyanus.grid, LINKC = THEMES.okyanus.link;
+let SEA = '#16364d', DECOR = '#2b495d', SHADOW = '#0c2130', GRIDC = THEMES.okyanus.grid, LINKC = THEMES.okyanus.link, COASTC = THEMES.okyanus.coast;
 function setTheme(id) {
-  const t = THEMES[id] || THEMES.okyanus; SEA = t.sea; DECOR = t.decor; SHADOW = t.shadow; GRIDC = t.grid; LINKC = t.link;
+  const t = THEMES[id] || THEMES.okyanus; SEA = t.sea; DECOR = t.decor; SHADOW = t.shadow; GRIDC = t.grid; LINKC = t.link; COASTC = t.coast;
   document.documentElement.style.setProperty('--sea', t.sea); document.body.style.background = t.sea; mapDirty = true; cc.s = -1;
 }
 const FD = '"Paytone One",Nunito,sans-serif';
@@ -259,6 +259,7 @@ function renderMap(now) {
   const vis = [], m = 5 * lw;
   for (const i of ORDER) { const b = geo[i].bb; if (b[2] + m >= X0 && b[0] - m <= X1 && b[3] + m + ex >= Y0 && b[1] - m <= Y1) vis.push(i); }
   const dp = decorP[L];
+  g.lineJoin = 'round'; g.strokeStyle = COASTC; g.lineWidth = 13 * lw; g.stroke(landP[2]); // kıyı ışığı: sığ su hissi
   g.save(); g.translate(0, ex); g.fillStyle = SHADOW; g.fill(landP[L]); g.restore();
   g.fillStyle = DECOR; g.fill(dp);
   for (const i of vis) { const o = G.owner[i]; g.fillStyle = o < 0 ? DECOR : G.fcol[o]; g.fill(geo[i].p[L], 'evenodd'); }

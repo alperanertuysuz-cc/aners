@@ -11,7 +11,12 @@
 <meta property="og:image" content="icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Topyekûn">
+<meta name="format-detection" content="telephone=no">
 <style>
 @font-face{font-family:"Paytone One";src:url(paytone-one-latin-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Paytone One";src:url(paytone-one-latin-ext-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -21,7 +26,8 @@
 @font-face{font-family:"Nunito";font-weight:800;src:url(nunito-latin-ext-800-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{--ink:#14110d;--paper:#f6ebcf;--paper2:#e7d7b0;--red:#e2472f;--gold:#f2b632;--green:#3f9c58;--sea:#16364d;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(--ink);font:600 15px/1.35 Nunito,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;background:var(--sea);color:var(--ink);font:600 15px/1.35 Nunito,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+body{position:fixed;inset:0;width:100%}
 canvas#mapcv{position:fixed;left:0;top:0;display:block;transform-origin:0 0;will-change:transform;pointer-events:none}
 canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #wxo{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s;will-change:opacity;transform:translateZ(0);display:none}
@@ -32,7 +38,7 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 .wx{position:absolute;top:calc(70px + var(--st));left:50%;transform:translateX(-50%);background:var(--paper);border:2.5px solid var(--ink);font:800 13px Nunito,sans-serif;padding:2px 12px;border-radius:99px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .rank{margin:-14px 0 18px;color:var(--paper);font:800 14px Nunito,sans-serif;text-shadow:0 2px 0 var(--ink);text-align:center}
 .rank b{color:var(--gold);font-family:"Paytone One",sans-serif;font-weight:400;font-size:17px}
-#vg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(6,16,24,0) 45%,rgba(6,16,24,.42) 100%)}
+#vg{position:fixed;inset:0;pointer-events:none;will-change:transform;transform:translateZ(0);background:radial-gradient(ellipse at 50% 50%,rgba(6,16,24,0) 45%,rgba(6,16,24,.42) 100%)}
 button,a.btn{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-spacing:.01em;margin:0}
 .hidden{display:none!important}
@@ -59,6 +65,15 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 @keyframes bob{50%{transform:translateY(-.05em) rotate(4deg)}}
 .tag{margin:18px 0 26px;font-family:"Paytone One",sans-serif;font-size:clamp(15px,2.6vw,22px);color:var(--gold);text-shadow:0 2px 0 var(--ink);letter-spacing:.04em}
 .col{display:flex;flex-direction:column;gap:12px;width:min(320px,100%)}
+.tcol{display:flex;flex-direction:column;gap:12px;width:min(400px,100%)}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{min-height:46px;font-size:15px;padding:6px 8px;text-align:center;line-height:1.1}
+a.btn.tile{font:400 15px/1.1 "Paytone One",Nunito,sans-serif}
+.screen.show .panel,.screen.show .pickBox{animation:pin .24s cubic-bezier(.2,1.25,.4,1)}
+@keyframes pin{from{transform:translateY(16px) scale(.96);opacity:0}}
+#maps.show .mcard{animation:pin .3s cubic-bezier(.2,1.2,.4,1) backwards}
+#maps.show .mcard:nth-child(2n){animation-delay:.04s}#maps.show .mcard:nth-child(3n){animation-delay:.08s}
+.rank{display:inline-block;background:rgba(20,17,13,.55);border:2px solid rgba(246,235,207,.35);border-radius:99px;padding:4px 16px}
 .foot{position:absolute;bottom:calc(10px + var(--sb));left:0;right:0;text-align:center;color:rgba(246,235,207,.55);font-size:12px}
 .panel{background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:0 7px 0 var(--ink);padding:22px;width:min(560px,100%);max-height:100%;overflow:auto}
 .panel h2{font-size:28px;margin-bottom:6px}
@@ -180,7 +195,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 .pw.on{background:var(--gold);transform:translateY(-4px);box-shadow:0 8px 0 var(--ink)}
 .pw .cdm{position:absolute;inset:0;background:rgba(20,17,13,.72);transform-origin:bottom;transform:scaleY(0);pointer-events:none}
 .pw:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.card{width:236px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:9px 11px}
+.card{width:236px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink),inset 0 8px 0 var(--fc,transparent);padding:15px 11px 9px}
 .card .hd{display:flex;align-items:center;gap:9px}
 .card .fl{width:36px;height:36px}
 .card h3{font-size:17px;line-height:1.1}
@@ -215,13 +230,19 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
   .hintRow{padding-left:66px}
 }
 @media (max-height:480px){
-  .tag{margin:8px 0 12px}.rank{margin:-8px 0 8px;font-size:12px}.rank b{font-size:14px}#bLooks,#bApk{display:none}.col{gap:8px}.btn.big{min-height:44px;font-size:17px}.btn{min-height:40px}
+  .tag{margin:6px 0 10px}.rank{margin:-6px 0 8px;font-size:12px;padding:2px 12px}.rank b{font-size:14px}.tgrid{grid-template-columns:repeat(3,1fr);gap:7px}.tile,a.btn.tile{min-height:36px;font-size:12.5px}.tcol{width:min(520px,100%);gap:8px}.card{padding-top:12px}.col{gap:8px}.btn.big{min-height:44px;font-size:17px}.btn{min-height:40px}
   .logo{font-size:clamp(40px,15vh,80px)}
   .looks canvas{width:48px;height:48px}.panel{padding:14px}.panel h2{font-size:22px}.trow{padding:5px 0}
   .pickBox{padding:8px 12px}.pickHead .fl{width:40px;height:40px}.pickRow{margin-top:7px}
   .card{width:214px;padding:5px 9px}.card .btn{margin-top:5px;min-height:30px}.card #cGather{margin-top:5px;min-height:28px}.brow{margin-top:5px}.brow button{min-height:26px;padding:3px 0}.card .bar{height:7px}.card .fl{width:30px;height:30px}.card .ln{margin-top:4px}.hint{font-size:13px;padding:6px 12px}
 }
-@media (prefers-reduced-motion:reduce){.oball{animation:none}.feed div,.toast{animation-duration:.01s}}
+/* cila: kâğıt yüzeylerde hafif üst ışık */
+.btn,.btn.red,.btn.gold,.pw,.ctl button,.autoBtn,.chip,.mcard>div{background-image:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 48%)}
+.btn.red{background-image:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 50%)}
+.btn.big.red{text-shadow:0 2px 0 rgba(20,17,13,.35);letter-spacing:.02em}
+.panel h2{border-bottom:3px solid var(--ink);padding-bottom:6px;margin-bottom:10px}
+.feed div{backdrop-filter:none;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+@media (prefers-reduced-motion:reduce){.screen.show .panel,.screen.show .pickBox,#maps.show .mcard{animation:none}.oball{animation:none}.feed div,.toast{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -279,16 +300,34 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
   <div class="logo">T<i class="fl oball" id="oball"></i>PYEKÛN</div>
   <div class="tag">TOPLARIN DÜNYA SAVAŞI</div>
   <div class="rank" id="rank"></div>
-  <div class="col">
+  <div class="tcol">
     <button class="btn big red" id="bNew">Yeni Savaş</button>
     <button class="btn big hidden" id="bCont">Devam Et</button>
-    <button class="btn gold" id="bDaily">Günün Savaşı</button>
-    <button class="btn" id="bHow">Nasıl Oynanır</button>
-    <button class="btn" id="bLooks">Görünüm</button>
-    <a class="btn" id="bApk" href="topyekun.apk" download>Android APK indir</a>
-    <button class="btn sm" id="bMute" style="align-self:center"></button>
+    <div class="tgrid">
+      <button class="btn tile gold" id="bDaily">Günün Savaşı</button>
+      <button class="btn tile" id="bLooks">Görünüm</button>
+      <button class="btn tile" id="bHow">Nasıl Oynanır</button>
+      <button class="btn tile" id="bMute"></button>
+      <a class="btn tile" id="bApk" href="topyekun.apk" download>Android APK</a>
+      <button class="btn tile" id="bIos">iPhone’a kur</button>
+    </div>
   </div>
-  <div class="foot" id="foot">Aners · Topyekûn 3.1</div>
+  <div class="foot" id="foot">Aners · Topyekûn 3.2</div>
+</div>
+
+<div id="ios" class="screen dim">
+  <div class="panel how">
+    <h2>iPhone ve iPad’e kur</h2>
+    <p>Topyekûn, iOS’ta Safari üzerinden ana ekrana eklenen bir uygulama olarak çalışır: tam ekran açılır, kendi simgesi olur ve bir kez açıldıktan sonra internetsiz de oynanır.</p>
+    <ul>
+      <li><b>1.</b> Bu sayfayı <b>Safari</b> ile aç: topyekun.vercel.app</li>
+      <li><b>2.</b> Alttaki <b>Paylaş</b> düğmesine dokun (kare ve yukarı ok).</li>
+      <li><b>3.</b> <b>Ana Ekrana Ekle</b>’yi seç, sonra <b>Ekle</b>’ye dokun.</li>
+      <li><b>4.</b> Ana ekrandaki Topyekûn simgesinden aç.</li>
+    </ul>
+    <p style="opacity:.7;font-size:13px">Kayıtların ana ekrandaki uygulamada ayrı tutulur; Safari’deki oyunla ortak değildir.</p>
+    <div class="row"><button class="btn red" id="iOk">Tamam</button></div>
+  </div>
 </div>
 
 <div id="maps" class="screen dim">
