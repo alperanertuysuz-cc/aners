@@ -1,32 +1,47 @@
 'use strict';
-/* Topyekûn — çizim */
+/* Topyekûn — çizim (v1.1: ayrı harita katmanı, parça boyama, LOD, sprite yazılar) */
 const cv = document.getElementById('cv'), cx = cv.getContext('2d');
-const mapCv = document.createElement('canvas'), mx = mapCv.getContext('2d');
+const mapCv = document.getElementById('mapcv'), mx = mapCv.getContext('2d', { alpha: false });
 const hx = document.createElement('canvas').getContext('2d');
-let VW = 0, VH = 0, DPR = 1, lastMapMs = 0, lastMapAt = 0;
-const cam = { x: MW / 2, y: MH / 2, s: 0.1 }, cc = { x: -1, y: -1, s: -1 };
+let VW = 0, VH = 0, DPR = 1, MDPR = 1, QL = 0, OX = 0, OY = 0, lastMapAt = 0, lastPatchAt = 0, camMovedAt = 0, mapTf = '';
+const OS = 0.15, SHADOW = '#0c2130'; // harita katmanı ekrandan %15 taşar: küçük kaydırmalarda yeniden boyama gerekmez
+const QD = [2, 1.5, 1.15], QM = [1.5, 1.25, 1];
+const cam = { x: MW / 2, y: MH / 2, s: 0.1 }, cc = { x: -1, y: -1, s: -1 }, pc = { x: -1, y: -1, s: -1 };
 const INK = '#14110d', SEA = '#16364d', DECOR = '#2b495d', DECOR_D = '#132b3b', PAPER = '#f6ebcf';
 const FD = '"Paytone One",Nunito,sans-serif';
 const UIS = { sel: -1, pick: -1, drag: null, power: null, ratio: 0.5, hover: -1 };
 
-function mkPath(rings, p) {
-  for (const r of rings) { p.moveTo(r[0], r[1]); for (let i = 2; i < r.length; i += 2) p.lineTo(r[i], r[i + 1]); p.closePath(); }
+/* ---- geometri: tam çözünürlük + iki sade seviye (ızgaraya oturtma, ortak sınırlar su geçirmez kalır) ---- */
+const LOD_TOL = [0, 3, 8];
+function mkPath(rings, p, tol) {
+  let n = 0;
+  for (const r of rings) {
+    if (!tol) { p.moveTo(r[0], r[1]); for (let i = 2; i < r.length; i += 2) p.lineTo(r[i], r[i + 1]); p.closePath(); n++; continue; }
+    const o = []; let lx = NaN, ly = NaN;
+    for (let i = 0; i < r.length; i += 2) { const x = Math.round(r[i] / tol) * tol, y = Math.round(r[i + 1] / tol) * tol; if (x !== lx || y !== ly) { o.push(x, y); lx = x; ly = y; } }
+    if (o.length >= 4 && o[0] === o[o.length - 2] && o[1] === o[o.length - 1]) o.length -= 2;
+    if (o.length < 6) continue;
+    p.moveTo(o[0], o[1]); for (let i = 2; i < o.length; i += 2) p.lineTo(o[i], o[i + 1]); p.closePath(); n++;
+  }
+  return n;
 }
 function shade(hex, k) { const n = parseInt(hex.slice(1), 16); return `rgb(${(n >> 16) * k | 0},${((n >> 8) & 255) * k | 0},${(n & 255) * k | 0})`; }
 const geo = CN.map(c => {
-  const path = new Path2D(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (const poly of c.g) {
-    mkPath(poly, path);
-    const r = poly[0]; for (let i = 0; i < r.length; i += 2) { if (r[i] < x0) x0 = r[i]; if (r[i] > x1) x1 = r[i]; if (r[i + 1] < y0) y0 = r[i + 1]; if (r[i + 1] > y1) y1 = r[i + 1]; }
-  }
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const p = [];
+  for (const tol of LOD_TOL) { const path = new Path2D(); let n = 0; for (const poly of c.g) n += mkPath(poly, path, tol); p.push(n ? path : p[0]); }
+  for (const poly of c.g) { const r = poly[0]; for (let i = 0; i < r.length; i += 2) { if (r[i] < x0) x0 = r[i]; if (r[i] > x1) x1 = r[i]; if (r[i + 1] < y0) y0 = r[i + 1]; if (r[i + 1] > y1) y1 = r[i + 1]; } }
   c.dark = shade(c.col, 0.5);
-  return { path, bb: [x0, y0, x1, y1] };
+  return { p, bb: [x0, y0, x1, y1] };
 });
-const decorPath = new Path2D(); mkPath(D.decor, decorPath);
+const decorP = LOD_TOL.map(tol => { const p = new Path2D(); mkPath(D.decor, p, tol); return p; });
+// büyükten küçüğe çizim: iç içe ülkeler (Lesoto gibi) her zaman üstte kalır
+const ORDER = [...Array(N).keys()].sort((a, b) => { const A = geo[a].bb, B = geo[b].bb; return (B[2] - B[0]) * (B[3] - B[1]) - (A[2] - A[0]) * (A[3] - A[1]); });
+const landP = LOD_TOL.map(tol => { const p = new Path2D(); mkPath(D.decor, p, tol); for (const c of CN) for (const poly of c.g) mkPath(poly, p, tol); return p; });
+const lodOf = s => s >= 0.5 ? 0 : s >= 0.2 ? 1 : 2;
 
-/* ---- top sprite'ları ---- */
-const SPR = 72, SR = 30, flagsImg = new Image();
-let sheet = null, sheetA = null;
+/* ---- top sprite'ları (3 boy) ---- */
+const SPR = 72, SR = 30, MIP = [72, 36, 18], flagsImg = new Image();
+let sheetN = null, sheetA = null;
 function buildSprites() {
   const rows = Math.ceil(N / D.cols), mk = angry => {
     const c = document.createElement('canvas'); c.width = D.cols * SPR; c.height = rows * SPR;
@@ -48,18 +63,68 @@ function buildSprites() {
         if (angry) { g.beginPath(); g.moveTo(ex + sgn * SR * 0.3, ey - SR * 0.36); g.lineTo(ex - sgn * SR * 0.28, ey - SR * 0.08); g.lineWidth = 6.5; g.lineCap = 'round'; g.stroke(); }
       }
     }
-    return c;
+    const out = [c];
+    for (let l = 1; l < MIP.length; l++) {
+      const d = document.createElement('canvas'); d.width = c.width * MIP[l] / SPR; d.height = c.height * MIP[l] / SPR;
+      const dg = d.getContext('2d'); dg.imageSmoothingQuality = 'high'; dg.drawImage(out[l - 1], 0, 0, d.width, d.height); out.push(d);
+    }
+    return out;
   };
-  sheet = mk(false); sheetA = mk(true);
+  sheetN = mk(false); sheetA = mk(true);
 }
-function blitBall(g, sh, f, x, y, r) { const k = r * 1.2; g.drawImage(sh, (f % D.cols) * SPR, Math.floor(f / D.cols) * SPR, SPR, SPR, x - k, y - k, 2 * k, 2 * k); }
+function blitBall(g, angry, f, x, y, r) {
+  const need = r * 2.4 * DPR, l = need > 42 ? 0 : need > 21 ? 1 : 2, S = MIP[l], k = r * 1.2;
+  g.drawImage((angry ? sheetA : sheetN)[l], (f % D.cols) * S, Math.floor(f / D.cols) * S, S, S, x - k, y - k, 2 * k, 2 * k);
+}
+
+/* ---- sayı ve isim sprite'ları: her karede strokeText yerine drawImage ---- */
+const NUM_SIZES = [11, 14, 17], NUM_COLS = ['#ffffff', '#ffe9a6'];
+let numAtlas = null; const nameCache = new Map();
+function buildText() {
+  numAtlas = []; nameCache.clear();
+  for (const size of NUM_SIZES) for (const col of NUM_COLS) {
+    const pad = Math.ceil(size * 0.3), h = Math.ceil(size * 1.5), c = document.createElement('canvas'), g = c.getContext('2d');
+    g.font = `${size}px ${FD}`; const w = [], x = []; let tot = 0;
+    for (let d = 0; d < 10; d++) { w[d] = Math.ceil(g.measureText(String(d)).width); x[d] = tot; tot += w[d] + pad * 2 + 1; }
+    c.width = Math.ceil(tot * DPR); c.height = Math.ceil(h * DPR);
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.font = `${size}px ${FD}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.lineWidth = Math.max(2.5, size * 0.28); g.strokeStyle = INK; g.fillStyle = col;
+    for (let d = 0; d < 10; d++) { g.strokeText(String(d), x[d] + pad, h / 2); g.fillText(String(d), x[d] + pad, h / 2); }
+    numAtlas.push({ c, w, x, pad, h });
+  }
+}
+function drawNum(g, n, x, y, si, ci) {
+  const A = numAtlas[si * 2 + ci], s = String(n); let tw = 0;
+  for (let i = 0; i < s.length; i++) tw += A.w[s.charCodeAt(i) - 48];
+  let px = x - tw / 2;
+  for (let i = 0; i < s.length; i++) {
+    const d = s.charCodeAt(i) - 48, cw = A.w[d] + A.pad * 2;
+    g.drawImage(A.c, Math.round(A.x[d] * DPR), 0, Math.round(cw * DPR), A.c.height, px - A.pad, y - A.h / 2, cw, A.h);
+    px += A.w[d];
+  }
+}
+function nameSprite(i) {
+  let e = nameCache.get(i); if (e) return e;
+  const c = document.createElement('canvas'), g = c.getContext('2d'), f = '800 11px Nunito,sans-serif';
+  g.font = f; const w = Math.ceil(g.measureText(CN[i].n).width) + 8, h = 18;
+  c.width = Math.ceil(w * DPR); c.height = Math.ceil(h * DPR);
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = 3; g.strokeStyle = 'rgba(20,17,13,.8)'; g.strokeText(CN[i].n, w / 2, h / 2); g.fillStyle = PAPER; g.fillText(CN[i].n, w / 2, h / 2);
+  e = { c, w, h }; nameCache.set(i, e); return e;
+}
 
 /* ---- kamera ---- */
 function resize() {
-  VW = window.innerWidth; VH = window.innerHeight; DPR = Math.min(window.devicePixelRatio || 1, 2);
-  for (const c of [cv, mapCv]) { c.width = Math.round(VW * DPR); c.height = Math.round(VH * DPR); }
+  VW = window.innerWidth; VH = window.innerHeight;
+  const dp = window.devicePixelRatio || 1, nd = Math.min(dp, QD[QL]);
+  MDPR = Math.min(dp, QM[QL]);
+  cv.width = Math.round(VW * nd); cv.height = Math.round(VH * nd);
+  OX = Math.round(VW * OS); OY = Math.round(VH * OS);
+  mapCv.width = Math.round((VW + 2 * OX) * MDPR); mapCv.height = Math.round((VH + 2 * OY) * MDPR);
+  mapCv.style.width = (VW + 2 * OX) + 'px'; mapCv.style.height = (VH + 2 * OY) + 'px'; mapCv.style.left = -OX + 'px'; mapCv.style.top = -OY + 'px';
+  if (nd !== DPR || !numAtlas) { DPR = nd; buildText(); }
   if (G.map) clampCam();
-  mapDirty = true;
+  mapDirty = true; cc.s = -1;
 }
 const w2sx = x => (x - cam.x) * cam.s + VW / 2, w2sy = y => (y - cam.y) * cam.s + VH / 2;
 const s2wx = x => (x - VW / 2) / cam.s + cam.x, s2wy = y => (y - VH / 2) / cam.s + cam.y;
@@ -75,7 +140,7 @@ function fitRect(x0, y0, x1, y1, pad, top, bottom) {
   const ah = Math.max(80, VH - (top || 0) - (bottom || 0));
   cam.s = Math.min(VW / (x1 - x0 + pad * 2), ah / (y1 - y0 + pad * 2));
   cam.x = (x0 + x1) / 2; cam.y = (y0 + y1) / 2 + ((bottom || 0) - (top || 0)) / 2 / cam.s;
-  clampCam();
+  clampCam(); cc.s = -1; // sıçrama: eski katmanı germek yerine hemen yeniden boya
 }
 function zoomAt(sx, sy, k) {
   const wx = s2wx(sx), wy = s2wy(sy);
@@ -97,54 +162,72 @@ function pickCountry(sx, sy) {
   for (const i of G.members) {
     const b = geo[i].bb;
     if (wx < b[0] || wx > b[2] || wy < b[1] || wy > b[3]) continue;
-    if (hx.isPointInPath(geo[i].path, wx, wy, 'evenodd')) return i;
+    if (hx.isPointInPath(geo[i].p[0], wx, wy, 'evenodd')) return i;
   }
   return -1;
 }
 
-/* ---- harita katmanı ---- */
-function worldTf(g) { g.setTransform(DPR * cam.s, 0, 0, DPR * cam.s, DPR * (VW / 2 - cam.x * cam.s), DPR * (VH / 2 - cam.y * cam.s)); }
+/* ---- harita katmanı: tam boyama + el değiştiren ülkeyi tek başına boyama ---- */
+function worldTf(g, d) { g.setTransform(d * cam.s, 0, 0, d * cam.s, d * (VW / 2 - cam.x * cam.s), d * (VH / 2 - cam.y * cam.s)); }
+function mapTfm(g) { const d = MDPR, s = cam.s; g.setTransform(d * s, 0, 0, d * s, d * (VW / 2 + OX - cam.x * s), d * (VH / 2 + OY - cam.y * s)); }
 function renderMap(now) {
-  const t0 = performance.now(), g = mx, s = cam.s, lw = 1 / s;
-  g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  g.fillStyle = SEA; g.fillRect(0, 0, VW, VH);
-  const X0 = s2wx(0), X1 = s2wx(VW), Y0 = s2wy(0), Y1 = s2wy(VH);
-  worldTf(g);
+  const g = mx, s = cam.s, lw = 1 / s, L = lodOf(s), ex = Math.min(6, 4.5 * lw + 1);
+  const X0 = s2wx(-OX), X1 = s2wx(VW + OX), Y0 = s2wy(-OY), Y1 = s2wy(VH + OY);
+  mapTfm(g);
+  g.fillStyle = SEA; g.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
   g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = lw; g.beginPath();
   const GS = MW / 36;
   for (let x = Math.floor(X0 / GS) * GS; x < X1; x += GS) { g.moveTo(x, Y0); g.lineTo(x, Y1); }
   for (let y = Math.floor(Y0 / GS) * GS; y < Y1; y += GS) { g.moveTo(X0, y); g.lineTo(X1, y); }
   g.stroke();
-  const vis = [], ex = Math.min(6, 4.5 * lw + 1);
-  for (let i = 0; i < N; i++) { const b = geo[i].bb; if (b[2] >= X0 && b[0] <= X1 && b[3] >= Y0 - ex && b[1] <= Y1) vis.push(i); }
-  g.save(); g.translate(0, ex);
-  g.fillStyle = DECOR_D; g.fill(decorPath);
-  for (const i of vis) { const o = G.owner[i]; g.fillStyle = o < 0 ? DECOR_D : CN[o].dark; g.fill(geo[i].path, 'evenodd'); }
-  g.restore();
-  g.fillStyle = DECOR; g.fill(decorPath);
-  g.lineJoin = 'round';
-  for (const i of vis) { const o = G.owner[i]; g.fillStyle = o < 0 ? DECOR : CN[o].col; g.fill(geo[i].path, 'evenodd'); }
-  g.strokeStyle = 'rgba(12,24,33,.55)'; g.lineWidth = 1 * lw; g.stroke(decorPath);
+  const vis = [], m = 5 * lw;
+  for (const i of ORDER) { const b = geo[i].bb; if (b[2] + m >= X0 && b[0] - m <= X1 && b[3] + m + ex >= Y0 && b[1] - m <= Y1) vis.push(i); }
+  const dp = decorP[L];
+  g.save(); g.translate(0, ex); g.fillStyle = SHADOW; g.fill(landP[L]); g.restore();
+  g.fillStyle = DECOR; g.fill(dp);
+  for (const i of vis) { const o = G.owner[i]; g.fillStyle = o < 0 ? DECOR : CN[o].col; g.fill(geo[i].p[L], 'evenodd'); }
+  g.lineJoin = 'bevel';
+  g.strokeStyle = 'rgba(12,24,33,.55)'; g.lineWidth = lw; g.stroke(dp);
   const pl = G.player;
-  if (pl >= 0) { g.strokeStyle = PAPER; g.lineWidth = 4.2 * lw; for (const i of vis) if (G.owner[i] === pl) g.stroke(geo[i].path); }
+  if (pl >= 0) { g.strokeStyle = PAPER; g.lineWidth = 4.2 * lw; for (const i of vis) if (G.owner[i] === pl) g.stroke(geo[i].p[L]); }
   g.strokeStyle = INK; g.lineWidth = 1.25 * lw;
-  for (const i of vis) { g.globalAlpha = G.owner[i] < 0 ? 0.35 : 1; g.stroke(geo[i].path); }
+  for (const i of vis) { g.globalAlpha = G.owner[i] < 0 ? 0.35 : 1; g.stroke(geo[i].p[L]); }
   g.globalAlpha = 1;
-  if (G.seaL.size) {
-    g.setLineDash([7 * lw, 6 * lw]); g.strokeStyle = 'rgba(246,235,207,.34)'; g.lineWidth = 1.6 * lw; g.beginPath();
-    for (const k of G.seaL) {
-      const a = G.lab[Math.floor(k / 1000)], b = G.lab[k % 1000]; let dx = b.x - a.x;
-      if (Math.abs(dx) > MW / 2) { dx += dx > 0 ? -MW : MW; g.moveTo(a.x, a.y); g.lineTo(a.x + dx, b.y); g.moveTo(b.x - dx, a.y); g.lineTo(b.x, b.y); }
-      else { g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); }
-    }
-    g.stroke(); g.setLineDash([]);
+  cc.x = cam.x; cc.y = cam.y; cc.s = cam.s; mapDirty = false; dirtyC.length = 0; lastMapAt = now;
+}
+// sahibi değişen tek ülke: bütün haritayı değil yalnızca o çokgeni boya
+function repaint(c) {
+  const g = mx, L = lodOf(cam.s), lw = 1 / cam.s, o = G.owner[c], pl = G.player, ink = [c];
+  mapTfm(g); g.lineJoin = 'bevel';
+  g.fillStyle = CN[o].col; g.fill(geo[c].p[L], 'evenodd');
+  if (pl >= 0) {
+    g.strokeStyle = PAPER; g.lineWidth = 4.2 * lw;
+    if (o === pl) g.stroke(geo[c].p[L]);
+    for (const n of CN[c].nb) if (G.owner[n] === pl && n !== c) { g.stroke(geo[n].p[L]); ink.push(n); }
   }
-  g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const vg = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.35, VW / 2, VH / 2, Math.hypot(VW, VH) * 0.62);
-  vg.addColorStop(0, 'rgba(6,16,24,0)'); vg.addColorStop(1, 'rgba(6,16,24,.42)');
-  g.fillStyle = vg; g.fillRect(0, 0, VW, VH);
-  cc.x = cam.x; cc.y = cam.y; cc.s = cam.s; mapDirty = false;
-  lastMapMs = performance.now() - t0; lastMapAt = now;
+  g.strokeStyle = INK; g.lineWidth = 1.25 * lw;
+  for (const i of ink) g.stroke(geo[i].p[L]);
+}
+function updateMap(now) {
+  if (pc.x !== cam.x || pc.y !== cam.y || pc.s !== cam.s) { camMovedAt = now; pc.x = cam.x; pc.y = cam.y; pc.s = cam.s; }
+  const moved = cc.x !== cam.x || cc.y !== cam.y || cc.s !== cam.s;
+  if (!moved) {
+    if (mapDirty) renderMap(now);
+    else if (dirtyC.length && now - lastPatchAt > 130 + QL * 120) { for (const c of dirtyC) repaint(c); dirtyC.length = 0; lastPatchAt = now; } // toplu: katman saniyede en çok ~8 kez kirlenir
+  } else if (cc.s < 0 || now - camMovedAt > 90) renderMap(now);
+  else {
+    // hareket sürerken: yalnızca önbellek ekranı kaplamıyorsa ya da fazla büyütüldüyse yeniden boya
+    const k = cam.s / cc.s, hw = VW / 2 / cam.s, hh = VH / 2 / cam.s, cw = (VW / 2 + OX) / cc.s, ch = (VH / 2 + OY) / cc.s;
+    const exposed = cam.x - hw < cc.x - cw || cam.x + hw > cc.x + cw || cam.y - hh < cc.y - ch || cam.y + hh > cc.y + ch;
+    if ((exposed && now - lastMapAt > 200) || (k > 1.9 && now - lastMapAt > 320)) renderMap(now);
+  }
+  // kamera hareket ederken haritayı yeniden çizmek yerine katmanı kaydır/ölçekle (GPU)
+  let tf = '';
+  if (cc.x !== cam.x || cc.y !== cam.y || cc.s !== cam.s) {
+    const k = cam.s / cc.s, tx = (VW / 2 + OX) * (1 - k) + (cc.x - cam.x) * cam.s, ty = (VH / 2 + OY) * (1 - k) + (cc.y - cam.y) * cam.s;
+    tf = `translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) scale(${k.toFixed(5)})`;
+  }
+  if (tf !== mapTf) { mapTf = tf; mapCv.style.transform = tf || 'none'; }
 }
 
 /* ---- kare ---- */
@@ -152,7 +235,7 @@ function label(g, txt, x, y, size, fill) {
   g.font = `${size}px ${FD}`; g.lineWidth = Math.max(2.5, size * 0.28); g.strokeStyle = INK; g.lineJoin = 'round';
   g.strokeText(txt, x, y); g.fillStyle = fill; g.fillText(txt, x, y);
 }
-function outline(g, i, col, w) { g.strokeStyle = col; g.lineWidth = w / cam.s; g.stroke(geo[i].path); }
+function outline(g, i, col, w, L) { g.strokeStyle = col; g.lineWidth = w / cam.s; g.stroke(geo[i].p[L]); }
 function arrow(g, x0, y0, x1, y1, col) {
   const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy); if (len < 14) return;
   const ux = dx / len, uy = dy / len, hx0 = x1 - ux * 15, hy0 = y1 - uy * 15;
@@ -165,27 +248,31 @@ function arrow(g, x0, y0, x1, y1, col) {
   }
 }
 function draw(now) {
-  const g = cx, moved = cc.x !== cam.x || cc.y !== cam.y || cc.s !== cam.s;
-  if ((mapDirty || moved) && (lastMapMs < 8 || now - lastMapAt > Math.min(170, lastMapMs * 4))) renderMap(now);
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  if (cc.x === cam.x && cc.y === cam.y && cc.s === cam.s) g.drawImage(mapCv, 0, 0);
-  else {
-    const k = cam.s / cc.s, tx = (VW / 2) * (1 - k) + (cc.x - cam.x) * cam.s, ty = (VH / 2) * (1 - k) + (cc.y - cam.y) * cam.s;
-    g.fillStyle = SEA; g.fillRect(0, 0, cv.width, cv.height);
-    g.drawImage(mapCv, tx * DPR, ty * DPR, mapCv.width * k, mapCv.height * k);
-  }
-  if (!sheet || !G.map) return;
-  const s = cam.s, pl = G.player, T = now / 1000, dr = UIS.drag;
+  const g = cx;
+  if (G.map) updateMap(now);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  if (!sheetN || !G.map) return;
+  const s = cam.s, pl = G.player, T = now / 1000, dr = UIS.drag, L = lodOf(s);
 
-  // vurgular (dünya uzayı)
-  worldTf(g); g.lineJoin = 'round';
-  if (G.mode === 'pick' && UIS.pick >= 0) { g.fillStyle = 'rgba(255,255,255,.22)'; g.fill(geo[UIS.pick].path, 'evenodd'); outline(g, UIS.pick, '#fff', 4); }
-  if (UIS.sel >= 0 && G.mode === 'play') outline(g, UIS.sel, '#fff', 3.5);
-  if (dr && dr.moved) {
-    for (const i of dr.src) outline(g, i, '#fff', 3.5);
-    if (dr.target >= 0) { g.fillStyle = dr.ok ? 'rgba(255,255,255,.2)' : 'rgba(226,71,47,.3)'; g.fill(geo[dr.target].path, 'evenodd'); outline(g, dr.target, dr.ok ? '#ffe9a6' : '#ff6a4d', 4); }
+  // deniz yolları + vurgular (dünya uzayı)
+  worldTf(g, DPR); g.lineJoin = 'round';
+  if (G.seaL.size) {
+    const lw = 1 / s, X0 = s2wx(0), X1 = s2wx(VW), Y0 = s2wy(0), Y1 = s2wy(VH);
+    g.setLineDash([7 * lw, 6 * lw]); g.strokeStyle = 'rgba(246,235,207,.34)'; g.lineWidth = 1.6 * lw; g.beginPath();
+    for (const k of G.seaL) {
+      const a = G.lab[Math.floor(k / 1000)], b = G.lab[k % 1000]; let dx = b.x - a.x;
+      if (Math.abs(dx) > MW / 2) { dx += dx > 0 ? -MW : MW; g.moveTo(a.x, a.y); g.lineTo(a.x + dx, b.y); g.moveTo(b.x - dx, a.y); g.lineTo(b.x, b.y); }
+      else { if (Math.max(a.x, b.x) < X0 || Math.min(a.x, b.x) > X1 || Math.max(a.y, b.y) < Y0 || Math.min(a.y, b.y) > Y1) continue; g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); }
+    }
+    g.stroke(); g.setLineDash([]);
   }
-  if (UIS.power && UIS.hover >= 0) outline(g, UIS.hover, '#f2b632', 4);
+  if (G.mode === 'pick' && UIS.pick >= 0) { g.fillStyle = 'rgba(255,255,255,.22)'; g.fill(geo[UIS.pick].p[L], 'evenodd'); outline(g, UIS.pick, '#fff', 4, L); }
+  if (UIS.sel >= 0 && G.mode === 'play') outline(g, UIS.sel, '#fff', 3.5, L);
+  if (dr && dr.moved) {
+    for (const i of dr.src) outline(g, i, '#fff', 3.5, L);
+    if (dr.target >= 0) { g.fillStyle = dr.ok ? 'rgba(255,255,255,.2)' : 'rgba(226,71,47,.3)'; g.fill(geo[dr.target].p[L], 'evenodd'); outline(g, dr.target, dr.ok ? '#ffe9a6' : '#ff6a4d', 4, L); }
+  }
+  if (UIS.power && UIS.hover >= 0) outline(g, UIS.hover, '#f2b632', 4, L);
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.textAlign = 'center'; g.textBaseline = 'middle';
 
@@ -199,42 +286,41 @@ function draw(now) {
   // sürükleme okları
   if (dr && dr.moved) {
     let tot = 0, tx = dr.x, ty = dr.y;
-    if (dr.target >= 0) { const L = G.lab[dr.target]; tx = w2sx(L.x); ty = w2sy(L.y) - ballR(dr.target) * 0.2; }
-    for (const i of dr.src) { if (i === dr.target) continue; const L = G.lab[i]; arrow(g, w2sx(L.x), w2sy(L.y), tx, ty, dr.target >= 0 && !dr.ok ? '#ff6a4d' : PAPER); tot += Math.floor(G.troops[i] * UIS.ratio); }
+    if (dr.target >= 0) { const P = G.lab[dr.target]; tx = w2sx(P.x); ty = w2sy(P.y) - ballR(dr.target) * 0.2; }
+    for (const i of dr.src) { if (i === dr.target) continue; const P = G.lab[i]; arrow(g, w2sx(P.x), w2sy(P.y), tx, ty, dr.target >= 0 && !dr.ok ? '#ff6a4d' : PAPER); tot += Math.floor(G.troops[i] * UIS.ratio); }
     if (tot > 0) label(g, (dr.target >= 0 && !dr.ok) ? '✕' : String(tot), dr.x, dr.y - 34, 20, dr.target >= 0 && !dr.ok ? '#ff8f78' : '#ffe9a6');
   }
 
   // yürüyen birlikler
-  const ur = Math.max(4.5, Math.min(11, 13 * s)), lane = Math.min(9, 7 / s), spriteU = ur >= 6.2;
+  const ur = Math.max(4.5, Math.min(11, 13 * s)), lane = Math.min(9, 7 / s), boats = ur >= 6.2;
   for (const u of G.units) {
     if (u.t < 0) continue;
     const p = u.t / u.dur; let wx = u.ax + u.dx * p + u.nx * u.side * lane; const wy = u.ay + u.dy * p + u.ny * u.side * lane;
     if (wx < 0) wx += MW; else if (wx >= MW) wx -= MW;
     const x = w2sx(wx), y0 = w2sy(wy);
     if (x < -20 || x > VW + 20 || y0 < -20 || y0 > VH + 20) continue;
+    if (!boats) { blitBall(g, true, u.f, x, y0 - Math.abs(Math.sin(T * 9 + u.ph)) * ur * 0.5, ur); continue; }
     const seaLeg = G.seaL.has(lk(u.path[u.seg], u.path[u.seg + 1]));
     const y = y0 - (seaLeg ? Math.sin(T * 5 + u.ph) * ur * 0.12 : Math.abs(Math.sin(T * 9 + u.ph)) * ur * 0.5);
-    if (spriteU) {
-      if (seaLeg) { g.fillStyle = '#7a4e2b'; g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y + ur * 0.75, ur * 1.25, ur * 0.6, 0, 0, Math.PI); g.closePath(); g.fill(); g.stroke(); }
-      blitBall(g, sheetA, u.f, x, y, ur);
-    } else { g.fillStyle = CN[u.f].col; g.strokeStyle = INK; g.lineWidth = 1.3; g.beginPath(); g.arc(x, y, ur, 0, 7); g.fill(); g.stroke(); }
+    if (seaLeg) { g.fillStyle = '#7a4e2b'; g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y + ur * 0.75, ur * 1.25, ur * 0.6, 0, 0, Math.PI); g.closePath(); g.fill(); g.stroke(); }
+    blitBall(g, true, u.f, x, y, ur);
   }
 
   // ülke topları
-  const showNames = s >= 0.62 && G.mode !== 'attract';
+  const showNames = s >= 0.62 && G.mode !== 'attract', nums = G.mode !== 'pick';
   for (const i of G.members) {
-    const L = G.lab[i]; let x = w2sx(L.x); const y = w2sy(L.y);
+    const P = G.lab[i]; let x = w2sx(P.x); const y = w2sy(P.y);
     if (x < -50 || x > VW + 50 || y < -50 || y > VH + 60) continue;
-    const o = G.owner[i], r = ballR(i), mine = o === pl;
+    const o = G.owner[i], r = ballR(i), mine = o === pl, big = r >= 8.6;
     if (G.hit[i] > 0) x += Math.sin(G.hit[i] * 70) * 2.2;
     if (G.shield[i] > 0) { g.fillStyle = 'rgba(120,200,255,.28)'; g.strokeStyle = '#bfe6ff'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r + 6 + Math.sin(T * 4) * 1.2, 0, 7); g.fill(); g.stroke(); }
     if (i === UIS.sel && G.mode === 'play') { g.strokeStyle = '#fff'; g.lineWidth = 3; g.setLineDash([6, 5]); g.lineDashOffset = -T * 22; g.beginPath(); g.arc(x, y, r + 5, 0, 7); g.stroke(); g.setLineDash([]); }
-    if (r < 8.6) { g.fillStyle = CN[o].col; g.strokeStyle = INK; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, r * 0.8, 0, 7); g.fill(); g.stroke(); if (mine) { g.strokeStyle = PAPER; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r * 0.8 + 2.4, 0, 7); g.stroke(); } }
-    else blitBall(g, (G.mood[i] > 0 || G.hit[i] > 0) ? sheetA : sheet, o, x, y - (G.mood[i] > 0 ? Math.abs(Math.sin(G.mood[i] * 9)) * r * 0.18 : 0), r);
-    if (G.level[i] > 1 && r >= 8.6) { const n = G.level[i] - 1; for (let k = 0; k < n; k++) { g.fillStyle = '#f2b632'; g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.arc(x + (k - (n - 1) / 2) * 8, y - r - 5, 3.2, 0, 7); g.fill(); g.stroke(); } }
-    if (pl >= 0 && o !== pl && inTruce(pl, o) && r >= 8.6) { g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.rect(x + r * 0.55, y - r - 6, 9, 6.5); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x + r * 0.55, y - r - 6); g.lineTo(x + r * 0.55, y - r + 6); g.stroke(); }
-    if (G.mode !== 'pick' && (r >= 10.5 || mine)) label(g, String(Math.floor(G.troops[i])), x, y + r + Math.max(7, r * 0.42), Math.max(10.5, Math.min(17, r * 0.78)), mine ? '#ffe9a6' : '#fff');
-    if (showNames && r >= 13.5) { g.font = '800 11px Nunito,sans-serif'; g.lineWidth = 3; g.strokeStyle = 'rgba(20,17,13,.8)'; const ny = y - r - (G.level[i] > 1 ? 15 : 9); g.strokeText(CN[i].n, x, ny); g.fillStyle = PAPER; g.fillText(CN[i].n, x, ny); }
+    if (!big) { blitBall(g, false, o, x, y, r * 0.85); if (mine) { g.strokeStyle = PAPER; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r * 0.85 + 2.4, 0, 7); g.stroke(); } }
+    else blitBall(g, G.mood[i] > 0 || G.hit[i] > 0, o, x, y - (G.mood[i] > 0 ? Math.abs(Math.sin(G.mood[i] * 9)) * r * 0.18 : 0), r);
+    if (G.level[i] > 1 && big) { const n = G.level[i] - 1; for (let k = 0; k < n; k++) { g.fillStyle = '#f2b632'; g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.arc(x + (k - (n - 1) / 2) * 8, y - r - 5, 3.2, 0, 7); g.fill(); g.stroke(); } }
+    if (pl >= 0 && o !== pl && big && inTruce(pl, o)) { g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.rect(x + r * 0.55, y - r - 6, 9, 6.5); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x + r * 0.55, y - r - 6); g.lineTo(x + r * 0.55, y - r + 6); g.stroke(); }
+    if (nums && (r >= 10.5 || mine)) { const fs = r * 0.78; drawNum(g, Math.floor(G.troops[i]), x, y + r + Math.max(7, r * 0.42), fs < 12.5 ? 0 : fs < 15.5 ? 1 : 2, mine ? 1 : 0); }
+    if (showNames && r >= 13.5) { const e = nameSprite(i); g.drawImage(e.c, x - e.w / 2, y - r - (G.level[i] > 1 ? 15 : 9) - e.h / 2, e.w, e.h); }
   }
 
   // efektler (üst)

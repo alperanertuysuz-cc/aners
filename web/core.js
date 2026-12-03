@@ -18,6 +18,7 @@ const POW = {
 };
 const SAVE_KEY = 'topyekun.save.v1';
 let mapDirty = true;
+const dirtyC = []; // sahibi değişen ülkeler: harita katmanında yalnızca bunların çevresi yeniden boyanır
 const G = { mode: 'idle', player: -1, units: [], fx: [], speed: 1, paused: false };
 
 const mapById = id => D.maps.find(m => m.id === id);
@@ -117,7 +118,7 @@ function send(src, dst, ratio, f) {
 function capture(c, f, rem) {
   const prev = G.owner[c];
   G.owner[c] = f; G.troops[c] = Math.max(1, rem); G.level[c] = Math.max(1, G.level[c] - 1); G.shield[c] = 0;
-  G.fcount[prev]--; G.fcount[f]++; mapDirty = true;
+  G.fcount[prev]--; G.fcount[f]++; if (prev === G.player) mapDirty = true; else dirtyC.push(c);
   const L = G.lab[c];
   G.fx.push({ k: 'ring', x: L.x, y: L.y, t: 0, dur: 0.7, col: CN[f].col });
   if (f === G.player) { G.stats.cap++; uiEvent(`<b>${CN[c].n}</b> artık senin!`, 'good'); sfx('cap'); }

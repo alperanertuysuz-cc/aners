@@ -22,7 +22,9 @@
 :root{--ink:#14110d;--paper:#f6ebcf;--paper2:#e7d7b0;--red:#e2472f;--gold:#f2b632;--green:#3f9c58;--sea:#16364d;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(--ink);font:600 15px/1.35 Nunito,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+canvas#mapcv{position:fixed;left:0;top:0;display:block;transform-origin:0 0;will-change:transform;pointer-events:none}
 canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#vg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(6,16,24,0) 45%,rgba(6,16,24,.42) 100%)}
 button,a.btn{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-spacing:.01em;margin:0}
 .hidden{display:none!important}
@@ -173,7 +175,9 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 </style>
 </head>
 <body>
+<canvas id="mapcv" aria-hidden="true"></canvas>
 <canvas id="cv" aria-label="Savaş haritası"></canvas>
+<div id="vg" aria-hidden="true"></div>
 
 <div id="hud" class="hidden">
   <div class="top">
@@ -220,7 +224,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
     <a class="btn" id="bApk" href="topyekun.apk" download>Android APK indir</a>
     <button class="btn sm" id="bMute" style="align-self:center"></button>
   </div>
-  <div class="foot">Aners · Topyekûn 1.0</div>
+  <div class="foot">Aners · Topyekûn 1.1</div>
 </div>
 
 <div id="maps" class="screen dim">

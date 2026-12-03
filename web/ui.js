@@ -67,9 +67,9 @@ function buildMaps() {
     const g = c.getContext('2d'), v = m.view, k = Math.min(400 / (v[2] - v[0]), 225 / (v[3] - v[1])) * 0.96, mem = new Set(m.ids);
     g.fillStyle = SEA; g.fillRect(0, 0, 400, 225);
     g.setTransform(k, 0, 0, k, 200 - (v[0] + v[2]) / 2 * k, 112.5 - (v[1] + v[3]) / 2 * k);
-    g.fillStyle = DECOR; g.fill(decorPath);
-    for (let i = 0; i < N; i++) { g.fillStyle = mem.has(i) ? CN[i].col : DECOR; g.fill(geo[i].path, 'evenodd'); }
-    g.strokeStyle = INK; g.lineWidth = 0.8 / k; for (const i of m.ids) g.stroke(geo[i].path);
+    g.fillStyle = DECOR; g.fill(decorP[2]);
+    for (const i of ORDER) { g.fillStyle = mem.has(i) ? CN[i].col : DECOR; g.fill(geo[i].p[2], 'evenodd'); }
+    g.strokeStyle = INK; g.lineWidth = 0.8 / k; for (const i of ORDER) if (mem.has(i)) g.stroke(geo[i].p[2]);
     b.onclick = () => { sfx('click'); enterPick(m.id); };
     grid.appendChild(b);
   }
@@ -306,21 +306,23 @@ $('cUp').onclick = () => { if (UIS.sel >= 0 && upgrade(UIS.sel, G.player)) { sfx
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play' && !G.paused && !G.over) openPause(); });
 
 /* ---- döngü ---- */
-let lastT = performance.now();
+let lastT = performance.now(), emaDt = 16, slowN = 0;
 function loop(now) {
-  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  const raw = now - lastT, dt = Math.min(0.05, raw / 1000); lastT = now;
+  // uyarlanır kalite: kare süresi uzun süre yüksek kalırsa çözünürlüğü bir kademe düşür
+  if (raw < 250 && !document.hidden) { emaDt += (raw - emaDt) * 0.06; if (emaDt > 27 && QL < 2) { if (++slowN > 90) { QL++; slowN = 0; emaDt = 16; resize(); } } else slowN = 0; }
   if ((G.mode === 'play' || G.mode === 'attract') && !G.paused) { let rem = dt * G.speed; while (rem > 1e-5) { const h = Math.min(0.05, rem); step(h); rem -= h; } }
-  if (G.mode === 'attract') { cam.x = 4450 + Math.sin(now / 21000) * 900; cam.y = 1320 + Math.cos(now / 17000) * 180; clampCam(); }
   draw(now);
   if (G.mode === 'play') hudTick(now);
   requestAnimationFrame(loop);
 }
-flagsImg.onload = () => { buildSprites(); mapDirty = true; };
+flagsImg.onload = () => { buildSprites(); };
 flagsImg.src = 'flags.webp';
 window.addEventListener('resize', resize);
 flagCss($('oball'), TR); buildMaps(); buildPowers(); muteLabel();
 if (IN_APP) $('bApk').classList.add('hidden');
+if ((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && (window.devicePixelRatio || 1) >= 2)) QL = 1;
 resize(); goTitle();
-if (document.fonts && document.fonts.load) document.fonts.load('16px "Paytone One"').then(() => { mapDirty = true; }).catch(() => { });
+if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('16px "Paytone One"'), document.fonts.load('800 11px Nunito')]).then(() => buildText()).catch(() => { });
 requestAnimationFrame(loop);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });

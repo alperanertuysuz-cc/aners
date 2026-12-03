@@ -7,7 +7,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errs.append(m.text) if m.type in ('error','warning') else None)
     pg.on('pageerror', lambda e: errs.append('PAGEERR '+str(e)))
     pg.goto('file:///home/claude/cephe/android/assets/www/index.html'); pg.wait_for_timeout(1500)
-    print('apk btn hidden:', pg.evaluate("document.getElementById('bApk').classList.contains('hidden')"), 'sprites', pg.evaluate('!!sheet'))
+    print('apk btn hidden:', pg.evaluate("document.getElementById('bApk').classList.contains('hidden')"), 'sprites', pg.evaluate('!!sheetN'))
     pg.screenshot(path='shots/app-title.png')
     pg.evaluate("enterPick('ortadogu')"); pg.wait_for_timeout(300); pg.click('#pGo'); pg.wait_for_timeout(800)
     pg.evaluate('G.speed=3'); pg.wait_for_timeout(4000)

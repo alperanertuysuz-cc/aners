@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg.click('#bNew'); pg.wait_for_timeout(400); pg.screenshot(path='shots/02-maps.png')
     pg.click('.mcard:nth-child(3)'); pg.wait_for_timeout(600); pg.screenshot(path='shots/03-pick.png')
     pg.click('#pGo'); pg.wait_for_timeout(1500); pg.screenshot(path='shots/04-play.png')
-    print('mapMs', pg.evaluate('lastMapMs'), 'player', pg.evaluate('CN[G.player].n'), 'adj', pg.evaluate('G.adj[G.player].map(i=>CN[i].n)'))
+    print('mapMs', pg.evaluate('QL'), 'player', pg.evaluate('CN[G.player].n'), 'adj', pg.evaluate('G.adj[G.player].map(i=>CN[i].n)'))
     # drag from player to weakest neighbour
     info = pg.evaluate('''(()=>{const L=G.lab[G.player];const n=G.adj[G.player].slice().sort((a,b)=>G.troops[a]-G.troops[b])[0];const M=G.lab[n];return {a:[w2sx(L.x),w2sy(L.y)],b:[w2sx(M.x),w2sy(M.y)],n:CN[n].n}})()''')
     print(info)
