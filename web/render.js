@@ -78,7 +78,7 @@ function blitBall(g, angry, f, x, y, r) {
 }
 
 /* ---- sayı ve isim sprite'ları: her karede strokeText yerine drawImage ---- */
-const NUM_SIZES = [11, 14, 17], NUM_COLS = ['#ffffff', '#ffe9a6'];
+const NUM_SIZES = [11, 14, 17], NUM_COLS = ['#ffffff', '#ffe9a6', '#ff8f78'];
 let numAtlas = null; const nameCache = new Map();
 function buildText() {
   numAtlas = []; nameCache.clear();
@@ -94,7 +94,7 @@ function buildText() {
   }
 }
 function drawNum(g, n, x, y, si, ci) {
-  const A = numAtlas[si * 2 + ci], s = String(n); let tw = 0;
+  const A = numAtlas[si * NUM_COLS.length + ci], s = String(n); let tw = 0;
   for (let i = 0; i < s.length; i++) tw += A.w[s.charCodeAt(i) - 48];
   let px = x - tw / 2;
   for (let i = 0; i < s.length; i++) {
@@ -280,6 +280,7 @@ function draw(now) {
   for (const e of G.fx) {
     const p = e.t / e.dur, x = w2sx(e.x), y = w2sy(e.y);
     if (e.k === 'ring') { g.globalAlpha = 1 - p; g.strokeStyle = e.col; g.lineWidth = 5 * (1 - p) + 1; g.beginPath(); g.arc(x, y, 12 + p * 46, 0, 7); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 8 + p * 34, 0, 7); g.stroke(); g.globalAlpha = 1; }
+    else if (e.k === 'spark') { const q = 4 + p * 9; g.globalAlpha = 1 - p; g.strokeStyle = '#ffe9a6'; g.lineWidth = 2.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - q, y - q); g.lineTo(x + q, y + q); g.moveTo(x + q, y - q); g.lineTo(x - q, y + q); g.moveTo(x, y - q * 1.35); g.lineTo(x, y + q * 1.35); g.stroke(); g.globalAlpha = 1; }
     else if (e.k === 'boom') { g.globalAlpha = 1 - p; g.fillStyle = '#ffd35c'; g.beginPath(); g.arc(x, y, 10 + p * 34, 0, 7); g.fill(); g.fillStyle = '#e2472f'; g.beginPath(); g.arc(x, y, 6 + p * 20, 0, 7); g.fill(); g.globalAlpha = 1; }
   }
 
@@ -310,8 +311,16 @@ function draw(now) {
   const showNames = s >= 0.62 && G.mode !== 'attract', nums = G.mode !== 'pick';
   for (const i of G.members) {
     const P = G.lab[i]; let x = w2sx(P.x); const y = w2sy(P.y);
+    const o = G.owner[i], mine = o === pl, thr = mine && G.threat[i] > 0.5;
+    if (thr && (x < 0 || x > VW || y < 0 || y > VH)) {
+      // ekran dışındaki saldırı: kenarda kırmızı ok
+      const ex = Math.max(22, Math.min(VW - 22, x)), ey = Math.max(74, Math.min(VH - 96, y)), an = Math.atan2(y - ey, x - ex), q = 11 + Math.sin(T * 9) * 2;
+      g.save(); g.translate(ex, ey); g.rotate(an); g.fillStyle = '#e2472f'; g.strokeStyle = INK; g.lineWidth = 2.5; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(q, 0); g.lineTo(-q * 0.7, -q * 0.8); g.lineTo(-q * 0.3, 0); g.lineTo(-q * 0.7, q * 0.8); g.closePath(); g.fill(); g.stroke(); g.restore();
+    }
     if (x < -50 || x > VW + 50 || y < -50 || y > VH + 60) continue;
-    const o = G.owner[i], r = ballR(i), mine = o === pl, big = r >= 8.6;
+    const r = ballR(i), big = r >= 8.6;
+    if (thr) { g.strokeStyle = '#ff5a3c'; g.lineWidth = 3; g.globalAlpha = 0.55 + Math.sin(T * 10) * 0.35; g.beginPath(); g.arc(x, y, r + 7 + Math.sin(T * 10) * 2, 0, 7); g.stroke(); g.globalAlpha = 1; drawNum(g, Math.ceil(G.threat[i]), x, y - r - 13, 1, 2); }
     if (G.hit[i] > 0) x += Math.sin(G.hit[i] * 70) * 2.2;
     if (G.shield[i] > 0) { g.fillStyle = 'rgba(120,200,255,.28)'; g.strokeStyle = '#bfe6ff'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r + 6 + Math.sin(T * 4) * 1.2, 0, 7); g.fill(); g.stroke(); }
     if (i === UIS.sel && G.mode === 'play') { g.strokeStyle = '#fff'; g.lineWidth = 3; g.setLineDash([6, 5]); g.lineDashOffset = -T * 22; g.beginPath(); g.arc(x, y, r + 5, 0, 7); g.stroke(); g.setLineDash([]); }
@@ -320,13 +329,24 @@ function draw(now) {
     if (G.level[i] > 1 && big) { const n = G.level[i] - 1; for (let k = 0; k < n; k++) { g.fillStyle = '#f2b632'; g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.arc(x + (k - (n - 1) / 2) * 8, y - r - 5, 3.2, 0, 7); g.fill(); g.stroke(); } }
     if (pl >= 0 && o !== pl && big && inTruce(pl, o)) { g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.rect(x + r * 0.55, y - r - 6, 9, 6.5); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x + r * 0.55, y - r - 6); g.lineTo(x + r * 0.55, y - r + 6); g.stroke(); }
     if (nums && (r >= 10.5 || mine)) { const fs = r * 0.78; drawNum(g, Math.floor(G.troops[i]), x, y + r + Math.max(7, r * 0.42), fs < 12.5 ? 0 : fs < 15.5 ? 1 : 2, mine ? 1 : 0); }
-    if (showNames && r >= 13.5) { const e = nameSprite(i); g.drawImage(e.c, x - e.w / 2, y - r - (G.level[i] > 1 ? 15 : 9) - e.h / 2, e.w, e.h); }
+    if (showNames && r >= 13.5 && !thr) { const e = nameSprite(i); g.drawImage(e.c, x - e.w / 2, y - r - (G.level[i] > 1 ? 15 : 9) - e.h / 2, e.w, e.h); }
   }
 
   // efektler (üst)
   for (const e of G.fx) {
     const p = e.t / e.dur;
     if (e.k === 'text') { g.globalAlpha = 1 - p * p; label(g, e.txt, w2sx(e.x), w2sy(e.y) - 22 - p * 30, 18, e.col); g.globalAlpha = 1; }
+    else if (e.k === 'say') {
+      const r = ballR(e.c); if (r < 9.5) continue;
+      const P = G.lab[e.c], x = w2sx(P.x), yb = w2sy(P.y) - r - 5;
+      if (x < 10 || x > VW - 10 || yb < 40 || yb > VH) continue;
+      g.font = '800 12px Nunito,sans-serif'; if (!e.w) e.w = g.measureText(e.txt).width + 18;
+      const w = e.w, h = 23, bx = x - w / 2, by = yb - h - 7 - Math.min(1, e.t * 5) * 4, q = 8;
+      g.globalAlpha = Math.max(0, Math.min(1, e.t * 6, (e.dur - e.t) * 4)); g.fillStyle = '#fffaf0'; g.strokeStyle = INK; g.lineWidth = 2; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(bx + q, by); g.lineTo(bx + w - q, by); g.quadraticCurveTo(bx + w, by, bx + w, by + q); g.lineTo(bx + w, by + h - q); g.quadraticCurveTo(bx + w, by + h, bx + w - q, by + h);
+      g.lineTo(x + 6, by + h); g.lineTo(x, by + h + 7); g.lineTo(x - 4, by + h); g.lineTo(bx + q, by + h); g.quadraticCurveTo(bx, by + h, bx, by + h - q); g.lineTo(bx, by + q); g.quadraticCurveTo(bx, by, bx + q, by); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = INK; g.fillText(e.txt, x, by + h / 2 + 0.5); g.globalAlpha = 1;
+    }
     else if (e.k === 'plane') {
       const wx = e.ax + (e.x - e.ax) * p, wy = e.ay + (e.y - e.ay) * p - Math.sin(p * Math.PI) * 60;
       const x = w2sx(wx), y = w2sy(wy), ang = Math.atan2((e.y - e.ay) - Math.cos(p * Math.PI) * 60 * Math.PI, e.x - e.ax), k = Math.max(0.8, Math.min(1.6, s * 2.2));

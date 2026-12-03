@@ -7,7 +7,7 @@ KS=${KEYSTORE:-/home/claude/cephe/keys/topyekun.jks}
 rm -rf out && mkdir -p out/obj out/dex assets/www
 rm -rf assets/www/* && for f in index.html data.js core.js render.js ui.js flags.webp icon-192.png manifest.webmanifest ../web/*.woff2; do cp ../web/$(basename $f) assets/www/; done
 $BT/aapt2 compile --dir res -o out/res.zip
-$BT/aapt2 link -o out/base.apk -I $JAR --manifest AndroidManifest.xml -A assets out/res.zip --java out/gen --min-sdk-version 23 --target-sdk-version 34 --version-code 2 --version-name 1.1
+$BT/aapt2 link -o out/base.apk -I $JAR --manifest AndroidManifest.xml -A assets out/res.zip --java out/gen --min-sdk-version 23 --target-sdk-version 34 --version-code 3 --version-name 1.2
 javac -nowarn -source 8 -target 8 -bootclasspath $JAR -classpath $JAR -d out/obj $(find src out/gen -name '*.java') 2>&1 | grep -v -E "warning|^Note|^Picked up|^[0-9]+ warning" || true
 $BT/d8 --release --min-api 23 --lib $JAR --output out/dex $(find out/obj -name '*.class')
 (cd out/dex && zip -q -j ../base.apk classes.dex)

@@ -19,7 +19,7 @@ const SFX = {
   click: [[420, 0.05, 'triangle', 0.12]], send: [[520, 0.06, 'triangle', 0.14], [700, 0.07, 'triangle', 0.12]],
   cap: [[523, 0.09, 'square', 0.1], [659, 0.09, 'square', 0.1], [784, 0.16, 'square', 0.1]],
   lost: [[392, 0.11, 'sawtooth', 0.09], [311, 0.11, 'sawtooth', 0.09], [233, 0.2, 'sawtooth', 0.09]],
-  pow: [[300, 0.07, 'square', 0.1], [600, 0.12, 'square', 0.1]], boom: [[110, 0.25, 'sawtooth', 0.2], [70, 0.3, 'square', 0.14]],
+  pow: [[300, 0.07, 'square', 0.1], [600, 0.12, 'square', 0.1]], alarm: [[700, 0.08, 'square', 0.09], [470, 0.13, 'square', 0.09]], boom: [[110, 0.25, 'sawtooth', 0.2], [70, 0.3, 'square', 0.14]],
   win: [[523, 0.12, 'square', 0.1], [659, 0.12, 'square', 0.1], [784, 0.12, 'square', 0.1], [1047, 0.35, 'square', 0.1]],
   lose: [[330, 0.2, 'sawtooth', 0.1], [262, 0.2, 'sawtooth', 0.1], [196, 0.45, 'sawtooth', 0.1]]
 };
@@ -50,10 +50,19 @@ function uiEvent(html, kind) {
   while (f.children.length > 4) f.firstChild.remove();
   setTimeout(() => d.classList.add('out'), 4200); setTimeout(() => d.remove(), 4800);
 }
-let howFrom = 'title';
+let howFrom = 'title', lastAlarm = 0, lastTap = { hit: -1, t: 0 }, chatAt = 0;
+function uiThreat(c) { const now = performance.now(); if (now - lastAlarm > 2500) { lastAlarm = now; sfx('alarm'); } say(c, SAY.hit); }
+/* yıldızlar: harita başına kolay / normal / zor zaferleri */
+let wins = {}; try { wins = JSON.parse(LS.get('ty_wins', '{}')) || {}; } catch (e) { wins = {}; }
+function refreshStars() {
+  let tot = 0;
+  for (const el of document.querySelectorAll('.stars')) { const w = wins[el.dataset.m] || {}; ['kolay', 'normal', 'zor'].forEach((d, k) => { el.children[k].classList.toggle('on', !!w[d]); if (w[d]) tot++; }); }
+  $('foot').textContent = `Aners · Topyekûn 1.2 · ${tot}/${D.maps.length * 3} yıldız`;
+}
+function showMaps() { refreshStars(); show('maps'); }
 function goTitle() {
   startAttract(); UIS.sel = -1; UIS.pick = -1; UIS.drag = null; setPower(null);
-  $('hud').classList.add('hidden'); $('pick').classList.remove('show'); show('title');
+  $('hud').classList.add('hidden'); $('pick').classList.remove('show'); show('title'); refreshStars();
   const s = readSave(); $('bCont').classList.toggle('hidden', !s);
   if (s) $('bCont').textContent = `Devam Et · ${s.n || ''}`;
   fitRect(3250, 650, 5700, 1950, 0, 0, 0);
@@ -63,7 +72,7 @@ function buildMaps() {
   for (const m of D.maps) {
     const b = document.createElement('button'); b.className = 'mcard';
     const c = document.createElement('canvas'); c.width = 400; c.height = 225; b.appendChild(c);
-    const info = document.createElement('div'); info.innerHTML = `<b>${m.n}<span>${m.ids.length} ülke</span></b><small>${m.d}</small>`; b.appendChild(info);
+    const info = document.createElement('div'); info.innerHTML = `<b>${m.n}<span>${m.ids.length} ülke</span></b><small>${m.d}</small><em class="stars" data-m="${m.id}" title="Kolay · Normal · Zor zaferleri"><i></i><i></i><i></i></em>`; b.appendChild(info);
     const g = c.getContext('2d'), v = m.view, k = Math.min(400 / (v[2] - v[0]), 225 / (v[3] - v[1])) * 0.96, mem = new Set(m.ids);
     g.fillStyle = SEA; g.fillRect(0, 0, 400, 225);
     g.setTransform(k, 0, 0, k, 200 - (v[0] + v[2]) / 2 * k, 112.5 - (v[1] + v[3]) / 2 * k);
@@ -96,7 +105,7 @@ function focusPlayer() {
 }
 function enterPlay() {
   show(null); $('pick').classList.remove('show'); $('hud').classList.remove('hidden'); $('feed').innerHTML = '';
-  UIS.sel = -1; UIS.pick = -1; UIS.drag = null; setPower(null); cardKey = '';
+  UIS.sel = -1; UIS.pick = -1; UIS.drag = null; setPower(null); cardKey = ''; miniCap = -1; miniMap = null;
   flagCss($('meFlag'), G.player); $('meName').textContent = CN[G.player].n;
   $('bSpeed').textContent = G.speed + '×';
   focusPlayer(); hudAt = 0; domAt = 0; mapDirty = true;
@@ -162,6 +171,7 @@ function cardUpdate() {
   $('cProd').textContent = '+' + growOf(i).toFixed(1) + ' asker/sn';
   const up = $('cUp'), tip = $('cTip');
   up.classList.toggle('hidden', !mine || lvl >= 3); tip.classList.toggle('hidden', mine);
+  $('cGather').classList.toggle('hidden', !mine || !G.adj[i].some(n => G.owner[n] === pl));
   if (mine && lvl < 3) { const c = upCost(i); up.textContent = `Geliştir · ${c} altın`; up.disabled = G.gold[pl] < c; }
   if (!mine) tip.textContent = inTruce(pl, o) ? `Ateşkes: ${Math.ceil(G.truce.get(lk(pl, o)) - G.time)} sn kaldı` : 'Saldırmak için kendi ülkenden buraya sürükle.';
 }
@@ -195,6 +205,7 @@ function openPause() {
 }
 function uiEnd(kind) {
   const c = CN[G.player].n, st = G.stats;
+  if (kind !== 'lose') { (wins[G.map.id] = wins[G.map.id] || {})[G.diff] = 1; LS.set('ty_wins', JSON.stringify(wins)); }
   const T = { win: ['Topyekûn zafer!', `Haritada senden başka top kalmadı. ${G.map.n} artık ${c}.`], dom: ['Hâkimiyet senin', 'Haritanın yüzde yetmişi elinde. Burada bırakabilir ya da son topa kadar devam edebilirsin.'], lose: ['Haritadan silindin', `${c} tarihe karıştı. Bir dahaki sefere sınırlarını boş bırakma.`] }[kind];
   $('eTitle').textContent = T[0]; $('eText').textContent = T[1];
   $('eStats').innerHTML = [[st.cap, 'fethedilen ülke'], [st.lost, 'kaybedilen ülke'], [st.elim, 'silinen devlet'], [fmtT(G.time), 'süre']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
@@ -203,7 +214,7 @@ function uiEnd(kind) {
   const mapId = G.map.id, pl = G.player, df = G.diff;
   if (kind === 'dom') btn('Devam Et', 'red', () => { G.over = null; G.paused = false; show(null); });
   if (kind === 'lose') { btn('Tekrar Dene', 'red', () => { newGame(mapId, pl, df); enterPlay(); hintRender(); }); btn('İzle', '', () => { G.paused = false; UIS.sel = -1; show(null); hintRender(); }); }
-  if (kind === 'win') btn('Yeni Savaş', 'red', () => { goTitle(); show('maps'); });
+  if (kind === 'win') btn('Yeni Savaş', 'red', () => { goTitle(); showMaps(); });
   btn('Ana Menü', '', goTitle);
   show('end'); sfx(kind === 'lose' ? 'lose' : 'win');
 }
@@ -216,12 +227,18 @@ function doSend(srcs, target) {
   if (tot) { sfx('send'); tutStep(1); } else toast(why || 'Gönderilemedi');
   return tot;
 }
+function doGather(c) {
+  if (gather(c, G.player, UIS.ratio)) { sfx('send'); tutStep(1); } else toast('Komşu toprağında asker yok');
+}
 function tap(hit) {
   if (G.mode === 'pick') { if (hit >= 0) { UIS.pick = hit; pickUpdate(); sfx('click'); } return; }
   if (G.mode !== 'play') return;
   const pl = G.player;
   if (UIS.power) { if (hit < 0) { setPower(null); return; } const err = usePower(UIS.power, hit); if (err) toast(err); else setPower(null); hudAt = 0; return; }
   if (hit < 0) { select(-1); return; }
+  const tnow = performance.now();
+  if (G.owner[hit] === pl && lastTap.hit === hit && tnow - lastTap.t < 380) { lastTap.t = 0; UIS.sel = hit; cardKey = ''; doGather(hit); return; }
+  lastTap = { hit, t: tnow };
   if (UIS.sel >= 0 && UIS.sel !== hit && G.owner[UIS.sel] === pl && G.owner[hit] !== pl) { if (doSend([UIS.sel], hit)) return; select(hit); return; }
   select(UIS.sel === hit ? -1 : hit);
 }
@@ -285,14 +302,15 @@ window.TY_back = () => {
 };
 
 /* ---- düğmeler ---- */
-$('bNew').onclick = () => { sfx('click'); show('maps'); };
+$('bNew').onclick = () => { sfx('click'); showMaps(); };
+$('cGather').onclick = () => { if (UIS.sel >= 0 && G.owner[UIS.sel] === G.player) doGather(UIS.sel); };
 $('bCont').onclick = () => { const s = readSave(); if (s && loadGame(s)) { sfx('click'); enterPlay(); hintRender(); } else { clearSave(); goTitle(); toast('Kayıt açılamadı'); } };
 $('bHow').onclick = () => { howFrom = 'title'; show('how'); };
 $('zHow').onclick = () => { howFrom = 'pause'; show('how'); };
 $('hOk').onclick = () => show(howFrom);
 $('bMute').onclick = toggleMute; $('zMute').onclick = toggleMute;
 $('mBack').onclick = () => show('title');
-$('pBack').onclick = () => { goTitle(); show('maps'); };
+$('pBack').onclick = () => { goTitle(); showMaps(); };
 $('pRand').onclick = () => { UIS.pick = G.members[Math.floor(Math.random() * G.members.length)]; pickUpdate(); sfx('click'); const L = G.lab[UIS.pick]; if (cam.s > minScale() * 1.2) { cam.x = L.x; cam.y = L.y; clampCam(); } };
 $('pDiff').onclick = e => { const d = e.target.dataset.d; if (d) { pickDiff = d; LS.set('ty_diff', d); pickUpdate(); sfx('click'); } };
 $('pGo').onclick = () => { if (UIS.pick < 0) return; newGame(G.map.id, UIS.pick, pickDiff); sfx('pow'); enterPlay(); hintRender(); uiEvent(`<b>${CN[G.player].n}</b> savaşa girdi. Bol şans!`, 'info'); };
@@ -305,6 +323,47 @@ $('ratio').onclick = e => { const r = +e.target.dataset.r; if (r) { setRatio(r);
 $('cUp').onclick = () => { if (UIS.sel >= 0 && upgrade(UIS.sel, G.player)) { sfx('pow'); hudAt = 0; if (tut === 2) tutStep(3); } else toast('Altın yetmiyor'); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play' && !G.paused && !G.over) openPause(); });
 
+/* ---- mini harita ---- */
+const mini = $('mini'), mg = mini.getContext('2d'), miniBox = $('miniBox'), miniV = $('miniV');
+let miniK = 0, miniCap = -1, miniOn = false, miniMap = null, miniW = 0, miniAt = 0, miniVs = '';
+function miniUpdate(now) {
+  const v = G.map.view, vw = v[2] - v[0], vh = v[3] - v[1], frac = (VW / cam.s) * (VH / cam.s) / (vw * vh);
+  const on = miniOn ? frac < 0.6 : frac < 0.45;
+  if (on !== miniOn) { miniOn = on; miniBox.classList.toggle('hidden', !on); }
+  if (!on) return;
+  if (miniMap !== G.map || miniW !== VW) {
+    let k = Math.min(140, Math.max(92, VW * 0.2)) / vw; if (vh * k > 112) k = 112 / vh;
+    miniK = k; mini.width = Math.round(vw * k * 2); mini.height = Math.round(vh * k * 2); mini.style.width = vw * k + 'px'; mini.style.height = vh * k + 'px';
+    miniMap = G.map; miniW = VW; miniCap = -1; miniVs = '';
+  }
+  const k = miniK;
+  if (miniCap !== G.capN && now - miniAt > 700) {
+    miniCap = G.capN; miniAt = now; const pl = G.player;
+    mg.setTransform(2 * k, 0, 0, 2 * k, -v[0] * 2 * k, -v[1] * 2 * k);
+    mg.fillStyle = SEA; mg.fillRect(v[0], v[1], vw, vh); mg.fillStyle = DECOR; mg.fill(decorP[2]);
+    for (const i of ORDER) { const o = G.owner[i]; mg.fillStyle = o < 0 ? DECOR : CN[o].col; mg.fill(geo[i].p[2], 'evenodd'); }
+    mg.strokeStyle = '#fff'; mg.lineWidth = 1.1 / k; mg.lineJoin = 'bevel';
+    for (const i of G.members) if (G.owner[i] === pl) mg.stroke(geo[i].p[2]);
+  }
+  const l = Math.max(0, (s2wx(0) - v[0]) * k), t = Math.max(0, (s2wy(0) - v[1]) * k), r = Math.min(vw * k, (s2wx(VW) - v[0]) * k), b = Math.min(vh * k, (s2wy(VH) - v[1]) * k);
+  const st = `${l | 0},${t | 0},${r | 0},${b | 0}`;
+  if (st !== miniVs) { miniVs = st; miniV.style.left = l + 'px'; miniV.style.top = t + 'px'; miniV.style.width = Math.max(4, r - l - 4) + 'px'; miniV.style.height = Math.max(4, b - t - 4) + 'px'; }
+}
+function miniGo(e) {
+  if (e.type === 'pointermove' && !e.buttons && e.pointerType === 'mouse') return;
+  const rc = mini.getBoundingClientRect(), v = G.map.view;
+  cam.x = v[0] + (e.clientX - rc.left) / miniK; cam.y = v[1] + (e.clientY - rc.top) / miniK; clampCam(); e.preventDefault();
+}
+miniBox.addEventListener('pointerdown', e => { try { miniBox.setPointerCapture(e.pointerId); } catch (err) { } miniGo(e); });
+miniBox.addEventListener('pointermove', e => { if (e.pressure > 0 || e.buttons) miniGo(e); });
+function chatter(now) {
+  if (now < chatAt || G.paused) return; chatAt = now + 3500 + Math.random() * 4500;
+  for (let k = 0; k < 14; k++) {
+    const i = G.members[Math.floor(Math.random() * G.members.length)], P = G.lab[i], x = w2sx(P.x), y = w2sy(P.y);
+    if (x > 40 && x < VW - 40 && y > 90 && y < VH - 60 && ballR(i) >= 12) { say(i, SAY.idle); return; }
+  }
+}
+
 /* ---- döngü ---- */
 let lastT = performance.now(), emaDt = 16, slowN = 0;
 function loop(now) {
@@ -313,7 +372,7 @@ function loop(now) {
   if (raw < 250 && !document.hidden) { emaDt += (raw - emaDt) * 0.06; if (emaDt > 27 && QL < 2) { if (++slowN > 90) { QL++; slowN = 0; emaDt = 16; resize(); } } else slowN = 0; }
   if ((G.mode === 'play' || G.mode === 'attract') && !G.paused) { let rem = dt * G.speed; while (rem > 1e-5) { const h = Math.min(0.05, rem); step(h); rem -= h; } }
   draw(now);
-  if (G.mode === 'play') hudTick(now);
+  if (G.mode === 'play') { hudTick(now); miniUpdate(now); chatter(now); } else { if (miniOn) { miniOn = false; miniBox.classList.add('hidden'); } if (G.mode === 'attract') chatter(now); }
   requestAnimationFrame(loop);
 }
 flagsImg.onload = () => { buildSprites(); };

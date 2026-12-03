@@ -66,7 +66,11 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 .mcard div{padding:10px 14px 12px}
 .mcard b{font-family:"Paytone One",sans-serif;font-weight:400;font-size:20px;display:flex;justify-content:space-between;align-items:baseline}
 .mcard b span{font:800 12px Nunito,sans-serif;background:var(--ink);color:var(--paper);padding:2px 8px;border-radius:99px}
-.mcard small{font-size:13px;opacity:.75}
+.mcard small{font-size:13px;opacity:.75;display:block}
+.stars{display:flex;gap:4px;margin-top:7px}
+.stars i{width:17px;height:17px;background:#cdbf9d;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.stars i.on{background:#e39a12}
+.stars span{font:800 11px Nunito,sans-serif;opacity:.6;margin-left:4px;align-self:center}
 .how li{margin:9px 0;padding-left:4px}.how ul{padding-left:20px;margin:10px 0}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 2px}
 .stats div{background:var(--paper2);border:2px solid var(--ink);border-radius:12px;padding:8px 12px}
@@ -108,6 +112,10 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 .dom{flex:1;min-width:60px;max-width:560px;margin:6px auto 0;height:22px;display:flex;border:3px solid var(--ink);border-radius:99px;overflow:hidden;background:#23323c;box-shadow:0 3px 0 var(--ink)}
 .dom i{display:block;height:100%;border-right:2px solid var(--ink);transition:width .5s;min-width:0}
 .dom i.me{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 5px,transparent 5px 10px)}
+.rcol{position:relative;flex:none}
+.miniBox{position:absolute;top:calc(100% + 9px);right:0;border:3px solid var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 4px 0 var(--ink);background:var(--sea);touch-action:none;cursor:pointer;line-height:0}
+.miniBox canvas{display:block}
+#miniV{position:absolute;border:2px solid #fff;box-shadow:0 0 0 1px var(--ink);border-radius:2px;pointer-events:none}
 .ctl{display:flex;gap:6px}
 .ctl button{width:42px;height:42px;border:3px solid var(--ink);border-radius:13px;background:var(--paper);box-shadow:0 4px 0 var(--ink);font-family:"Paytone One",sans-serif;font-size:15px;padding:0;display:grid;place-items:center}
 .ctl button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
@@ -141,6 +149,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 .bar{height:9px;border:2px solid var(--ink);border-radius:9px;background:var(--paper2);overflow:hidden;margin-top:3px}
 .bar i{display:block;height:100%;background:var(--green)}
 .card .btn{width:100%;margin-top:9px}
+.card #cGather{margin-top:7px;min-height:32px}
 .card .tip{font-size:12.5px;margin-top:7px;opacity:.8}
 .hintRow{flex:0 0 100%;order:-2;display:flex;justify-content:center;pointer-events:none!important;min-height:0}
 .hint{max-width:min(460px,100%);background:var(--ink);color:var(--paper);border-radius:12px;padding:8px 14px;font-size:14px;text-align:center;pointer-events:none;box-shadow:0 0 0 2px var(--gold)}
@@ -158,7 +167,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 }
 @media (max-width:620px) and (orientation:portrait){
   #hud .top{flex-wrap:wrap}.dom{order:3;flex-basis:100%;max-width:none;margin:2px 0 0;height:18px}
-  .chip{flex:1}.feed{top:calc(92px + var(--st))}
+  .chip{flex:1}.feed{top:calc(92px + var(--st))}.miniBox{top:calc(100% + 36px)}
   #hud .bottom{flex-wrap:wrap}
   .card{order:-1;width:100%;margin-left:66px}
   .ratio{position:absolute;left:calc(10px + var(--sl));bottom:calc(84px + var(--sb))}
@@ -183,10 +192,10 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
   <div class="top">
     <div class="chip"><i class="fl" id="meFlag"></i><div><b id="meName"></b><div class="st"><span title="Ülke"><i class="ic land"></i><span id="sLand">1</span></span><span title="Asker"><i class="ic troop"></i><span id="sTroop">0</span></span><span title="Altın"><i class="ic coin"></i><span id="sGold">0</span></span></div></div></div>
     <div class="dom" id="dom" title="Dünya hâkimiyeti"></div>
-    <div class="ctl">
+    <div class="rcol"><div class="ctl">
       <button id="bSpeed" title="Hız">1×</button>
       <button id="bPause" title="Duraklat / menü" aria-label="Duraklat"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
-    </div>
+    </div><div class="miniBox hidden" id="miniBox" title="Mini harita"><canvas id="mini"></canvas><i id="miniV"></i></div></div>
   </div>
   <div class="feed" id="feed"></div>
   <div class="bottom">
@@ -201,6 +210,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
       <div class="bar"><i id="cBar"></i></div>
       <div class="ln"><span id="cLvl"></span><span id="cProd"></span></div>
       <button class="btn sm gold" id="cUp"></button>
+      <button class="btn sm" id="cGather">Buraya topla</button>
       <div class="tip" id="cTip"></div>
     </div>
   </div>
@@ -224,7 +234,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
     <a class="btn" id="bApk" href="topyekun.apk" download>Android APK indir</a>
     <button class="btn sm" id="bMute" style="align-self:center"></button>
   </div>
-  <div class="foot">Aners · Topyekûn 1.1</div>
+  <div class="foot" id="foot">Aners · Topyekûn 1.2</div>
 </div>
 
 <div id="maps" class="screen dim">
@@ -242,6 +252,9 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
       <li><b>Komşuluk şart.</b> Saldırı, senin topraklarından geçen bir yolla ulaşabildiğin ülkelere yapılır. Kesik çizgiler deniz yollarıdır.</li>
       <li><b>Geliştir.</b> Ülkene dokunup altınla seviye atlat: üretim, kapasite ve savunma artar.</li>
       <li><b>Güçler.</b> Hava saldırısı, takviye, kalkan ve ateşkes altınla çalışır. Güce bas, sonra hedefe dokun.</li>
+      <li><b>Çarpışma.</b> Aynı yolda karşılaşan düşman birlikleri birbirini yok eder; gelen saldırıyı karşı birlik göndererek yolda kesebilirsin.</li>
+      <li><b>Toplan.</b> Kendi ülkene çift dokun (ya da karttaki “Buraya topla”): komşu toprakların oraya asker yollar.</li>
+      <li><b>Uyarı.</b> Kırmızı halka ve sayı, o ülkene gelen saldırıyı gösterir; ekran dışındaysa kenarda kırmızı ok çıkar.</li>
       <li><b>Dikkat.</b> Haritanın üçte birini geçersen herkes sana yüklenir.</li>
     </ul>
     <p style="opacity:.7;font-size:13px">Klavye: Boşluk duraklatır, 1–4 gönderim oranını seçer. Tekerlek / iki parmak yakınlaştırır.</p>

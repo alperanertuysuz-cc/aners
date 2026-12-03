@@ -2,9 +2,9 @@
 /* Topyekûn — çekirdek: durum, simülasyon, yapay zekâ */
 const D = window.TY_DATA, CN = D.c, N = CN.length, MW = D.W, MH = D.H;
 const DIFFS = {
-  kolay: { n: 'Kolay', think: 8, grow: 0.65, margin: 1.5, vs: 0.3, grace: 60, caut: 0.75 },
-  normal: { n: 'Normal', think: 5.5, grow: 0.85, margin: 1.3, vs: 0.6, grace: 35, caut: 0.55 },
-  zor: { n: 'Zor', think: 3.6, grow: 1.1, margin: 1.15, vs: 1.3, grace: 10, caut: 0.4 }
+  kolay: { n: 'Kolay', think: 8, grow: 0.65, margin: 1.5, vs: 0.3, grace: 60, caut: 0.75, multi: 0 },
+  normal: { n: 'Normal', think: 5.5, grow: 0.85, margin: 1.3, vs: 0.6, grace: 35, caut: 0.55, multi: 0.3 },
+  zor: { n: 'Zor', think: 3.6, grow: 1.1, margin: 1.15, vs: 1.3, grace: 10, caut: 0.4, multi: 1 }
 };
 const GM = [0, 1, 1.5, 2.1], CM = [0, 1, 1.6, 2.4], DEF = [0, 1, 1.15, 1.3], HOME = 1.15;
 const growOf = i => (0.3 + 0.42 * CN[i].p) * GM[G.level[i]];
@@ -50,7 +50,7 @@ function setupMap(m) {
   G.shield = new Float32Array(N); G.hit = new Float32Array(N); G.mood = new Float32Array(N);
   G.gold = new Float32Array(N); G.fcount = new Int16Array(N); G.aiT = new Float32Array(N); G.idle = new Uint8Array(N);
   G.truce = new Map(); G.units = []; G.fx = []; G.time = 0; G.over = null; G.domShown = false;
-  G.leader = -1; G.leaderShare = 0; G.tick = 0; G.saveT = 0;
+  G.leader = -1; G.leaderShare = 0; G.tick = 0; G.saveT = 0; G.clashT = 0; G.capN = 0; G.threat = new Float32Array(N); G.sayT = 0;
   G.cd = { air: 0, para: 0, shield: 0, truce: 0 };
   G.stats = { cap: 0, lost: 0, sent: 0, elim: 0 };
   for (const i of m.ids) { G.owner[i] = i; G.troops[i] = 6 + 6 * CN[i].p; G.level[i] = 1; G.fcount[i] = 1; G.aiT[i] = 5 + Math.random() * 9; }
@@ -118,7 +118,8 @@ function send(src, dst, ratio, f) {
 function capture(c, f, rem) {
   const prev = G.owner[c];
   G.owner[c] = f; G.troops[c] = Math.max(1, rem); G.level[c] = Math.max(1, G.level[c] - 1); G.shield[c] = 0;
-  G.fcount[prev]--; G.fcount[f]++; if (prev === G.player) mapDirty = true; else dirtyC.push(c);
+  G.fcount[prev]--; G.fcount[f]++; G.capN++; if (prev === G.player) mapDirty = true; else dirtyC.push(c);
+  if (f === G.player || prev === G.player || Math.random() < 0.3) say(c, f === G.player || Math.random() < 0.7 ? SAY.cap : SAY.capAi);
   const L = G.lab[c];
   G.fx.push({ k: 'ring', x: L.x, y: L.y, t: 0, dur: 0.7, col: CN[f].col });
   if (f === G.player) { G.stats.cap++; uiEvent(`<b>${CN[c].n}</b> artık senin!`, 'good'); sfx('cap'); }
@@ -140,6 +141,7 @@ function upgrade(c, f) {
   const cost = upCost(c);
   if (G.gold[f] < cost) return false;
   G.gold[f] -= cost; G.level[c]++;
+  if (f === G.player) say(c, SAY.up);
   const L = G.lab[c]; G.fx.push({ k: 'ring', x: L.x, y: L.y, t: 0, dur: 0.6, col: '#f2b632' });
   return true;
 }
@@ -170,10 +172,61 @@ function usePower(k, c) {
   const L = G.lab[c];
   if (k === 'air') airstrike(f, c);
   else if (k === 'para') { const n = Math.round(12 + capOf(c) * 0.35); G.troops[c] += n; G.fx.push({ k: 'text', x: L.x, y: L.y, t: 0, dur: 1, txt: '+' + n, col: '#9be37a' }); G.fx.push({ k: 'ring', x: L.x, y: L.y, t: 0, dur: 0.6, col: '#9be37a' }); }
-  else if (k === 'shield') { G.shield[c] = 14; }
-  else if (k === 'truce') { const o = G.owner[c]; G.truce.set(lk(f, o), G.time + 50); uiEvent(`<b>${CN[o].n}</b> ile 50 sn ateşkes`, 'info'); }
+  else if (k === 'shield') { G.shield[c] = 14; say(c, SAY.shield); }
+  else if (k === 'truce') { const o = G.owner[c]; G.truce.set(lk(f, o), G.time + 50); say(c, SAY.truce); uiEvent(`<b>${CN[o].n}</b> ile 50 sn ateşkes`, 'info'); }
   sfx('pow');
   return null;
+}
+
+/* ---- yolda çarpışma, tehdit takibi, toplanma, konuşma ---- */
+const SAY = {
+  cap: ['Burası artık benim!', 'Bayrağı diktim!', 'Fethettim!', 'Kolay oldu.', 'Harita güzelleşti.'],
+  capAi: ['Teşekkürler, alıyorum.', 'Yeni toprak!', 'Büyüyorum!'],
+  hit: ['Hey!', 'Sınırıma dokunma!', 'Geliyorlar!', 'Yardım edin!', 'Bu ne cüret!'],
+  up: ['Güçlendim!', 'Fabrikalar çalışıyor.', 'Yeni kışla hazır.'],
+  shield: ['Gelin de görelim.', 'Kalkanlar havada!'], truce: ['Barış... şimdilik.', 'Peki, el sıkışalım.'],
+  gather: ['Toplanın!', 'Herkes buraya!'],
+  idle: ['Sıkıldım.', 'Komşum bana bakıyor...', 'Asker topluyorum.', 'Kimse saldırmasın lütfen.', 'Bugün hava güzel.', 'Plan yapıyorum.', 'Sınır sakin.', 'Biraz büyüsem mi?', 'Çay demledim.', 'Harita dar geliyor.']
+};
+function say(c, lines) {
+  if (G.mode !== 'play' && G.mode !== 'attract') return;
+  let n = 0;
+  for (const e of G.fx) if (e.k === 'say') { if (e.c === c) return; n++; }
+  if (n >= 5) return;
+  G.fx.push({ k: 'say', c, txt: lines[Math.floor(Math.random() * lines.length)], t: 0, dur: 2.1, x: 0, y: 0 });
+}
+function clash() {
+  const us = G.units, pl = G.player, th = G.threat; let had = 0;
+  if (pl >= 0) { for (const i of G.members) { if (th[i] > 0) had++; th[i] = 0; } }
+  if (!us.length) return;
+  const by = new Map();
+  for (const u of us) {
+    if (pl >= 0 && u.f !== pl) { const tg = u.path[u.path.length - 1]; if (G.owner[tg] === pl) { if (th[tg] === 0 && u.t >= 0 && !u.warned) { u.warned = 1; uiThreat(tg); } th[tg] += u.v; } }
+    if (u.t < 0) continue;
+    const k = u.path[u.seg] * 1000 + u.path[u.seg + 1]; let l = by.get(k); if (!l) by.set(k, l = []); l.push(u);
+  }
+  let dead = false;
+  for (const [k, A] of by) {
+    const a = Math.floor(k / 1000), b = k % 1000; if (a > b) continue;
+    const B = by.get(b * 1000 + a); if (!B) continue;
+    for (const u of A) {
+      if (u.v <= 0) continue; const pu = u.t / u.dur;
+      for (const w of B) {
+        if (w.v <= 0 || w.f === u.f || pu + w.t / w.dur < 1 || inTruce(u.f, w.f)) continue;
+        const m = Math.min(u.v, w.v); u.v -= m; w.v -= m; dead = true;
+        if (G.fx.length < 70) G.fx.push({ k: 'spark', x: u.ax + u.dx * pu, y: u.ay + u.dy * pu, t: 0, dur: 0.35 });
+        if (u.f === pl || w.f === pl) G.stats.clash = (G.stats.clash || 0) + m;
+        if (u.v <= 0) break;
+      }
+    }
+  }
+  if (dead) for (let k = us.length - 1; k >= 0; k--) if (us[k].v <= 1e-6) { us[k] = us[us.length - 1]; us.pop(); }
+}
+function gather(c, f, ratio) {
+  let tot = 0;
+  for (const n of G.adj[c]) if (G.owner[n] === f) tot += send(n, c, ratio, f);
+  if (tot) say(c, SAY.gather);
+  return tot;
 }
 
 /* ---- yapay zekâ ---- */
@@ -203,6 +256,25 @@ function aiThink(f, dOv) {
     }
   }
   if (best) { G.idle[f] = 0; send(best[0], best[1], best[2], f); return; }
+  if (d.multi && mine.length > 1 && Math.random() < d.multi) {
+    // ortak saldırı: tek ülkenin gücü yetmiyorsa hedefe komşu bütün toprakları birlikte gönder
+    let bt = -1, bsc = 0; const seen = new Set();
+    for (const c of mine) for (const n of G.adj[c]) {
+      const o = G.owner[n];
+      if (o === f || seen.has(n)) continue; seen.add(n);
+      if (inTruce(f, o) || (o === G.player && grace)) continue;
+      let sum = 0, cnt = 0;
+      for (const m of G.adj[n]) if (G.owner[m] === f && G.troops[m] >= 6) { sum += G.troops[m] * 0.8; cnt++; }
+      if (cnt < 2) continue;
+      const need = G.troops[n] * defOf(n) + 3;
+      if (sum < need * margin * 1.1) continue;
+      let sc = (CN[n].p + 0.5) / (need + 6) * (0.75 + Math.random() * 0.5);
+      if (o === G.leader && G.leaderShare > 0.3) sc *= 1.7;
+      if (o === G.player) sc *= d.vs;
+      if (sc > bsc) { bsc = sc; bt = n; }
+    }
+    if (bt >= 0) { G.idle[f] = 0; for (const m of G.adj[bt]) if (G.owner[m] === f && G.troops[m] >= 6) send(m, bt, 0.8, f); return; }
+  }
   if (G.idle[f] < 6) G.idle[f]++;
   if (mine.length > 1) {
     const front = new Map(), q = [];
@@ -244,6 +316,8 @@ function step(dt) {
   }
   const fx = G.fx;
   for (let k = fx.length - 1; k >= 0; k--) { const e = fx[k]; e.t += dt; if (e.t >= e.dur) { fx.splice(k, 1); e.done && e.done(); } }
+  G.clashT -= dt;
+  if (G.clashT <= 0) { G.clashT = 0.1; clash(); }
   for (const f of G.members) if (f !== pl && G.aiT[f] <= G.time) aiThink(f);
   G.tick -= dt;
   if (G.tick <= 0) { G.tick = 0.5; slowTick(); }
