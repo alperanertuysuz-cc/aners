@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Topyekûn — Topların Dünya Savaşı</title>
+<meta name="description" content="Ülkeni seç, askerlerini sürükle, haritayı ele geçir. Gerçek dünya haritasında gerçek zamanlı top savaşı.">
+<meta name="theme-color" content="#16364d">
+<meta property="og:title" content="Topyekûn — Topların Dünya Savaşı">
+<meta property="og:description" content="Ülkeni seç, askerlerini sürükle, haritayı ele geçir.">
+<meta property="og:image" content="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Paytone One";src:url(paytone-one-latin-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Paytone One";src:url(paytone-one-latin-ext-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Nunito";font-weight:600;src:url(nunito-latin-600-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Nunito";font-weight:600;src:url(nunito-latin-ext-600-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Nunito";font-weight:800;src:url(nunito-latin-800-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Nunito";font-weight:800;src:url(nunito-latin-ext-800-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{--ink:#14110d;--paper:#f6ebcf;--paper2:#e7d7b0;--red:#e2472f;--gold:#f2b632;--green:#3f9c58;--sea:#16364d;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(--ink);font:600 15px/1.35 Nunito,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button,a.btn{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-spacing:.01em;margin:0}
+.hidden{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 20px;border:3px solid var(--ink);border-radius:14px;background:var(--paper);box-shadow:0 4px 0 var(--ink);font-family:"Paytone One",Nunito,sans-serif;font-size:17px;text-decoration:none;transition:transform .08s,box-shadow .08s,background .15s}
+.btn:hover{background:#fff7e0}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:focus-visible,.pw:focus-visible,.ratio button:focus-visible,.ctl button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn.red{background:var(--red);color:#fff8e8}.btn.red:hover{background:#ee5a41}
+.btn.gold{background:var(--gold)}.btn.gold:hover{background:#ffc94d}
+.btn.big{min-height:56px;font-size:21px;padding:10px 28px}
+.btn.sm{min-height:38px;font-size:14px;padding:5px 12px;border-radius:11px;box-shadow:0 3px 0 var(--ink)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.fl{display:inline-block;flex:none;border-radius:50%;border:2.5px solid var(--ink);background:#ccc url(flags.webp) no-repeat}
+
+/* ekranlar */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(18px + var(--st)) calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl));overflow:auto}
+.screen.show{display:flex}
+.dim{background:radial-gradient(ellipse at 50% 40%,rgba(10,26,38,.55),rgba(8,20,30,.9))}
+#title{background:linear-gradient(180deg,rgba(10,26,38,.25),rgba(10,26,38,.5) 45%,rgba(8,20,30,.92))}
+.logo{font-family:"Paytone One",sans-serif;font-size:clamp(44px,11.5vw,124px);line-height:.95;color:var(--paper);letter-spacing:.01em;transform:rotate(-2.5deg);text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),0 .07em 0 var(--ink),0 .12em 0 var(--red);display:flex;align-items:center;white-space:nowrap}
+.oball{width:.74em;height:.74em;margin:0 .02em;position:relative;top:.03em;border-width:.045em;box-shadow:0 .07em 0 var(--ink);animation:bob 1.6s ease-in-out infinite}
+.oball::before,.oball::after{content:"";position:absolute;top:26%;width:19%;height:27%;background:#fff;border:.03em solid var(--ink);border-radius:50%}
+.oball::before{left:22%}.oball::after{right:22%}
+@keyframes bob{50%{transform:translateY(-.05em) rotate(4deg)}}
+.tag{margin:18px 0 26px;font-family:"Paytone One",sans-serif;font-size:clamp(15px,2.6vw,22px);color:var(--gold);text-shadow:0 2px 0 var(--ink);letter-spacing:.04em}
+.col{display:flex;flex-direction:column;gap:12px;width:min(320px,100%)}
+.foot{position:absolute;bottom:calc(10px + var(--sb));left:0;right:0;text-align:center;color:rgba(246,235,207,.55);font-size:12px}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:0 7px 0 var(--ink);padding:22px;width:min(560px,100%);max-height:100%;overflow:auto}
+.panel h2{font-size:28px;margin-bottom:6px}
+.panel p{margin:6px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.row .btn{flex:1}
+#maps h2{color:var(--paper);font-size:clamp(26px,5vw,40px);text-shadow:0 3px 0 var(--ink);margin-bottom:16px}
+#maps{justify-content:flex-start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;width:min(960px,100%);margin-bottom:18px}
+.mcard{display:flex;flex-direction:column;text-align:left;padding:0;border:3px solid var(--ink);border-radius:18px;background:var(--paper);box-shadow:0 5px 0 var(--ink);overflow:hidden;transition:transform .1s}
+.mcard:hover{transform:translateY(-3px)}.mcard:active{transform:translateY(2px)}
+.mcard canvas{width:100%;aspect-ratio:16/9;display:block;background:var(--sea);border-bottom:3px solid var(--ink)}
+.mcard div{padding:10px 14px 12px}
+.mcard b{font-family:"Paytone One",sans-serif;font-weight:400;font-size:20px;display:flex;justify-content:space-between;align-items:baseline}
+.mcard b span{font:800 12px Nunito,sans-serif;background:var(--ink);color:var(--paper);padding:2px 8px;border-radius:99px}
+.mcard small{font-size:13px;opacity:.75}
+.how li{margin:9px 0;padding-left:4px}.how ul{padding-left:20px;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 2px}
+.stats div{background:var(--paper2);border:2px solid var(--ink);border-radius:12px;padding:8px 12px}
+.stats b{display:block;font-family:"Paytone One",sans-serif;font-weight:400;font-size:22px}
+.stats span{font-size:12px;opacity:.75}
+
+/* ülke seçimi */
+#pick{position:fixed;inset:0;pointer-events:none;display:none}
+#pick.show{display:block}
+#pick>*{pointer-events:auto}
+.pickTop{position:absolute;top:calc(10px + var(--st));left:calc(10px + var(--sl));right:calc(10px + var(--sr));display:flex;align-items:center;gap:10px}
+.pickTop .d{color:var(--paper);font-size:clamp(17px,3.4vw,24px);text-shadow:0 2px 0 var(--ink)}
+.pickBox{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sb));width:min(560px,calc(100% - 20px));background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:12px 14px}
+.pickHead{display:flex;align-items:center;gap:12px}
+.pickHead .fl{width:52px;height:52px}
+.pickHead h3{font-size:22px;line-height:1.1}
+.pickHead small{font-size:13px;opacity:.75}
+.pips{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
+.pips i{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);background:transparent}.pips i.on{background:var(--red)}
+.seg{display:flex;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--paper2)}
+.seg button{flex:1;border:0;background:transparent;padding:8px 6px;font-family:"Paytone One",sans-serif;font-size:14px;border-right:3px solid var(--ink);min-height:40px}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.pickRow{display:flex;gap:10px;margin-top:10px;align-items:stretch}
+.pickRow .seg{flex:1.2}.pickRow .btn{flex:1;white-space:nowrap}
+
+/* oyun arayüzü */
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud .top{position:absolute;top:calc(8px + var(--st));left:calc(8px + var(--sl));right:calc(8px + var(--sr));display:flex;align-items:flex-start;gap:8px}
+#hud .top>*{pointer-events:auto}
+.chip{display:flex;align-items:center;gap:9px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:5px 12px 5px 6px;min-width:0}
+.chip .fl{width:38px;height:38px}
+.chip b{display:block;font-family:"Paytone One",sans-serif;font-weight:400;font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.chip .st{display:flex;gap:10px;font-weight:800;font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ic{display:inline-block;width:12px;height:12px;margin-right:3px;vertical-align:-1px;border:2px solid var(--ink)}
+.ic.coin{border-radius:50%;background:var(--gold)}
+.ic.troop{border-radius:7px 7px 2px 2px;background:#5d7a43}
+.ic.land{background:var(--red);border-radius:2px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}
+.dom{flex:1;min-width:60px;max-width:560px;margin:6px auto 0;height:22px;display:flex;border:3px solid var(--ink);border-radius:99px;overflow:hidden;background:#23323c;box-shadow:0 3px 0 var(--ink)}
+.dom i{display:block;height:100%;border-right:2px solid var(--ink);transition:width .5s;min-width:0}
+.dom i.me{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 5px,transparent 5px 10px)}
+.ctl{display:flex;gap:6px}
+.ctl button{width:42px;height:42px;border:3px solid var(--ink);border-radius:13px;background:var(--paper);box-shadow:0 4px 0 var(--ink);font-family:"Paytone One",sans-serif;font-size:15px;padding:0;display:grid;place-items:center}
+.ctl button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.ctl svg{width:20px;height:20px}
+.feed{position:absolute;top:calc(66px + var(--st));left:calc(10px + var(--sl));width:min(310px,62vw);display:flex;flex-direction:column;gap:5px}
+.feed div{align-self:flex-start;background:rgba(20,17,13,.84);color:var(--paper);border-left:5px solid #8fa3ad;border-radius:4px 10px 10px 4px;padding:5px 10px;font-size:13px;animation:fin .25s ease-out;transition:opacity .5s}
+.feed div.good{border-color:#7fd08f}.feed div.bad{border-color:var(--red)}
+.feed div.out{opacity:0}
+.feed i{opacity:.6;font-style:normal}
+@keyframes fin{from{transform:translateX(-14px);opacity:0}}
+#hud .bottom{position:absolute;left:0;right:0;bottom:0;padding:10px calc(10px + var(--sr)) calc(10px + var(--sb)) calc(10px + var(--sl));display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+#hud .bottom>*{pointer-events:auto}
+.ratio{display:flex;flex-direction:column;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--paper);box-shadow:0 4px 0 var(--ink)}
+.ratio button{border:0;border-bottom:2px solid var(--ink);background:transparent;font-family:"Paytone One",sans-serif;font-size:14px;width:54px;height:34px;padding:0}
+.ratio button:last-child{border-bottom:0}
+.ratio button.on{background:var(--red);color:#fff8e8}
+.powers{display:flex;gap:8px}
+.pw{position:relative;width:62px;height:66px;border:3px solid var(--ink);border-radius:15px;background:var(--paper);box-shadow:0 4px 0 var(--ink);padding:4px 0 0;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.pw svg{width:28px;height:28px}
+.pw span{font-weight:800;font-size:12.5px;line-height:1;margin-top:3px;font-variant-numeric:tabular-nums}
+.pw.poor{background:#d6cbb0}.pw.poor svg{opacity:.45}.pw.poor span{color:#8c3a2b}
+.pw.on{background:var(--gold);transform:translateY(-4px);box-shadow:0 8px 0 var(--ink)}
+.pw .cdm{position:absolute;inset:0;background:rgba(20,17,13,.72);transform-origin:bottom;transform:scaleY(0);pointer-events:none}
+.pw:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.card{width:236px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:9px 11px}
+.card .hd{display:flex;align-items:center;gap:9px}
+.card .fl{width:36px;height:36px}
+.card h3{font-size:17px;line-height:1.1}
+.card small{font-size:12px;opacity:.75;display:block}
+.card .ln{display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}
+.bar{height:9px;border:2px solid var(--ink);border-radius:9px;background:var(--paper2);overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--green)}
+.card .btn{width:100%;margin-top:9px}
+.card .tip{font-size:12.5px;margin-top:7px;opacity:.8}
+.hintRow{flex:0 0 100%;order:-2;display:flex;justify-content:center;pointer-events:none!important;min-height:0}
+.hint{max-width:min(460px,100%);background:var(--ink);color:var(--paper);border-radius:12px;padding:8px 14px;font-size:14px;text-align:center;pointer-events:none;box-shadow:0 0 0 2px var(--gold)}
+.hint b{color:var(--gold)}
+.toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--red);color:#fff8e8;border:3px solid var(--ink);border-radius:12px;padding:7px 16px;font-family:"Paytone One",sans-serif;font-size:16px;pointer-events:none;animation:pop .9s ease-out forwards}
+@keyframes pop{0%{transform:translate(-50%,-30%) scale(.8);opacity:0}15%{transform:translate(-50%,-50%) scale(1);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-80%);opacity:0}}
+.spect .ratio,.spect .powers{display:none}
+.pausedTag{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);font-family:"Paytone One",sans-serif;font-size:34px;color:var(--paper);text-shadow:0 3px 0 var(--ink)}
+@media (max-width:760px){
+  .chip b{max-width:96px;font-size:14px}.chip .fl{width:32px;height:32px}.chip{padding:4px 9px 4px 5px;gap:7px}.chip .st{gap:7px;font-size:12.5px}
+  .ctl button{width:38px;height:38px;border-radius:12px}.ctl{gap:5px}
+  .pw{width:54px;height:60px}.pw svg{width:24px;height:24px}
+  .ratio button{width:46px;height:30px;font-size:13px}
+  .card{width:200px;padding:7px 9px}
+}
+@media (max-width:620px) and (orientation:portrait){
+  #hud .top{flex-wrap:wrap}.dom{order:3;flex-basis:100%;max-width:none;margin:2px 0 0;height:18px}
+  .chip{flex:1}.feed{top:calc(92px + var(--st))}
+  #hud .bottom{flex-wrap:wrap}
+  .card{order:-1;width:100%;margin-left:66px}
+  .ratio{position:absolute;left:calc(10px + var(--sl));bottom:calc(84px + var(--sb))}
+  .powers{margin:0 auto}
+  .hintRow{padding-left:66px}
+}
+@media (max-height:480px){
+  .tag{margin:8px 0 12px}.col{gap:8px}.btn.big{min-height:44px;font-size:17px}.btn{min-height:40px}
+  .logo{font-size:clamp(40px,15vh,80px)}
+  .pickBox{padding:8px 12px}.pickHead .fl{width:40px;height:40px}.pickRow{margin-top:7px}
+  .card{width:214px;padding:6px 9px}.card .btn{margin-top:6px;min-height:34px}.card .fl{width:30px;height:30px}.card .ln{margin-top:4px}.hint{font-size:13px;padding:6px 12px}
+}
+@media (prefers-reduced-motion:reduce){.oball{animation:none}.feed div,.toast{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Savaş haritası"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="top">
+    <div class="chip"><i class="fl" id="meFlag"></i><div><b id="meName"></b><div class="st"><span title="Ülke"><i class="ic land"></i><span id="sLand">1</span></span><span title="Asker"><i class="ic troop"></i><span id="sTroop">0</span></span><span title="Altın"><i class="ic coin"></i><span id="sGold">0</span></span></div></div></div>
+    <div class="dom" id="dom" title="Dünya hâkimiyeti"></div>
+    <div class="ctl">
+      <button id="bSpeed" title="Hız">1×</button>
+      <button id="bPause" title="Duraklat / menü" aria-label="Duraklat"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+    </div>
+  </div>
+  <div class="feed" id="feed"></div>
+  <div class="bottom">
+    <div class="hintRow"><div class="hint hidden" id="hint"></div></div>
+    <div class="ratio" id="ratio" title="Gönderilecek asker oranı">
+      <button data-r="1">Hepsi</button><button data-r="0.75">%75</button><button data-r="0.5" class="on">%50</button><button data-r="0.25">%25</button>
+    </div>
+    <div class="powers" id="powers"></div>
+    <div class="card hidden" id="card">
+      <div class="hd"><i class="fl" id="cFlag"></i><div><h3 id="cName"></h3><small id="cSub"></small></div></div>
+      <div class="ln"><span>Asker</span><span id="cTroop"></span></div>
+      <div class="bar"><i id="cBar"></i></div>
+      <div class="ln"><span id="cLvl"></span><span id="cProd"></span></div>
+      <button class="btn sm gold" id="cUp"></button>
+      <div class="tip" id="cTip"></div>
+    </div>
+  </div>
+</div>
+
+<div id="pick">
+  <div class="pickTop"><button class="btn sm" id="pBack">← Geri</button><span class="d" id="pTitle">Ülkeni seç</span></div>
+  <div class="pickBox">
+    <div class="pickHead"><i class="fl" id="pFlag"></i><div><h3 id="pName"></h3><small id="pInfo"></small></div><button class="btn sm" id="pRand" style="margin-left:auto">Rastgele</button></div>
+    <div class="pickRow"><div class="seg" id="pDiff"><button data-d="kolay">Kolay</button><button data-d="normal">Normal</button><button data-d="zor">Zor</button></div><button class="btn red" id="pGo">Savaşı Başlat</button></div>
+  </div>
+</div>
+
+<div id="title" class="screen show">
+  <div class="logo">T<i class="fl oball" id="oball"></i>PYEKÛN</div>
+  <div class="tag">TOPLARIN DÜNYA SAVAŞI</div>
+  <div class="col">
+    <button class="btn big red" id="bNew">Yeni Savaş</button>
+    <button class="btn big hidden" id="bCont">Devam Et</button>
+    <button class="btn" id="bHow">Nasıl Oynanır</button>
+    <a class="btn" id="bApk" href="topyekun.apk" download>Android APK indir</a>
+    <button class="btn sm" id="bMute" style="align-self:center"></button>
+  </div>
+  <div class="foot">Aners · Topyekûn 1.0</div>
+</div>
+
+<div id="maps" class="screen dim">
+  <h2>Cepheni seç</h2>
+  <div class="grid" id="mapGrid"></div>
+  <button class="btn" id="mBack">← Geri</button>
+</div>
+
+<div id="how" class="screen dim">
+  <div class="panel how">
+    <h2>Nasıl oynanır</h2>
+    <ul>
+      <li><b>Sürükle, gönder.</b> Kendi ülkenden hedefe sürükle; askerlerin yola çıkar. Önce ülkene, sonra hedefe dokunmak da olur.</li>
+      <li><b>Sayı = asker.</b> Hedeftekinden fazlasını gönderirsen ülke senin olur. Ele geçirdiğin her ülke sana asker ve altın üretir.</li>
+      <li><b>Komşuluk şart.</b> Saldırı, senin topraklarından geçen bir yolla ulaşabildiğin ülkelere yapılır. Kesik çizgiler deniz yollarıdır.</li>
+      <li><b>Geliştir.</b> Ülkene dokunup altınla seviye atlat: üretim, kapasite ve savunma artar.</li>
+      <li><b>Güçler.</b> Hava saldırısı, takviye, kalkan ve ateşkes altınla çalışır. Güce bas, sonra hedefe dokun.</li>
+      <li><b>Dikkat.</b> Haritanın üçte birini geçersen herkes sana yüklenir.</li>
+    </ul>
+    <p style="opacity:.7;font-size:13px">Klavye: Boşluk duraklatır, 1–4 gönderim oranını seçer. Tekerlek / iki parmak yakınlaştırır.</p>
+    <div class="row"><button class="btn red" id="hOk">Anladım</button></div>
+  </div>
+</div>
+
+<div id="pause" class="screen dim">
+  <div class="panel">
+    <h2>Duraklatıldı</h2>
+    <p id="pzInfo" style="opacity:.75"></p>
+    <div class="col" style="width:100%;margin-top:14px">
+      <button class="btn big red" id="zResume">Devam</button>
+      <button class="btn" id="zHow">Nasıl Oynanır</button>
+      <button class="btn" id="zMute"></button>
+      <button class="btn" id="zRestart">Baştan Başla</button>
+      <button class="btn" id="zQuit">Kaydet ve Ana Menü</button>
+    </div>
+  </div>
+</div>
+
+<div id="end" class="screen dim">
+  <div class="panel">
+    <h2 id="eTitle"></h2>
+    <p id="eText"></p>
+    <div class="stats" id="eStats"></div>
+    <div class="row" id="eBtns"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="render.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

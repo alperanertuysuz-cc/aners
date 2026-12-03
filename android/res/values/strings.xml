@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Topyekûn</string>
+  <style name="AppTheme" parent="@android:style/Theme.NoTitleBar.Fullscreen">
+    <item name="android:windowBackground">@color/sea</item>
+    <item name="android:navigationBarColor">@color/sea</item>
+    <item name="android:statusBarColor">@color/sea</item>
+  </style>
+  <color name="sea">#16364d</color>
+</resources>

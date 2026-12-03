@@ -1,0 +1,20 @@
+from playwright.sync_api import sync_playwright
+errs=[]
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    c = b.new_context(viewport={'width':800,'height':360}, device_scale_factor=2, has_touch=True, is_mobile=True, user_agent='Mozilla/5.0 (Linux; Android 14; Pixel) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120 Mobile Safari/537.36 TopyekunApp/1.0')
+    pg = c.new_page()
+    pg.on('console', lambda m: errs.append(m.text) if m.type in ('error','warning') else None)
+    pg.on('pageerror', lambda e: errs.append('PAGEERR '+str(e)))
+    pg.goto('file:///home/claude/cephe/android/assets/www/index.html'); pg.wait_for_timeout(1500)
+    print('apk btn hidden:', pg.evaluate("document.getElementById('bApk').classList.contains('hidden')"), 'sprites', pg.evaluate('!!sheet'))
+    pg.screenshot(path='shots/app-title.png')
+    pg.evaluate("enterPick('ortadogu')"); pg.wait_for_timeout(300); pg.click('#pGo'); pg.wait_for_timeout(800)
+    pg.evaluate('G.speed=3'); pg.wait_for_timeout(4000)
+    print('back->', pg.evaluate('window.TY_back()'), 'paused', pg.evaluate('G.paused'), 'save', pg.evaluate('!!readSave()'))
+    pg.screenshot(path='shots/app-pause.png')
+    pg.reload(); pg.wait_for_timeout(1200)
+    print('continue visible:', pg.evaluate("!document.getElementById('bCont').classList.contains('hidden')"), pg.evaluate("document.getElementById('bCont').textContent"))
+    pg.click('#bCont'); pg.wait_for_timeout(600); print('loaded mode', pg.evaluate('G.mode'), 'time', pg.evaluate('G.time'), 'lands', pg.evaluate('G.fcount[G.player]'))
+    b.close()
+print('ERRORS', errs)

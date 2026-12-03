@@ -1,0 +1,326 @@
+'use strict';
+/* Topyekûn — arayüz, girdi, döngü */
+const $ = id => document.getElementById(id);
+const IN_APP = /TopyekunApp/.test(navigator.userAgent);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+};
+const ROWS = Math.ceil(N / D.cols), TR = Math.max(0, CN.findIndex(c => c.id === 'TR'));
+function flagCss(el, i) {
+  el.style.backgroundSize = `${D.cols * 100}% ${ROWS * 100}%`;
+  el.style.backgroundPosition = `${(i % D.cols) / (D.cols - 1) * 100}% ${Math.floor(i / D.cols) / (ROWS - 1) * 100}%`;
+}
+const fmtT = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+/* ---- ses ---- */
+let AC = null, muted = LS.get('ty_mute', '0') === '1', lastSfx = {};
+const SFX = {
+  click: [[420, 0.05, 'triangle', 0.12]], send: [[520, 0.06, 'triangle', 0.14], [700, 0.07, 'triangle', 0.12]],
+  cap: [[523, 0.09, 'square', 0.1], [659, 0.09, 'square', 0.1], [784, 0.16, 'square', 0.1]],
+  lost: [[392, 0.11, 'sawtooth', 0.09], [311, 0.11, 'sawtooth', 0.09], [233, 0.2, 'sawtooth', 0.09]],
+  pow: [[300, 0.07, 'square', 0.1], [600, 0.12, 'square', 0.1]], boom: [[110, 0.25, 'sawtooth', 0.2], [70, 0.3, 'square', 0.14]],
+  win: [[523, 0.12, 'square', 0.1], [659, 0.12, 'square', 0.1], [784, 0.12, 'square', 0.1], [1047, 0.35, 'square', 0.1]],
+  lose: [[330, 0.2, 'sawtooth', 0.1], [262, 0.2, 'sawtooth', 0.1], [196, 0.45, 'sawtooth', 0.1]]
+};
+function sfx(k) {
+  if (muted || G.mode === 'attract') return;
+  const now = performance.now(); if (now - (lastSfx[k] || 0) < 90) return; lastSfx[k] = now;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    let t = AC.currentTime;
+    for (const [f, d, type, vol] of SFX[k]) {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t); if (k === 'boom') o.frequency.exponentialRampToValueAtTime(40, t + d);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02); t += d * 0.85;
+    }
+  } catch (e) { }
+}
+function muteLabel() { const t = muted ? 'Ses: Kapalı' : 'Ses: Açık'; $('bMute').textContent = t; $('zMute').textContent = t; }
+function toggleMute() { muted = !muted; LS.set('ty_mute', muted ? '1' : '0'); muteLabel(); sfx('click'); }
+
+/* ---- ekranlar ---- */
+const SCREENS = ['title', 'maps', 'how', 'pause', 'end'];
+function show(id) { for (const s of SCREENS) $(s).classList.toggle('show', s === id); }
+function toast(txt) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = txt; document.body.appendChild(d); setTimeout(() => d.remove(), 950); }
+function uiEvent(html, kind) {
+  const f = $('feed'), d = document.createElement('div'); d.className = kind || 'info'; d.innerHTML = html; f.appendChild(d);
+  while (f.children.length > 4) f.firstChild.remove();
+  setTimeout(() => d.classList.add('out'), 4200); setTimeout(() => d.remove(), 4800);
+}
+let howFrom = 'title';
+function goTitle() {
+  startAttract(); UIS.sel = -1; UIS.pick = -1; UIS.drag = null; setPower(null);
+  $('hud').classList.add('hidden'); $('pick').classList.remove('show'); show('title');
+  const s = readSave(); $('bCont').classList.toggle('hidden', !s);
+  if (s) $('bCont').textContent = `Devam Et · ${s.n || ''}`;
+  fitRect(3250, 650, 5700, 1950, 0, 0, 0);
+}
+function buildMaps() {
+  const grid = $('mapGrid');
+  for (const m of D.maps) {
+    const b = document.createElement('button'); b.className = 'mcard';
+    const c = document.createElement('canvas'); c.width = 400; c.height = 225; b.appendChild(c);
+    const info = document.createElement('div'); info.innerHTML = `<b>${m.n}<span>${m.ids.length} ülke</span></b><small>${m.d}</small>`; b.appendChild(info);
+    const g = c.getContext('2d'), v = m.view, k = Math.min(400 / (v[2] - v[0]), 225 / (v[3] - v[1])) * 0.96, mem = new Set(m.ids);
+    g.fillStyle = SEA; g.fillRect(0, 0, 400, 225);
+    g.setTransform(k, 0, 0, k, 200 - (v[0] + v[2]) / 2 * k, 112.5 - (v[1] + v[3]) / 2 * k);
+    g.fillStyle = DECOR; g.fill(decorPath);
+    for (let i = 0; i < N; i++) { g.fillStyle = mem.has(i) ? CN[i].col : DECOR; g.fill(geo[i].path, 'evenodd'); }
+    g.strokeStyle = INK; g.lineWidth = 0.8 / k; for (const i of m.ids) g.stroke(geo[i].path);
+    b.onclick = () => { sfx('click'); enterPick(m.id); };
+    grid.appendChild(b);
+  }
+}
+let pickDiff = LS.get('ty_diff', 'normal'); if (!DIFFS[pickDiff]) pickDiff = 'normal';
+function enterPick(mapId) {
+  const m = mapById(mapId); setupMap(m);
+  G.mode = 'pick'; G.player = -1; G.diffc = DIFFS.normal;
+  UIS.pick = G.inMap[TR] ? TR : m.rec; UIS.sel = -1;
+  show(null); $('pick').classList.add('show'); $('pTitle').textContent = `${m.n} — ülkeni seç`;
+  const v = m.view; fitRect(v[0], v[1], v[2], v[3], 0, 50, 150);
+  pickUpdate();
+}
+function pickUpdate() {
+  const i = UIS.pick, c = CN[i]; flagCss($('pFlag'), i); $('pName').textContent = c.n;
+  const n = Math.max(1, Math.min(5, Math.round((c.p - 0.6) / 1.5 * 4) + 1));
+  $('pInfo').innerHTML = `Güç <span class="pips">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span> · ${G.adj[i].length} komşu`;
+  for (const b of $('pDiff').children) b.classList.toggle('on', b.dataset.d === pickDiff);
+}
+function focusPlayer() {
+  const L = G.lab[G.player]; let x0 = L.x, x1 = L.x, y0 = L.y, y1 = L.y;
+  for (const n of G.adj[G.player]) { const M = G.lab[n]; if (Math.abs(M.x - L.x) > MW / 2) continue; x0 = Math.min(x0, M.x); x1 = Math.max(x1, M.x); y0 = Math.min(y0, M.y); y1 = Math.max(y1, M.y); }
+  fitRect(x0, y0, x1, y1, 110, 70, 110); cam.s = Math.max(0.3, Math.min(1.15, cam.s)); clampCam();
+}
+function enterPlay() {
+  show(null); $('pick').classList.remove('show'); $('hud').classList.remove('hidden'); $('feed').innerHTML = '';
+  UIS.sel = -1; UIS.pick = -1; UIS.drag = null; setPower(null); cardKey = '';
+  flagCss($('meFlag'), G.player); $('meName').textContent = CN[G.player].n;
+  $('bSpeed').textContent = G.speed + '×';
+  focusPlayer(); hudAt = 0; domAt = 0; mapDirty = true;
+}
+
+/* ---- oyun arayüzü ---- */
+const ICON = {
+  air: '<svg viewBox="0 0 24 24"><path d="M12 2l2 7 8 4v2l-8-2-.5 6 2.5 2v1l-4-1-4 1v-1l2.5-2-.5-6-8 2v-2l8-4z" fill="#14110d"/></svg>',
+  para: '<svg viewBox="0 0 24 24" fill="none" stroke="#14110d" stroke-width="2" stroke-linejoin="round"><path d="M3 11a9 9 0 0118 0z" fill="#3f9c58"/><path d="M3 11l8 7M21 11l-8 7M12 11v7"/><rect x="9.5" y="17.5" width="5" height="4.5" fill="#f6ebcf"/></svg>',
+  shield: '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5.5-3.5 9.5-8 11-4.500-1.500-8-5.500-8-11V5z" fill="#6fb7e6" stroke="#14110d" stroke-width="2" stroke-linejoin="round"/></svg>',
+  truce: '<svg viewBox="0 0 24 24" stroke="#14110d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3v19"/><path d="M6 4h13l-3 4.5 3 4.500H6z" fill="#fff"/></svg>'
+};
+function buildPowers() {
+  const box = $('powers');
+  for (const k in POW) {
+    const b = document.createElement('button'); b.className = 'pw'; b.dataset.k = k; b.title = `${POW[k].n} — ${POW[k].d}`; b.setAttribute('aria-label', POW[k].n);
+    b.innerHTML = ICON[k] + `<span></span><div class="cdm"></div>`;
+    b.onclick = () => onPower(k); box.appendChild(b);
+  }
+}
+function setPower(k) {
+  UIS.power = k; UIS.hover = -1;
+  for (const b of $('powers').children) b.classList.toggle('on', b.dataset.k === k);
+  hintRender();
+}
+function onPower(k) {
+  if (G.mode !== 'play' || G.paused || G.fcount[G.player] === 0) return;
+  if (UIS.power === k) { setPower(null); return; }
+  const sel = UIS.sel, P = POW[k];
+  if (sel >= 0 && (P.on === 'own') === (G.owner[sel] === G.player)) { const err = usePower(k, sel); if (err) toast(err); hudAt = 0; return; }
+  if (G.cd[k] > G.time) { toast('Henüz hazır değil'); return; }
+  if (G.gold[G.player] < powCost(k)) { toast(`Altın yetmiyor (${powCost(k)})`); return; }
+  sfx('click'); setPower(k);
+}
+let tut = +LS.get('ty_tut', '0') || 0, tutT = 0;
+const TUT = [
+  'Kendi ülkenden bir komşuya <b>sürükle</b> — askerlerin yola çıkar.',
+  'Hedeftekinden <b>fazla</b> asker gönderirsen ülke senin olur. Sarı sayılar senin.',
+  'Ülkene dokunup <b>Geliştir</b>\'e bas: üretim ve kapasite artar. Altınla alttaki güçleri de kullan.'
+];
+function tutStep(n) { if (tut === n - 1) { tut = n; tutT = performance.now(); LS.set('ty_tut', String(n)); hintRender(); } }
+function hintRender() {
+  const h = $('hint'); let txt = '';
+  if (UIS.power) txt = `<b>${POW[UIS.power].n}:</b> ${POW[UIS.power].on === 'own' ? 'kendi ülkene' : 'bir düşman ülkeye'} dokun · vazgeçmek için tekrar bas`;
+  else if (G.mode === 'play' && G.over === 'lose') txt = 'İzleme modu — menü için duraklat düğmesine bas';
+  else if (G.mode === 'play' && tut < 3) txt = TUT[tut];
+  h.innerHTML = txt; h.classList.toggle('hidden', !txt);
+}
+function select(i) { UIS.sel = i; cardKey = ''; hudAt = 0; if (i >= 0) sfx('click'); }
+let cardKey = '', hudAt = 0, domAt = 0;
+function cardUpdate() {
+  const i = UIS.sel, card = $('card');
+  if (i < 0 || G.mode !== 'play') { card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  const o = G.owner[i], pl = G.player, mine = o === pl, lvl = G.level[i], cap = capOf(i), t = G.troops[i], key = i + ':' + o;
+  if (key !== cardKey) {
+    cardKey = key; flagCss($('cFlag'), o); $('cName').textContent = CN[i].n;
+    $('cSub').textContent = o === i ? (mine ? 'Ana vatan · +%15 savunma' : 'Bağımsız · +%15 savunma') : (mine ? 'Fethettiğin toprak' : `İşgalci: ${CN[o].n}`);
+  }
+  $('cTroop').textContent = `${Math.floor(t)} / ${Math.round(cap)}`;
+  $('cBar').style.width = Math.min(100, t / cap * 100) + '%';
+  $('cLvl').textContent = 'Seviye ' + lvl + (lvl >= 3 ? ' (azami)' : '');
+  $('cProd').textContent = '+' + growOf(i).toFixed(1) + ' asker/sn';
+  const up = $('cUp'), tip = $('cTip');
+  up.classList.toggle('hidden', !mine || lvl >= 3); tip.classList.toggle('hidden', mine);
+  if (mine && lvl < 3) { const c = upCost(i); up.textContent = `Geliştir · ${c} altın`; up.disabled = G.gold[pl] < c; }
+  if (!mine) tip.textContent = inTruce(pl, o) ? `Ateşkes: ${Math.ceil(G.truce.get(lk(pl, o)) - G.time)} sn kaldı` : 'Saldırmak için kendi ülkenden buraya sürükle.';
+}
+function hudTick(now) {
+  if (now - hudAt < 200) return; hudAt = now;
+  const pl = G.player; let tr = 0;
+  for (const i of G.members) if (G.owner[i] === pl) tr += G.troops[i];
+  for (const u of G.units) if (u.f === pl) tr += u.v;
+  $('hud').classList.toggle('spect', G.fcount[pl] === 0);
+  $('sLand').textContent = `${G.fcount[pl]}/${G.members.length}`; $('sTroop').textContent = Math.floor(tr); $('sGold').textContent = Math.floor(G.gold[pl]);
+  for (const b of $('powers').children) {
+    const k = b.dataset.k, cost = powCost(k, k === 'truce' && UIS.sel >= 0 && G.owner[UIS.sel] !== pl ? UIS.sel : null);
+    b.children[1].textContent = cost; b.classList.toggle('poor', G.gold[pl] < cost);
+    b.children[2].style.transform = `scaleY(${Math.max(0, Math.min(1, (G.cd[k] - G.time) / POW[k].cd))})`;
+  }
+  cardUpdate();
+  if (tut === 1 && G.stats.cap > 0) tutStep(2);
+  if (tut === 2 && now - tutT > 12000) tutStep(3);
+  if (now - domAt > 600) {
+    domAt = now;
+    const top = G.members.filter(f => G.fcount[f] > 0).sort((a, b) => G.fcount[b] - G.fcount[a]).slice(0, 7);
+    if (pl >= 0 && G.fcount[pl] > 0 && !top.includes(pl)) top[top.length - 1] = pl;
+    $('dom').innerHTML = top.map(f => `<i class="${f === pl ? 'me' : ''}" style="width:${G.fcount[f] / G.members.length * 100}%;background-color:${CN[f].col}" title="${CN[f].n}: ${G.fcount[f]}"></i>`).join('');
+  }
+}
+function openPause() {
+  if (G.mode !== 'play') return;
+  G.paused = true; saveGame();
+  $('pzInfo').textContent = `${CN[G.player].n} · ${G.map.n} · ${G.diffc.n} · ${fmtT(G.time)}`;
+  show('pause');
+}
+function uiEnd(kind) {
+  const c = CN[G.player].n, st = G.stats;
+  const T = { win: ['Topyekûn zafer!', `Haritada senden başka top kalmadı. ${G.map.n} artık ${c}.`], dom: ['Hâkimiyet senin', 'Haritanın yüzde yetmişi elinde. Burada bırakabilir ya da son topa kadar devam edebilirsin.'], lose: ['Haritadan silindin', `${c} tarihe karıştı. Bir dahaki sefere sınırlarını boş bırakma.`] }[kind];
+  $('eTitle').textContent = T[0]; $('eText').textContent = T[1];
+  $('eStats').innerHTML = [[st.cap, 'fethedilen ülke'], [st.lost, 'kaybedilen ülke'], [st.elim, 'silinen devlet'], [fmtT(G.time), 'süre']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+  const box = $('eBtns'); box.innerHTML = '';
+  const btn = (txt, cls, fn) => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = txt; b.onclick = fn; box.appendChild(b); };
+  const mapId = G.map.id, pl = G.player, df = G.diff;
+  if (kind === 'dom') btn('Devam Et', 'red', () => { G.over = null; G.paused = false; show(null); });
+  if (kind === 'lose') { btn('Tekrar Dene', 'red', () => { newGame(mapId, pl, df); enterPlay(); hintRender(); }); btn('İzle', '', () => { G.paused = false; UIS.sel = -1; show(null); hintRender(); }); }
+  if (kind === 'win') btn('Yeni Savaş', 'red', () => { goTitle(); show('maps'); });
+  btn('Ana Menü', '', goTitle);
+  show('end'); sfx(kind === 'lose' ? 'lose' : 'win');
+}
+
+/* ---- girdi ---- */
+const ptr = new Map(); let gest = null;
+function doSend(srcs, target) {
+  const pl = G.player; let tot = 0, why = null;
+  for (const s of srcs) { const n = send(s, target, UIS.ratio, pl); if (!n) why = why || sendWhy(s, target, pl); tot += n; }
+  if (tot) { sfx('send'); tutStep(1); } else toast(why || 'Gönderilemedi');
+  return tot;
+}
+function tap(hit) {
+  if (G.mode === 'pick') { if (hit >= 0) { UIS.pick = hit; pickUpdate(); sfx('click'); } return; }
+  if (G.mode !== 'play') return;
+  const pl = G.player;
+  if (UIS.power) { if (hit < 0) { setPower(null); return; } const err = usePower(UIS.power, hit); if (err) toast(err); else setPower(null); hudAt = 0; return; }
+  if (hit < 0) { select(-1); return; }
+  if (UIS.sel >= 0 && UIS.sel !== hit && G.owner[UIS.sel] === pl && G.owner[hit] !== pl) { if (doSend([UIS.sel], hit)) return; select(hit); return; }
+  select(UIS.sel === hit ? -1 : hit);
+}
+cv.addEventListener('pointerdown', e => {
+  if (G.mode !== 'play' && G.mode !== 'pick') return;
+  try { cv.setPointerCapture(e.pointerId); } catch (err) { }
+  ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptr.size === 2) { const [a, b] = [...ptr.values()]; gest = { mode: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; UIS.drag = null; return; }
+  if (ptr.size > 2) return;
+  const hit = pickCountry(e.clientX, e.clientY);
+  gest = { mode: 'pan', sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, hit };
+  if (G.mode === 'play' && !UIS.power && !G.paused && hit >= 0 && G.owner[hit] === G.player) { gest.mode = 'drag'; UIS.drag = { src: [hit], x: e.clientX, y: e.clientY, target: -1, ok: false, moved: false }; }
+});
+cv.addEventListener('pointermove', e => {
+  const p = ptr.get(e.pointerId);
+  if (!p || !gest) { if (e.pointerType === 'mouse' && (G.mode === 'play' || G.mode === 'pick')) { UIS.hover = pickCountry(e.clientX, e.clientY); cv.style.cursor = UIS.hover >= 0 ? 'pointer' : 'grab'; } return; }
+  p.x = e.clientX; p.y = e.clientY;
+  if (gest.mode === 'pinch') {
+    if (ptr.size < 2) return; const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mxn = (a.x + b.x) / 2, myn = (a.y + b.y) / 2;
+    zoomAt(mxn, myn, d / gest.d0); cam.x -= (mxn - gest.mx) / cam.s; cam.y -= (myn - gest.my) / cam.s; clampCam();
+    gest.d0 = d; gest.mx = mxn; gest.my = myn; return;
+  }
+  if (!gest.moved && Math.hypot(e.clientX - gest.sx, e.clientY - gest.sy) > 8) gest.moved = true;
+  if (gest.mode === 'pan') { if (gest.moved) { cam.x -= (e.clientX - gest.lx) / cam.s; cam.y -= (e.clientY - gest.ly) / cam.s; clampCam(); } gest.lx = e.clientX; gest.ly = e.clientY; }
+  else if (gest.mode === 'drag' && UIS.drag) {
+    const d = UIS.drag, pl = G.player; d.x = e.clientX; d.y = e.clientY; d.moved = gest.moved;
+    const h = pickCountry(e.clientX, e.clientY);
+    if (h >= 0 && G.owner[h] === pl && !d.src.includes(h)) d.src.push(h);
+    d.target = (h >= 0 && !(d.src.length === 1 && d.src[0] === h)) ? h : -1;
+    d.ok = d.target >= 0 && d.src.some(s => s !== d.target && !sendWhy(s, d.target, pl));
+  }
+});
+function pointerEnd(e, cancel) {
+  ptr.delete(e.pointerId);
+  if (!gest) return;
+  if (gest.mode === 'pinch') { if (ptr.size === 1) { const p = [...ptr.values()][0]; gest = { mode: 'pan', sx: p.x, sy: p.y, lx: p.x, ly: p.y, moved: true, hit: -1 }; } else if (ptr.size === 0) gest = null; return; }
+  const g = gest, d = UIS.drag; gest = null; UIS.drag = null;
+  if (cancel) return;
+  if (g.mode === 'drag') { if (d && d.moved) { if (d.target >= 0) doSend(d.src.filter(s => s !== d.target), d.target); } else tap(g.hit); }
+  else if (!g.moved) tap(g.hit);
+}
+cv.addEventListener('pointerup', e => pointerEnd(e, false));
+cv.addEventListener('pointercancel', e => pointerEnd(e, true));
+cv.addEventListener('wheel', e => { if (G.mode !== 'play' && G.mode !== 'pick') return; e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+function setRatio(r) { UIS.ratio = r; for (const b of $('ratio').children) b.classList.toggle('on', +b.dataset.r === r); }
+window.addEventListener('keydown', e => {
+  if (G.mode !== 'play') return;
+  if (e.code === 'Space') { e.preventDefault(); if ($('pause').classList.contains('show')) { show(null); G.paused = false; } else if (!G.over || G.over === 'lose') openPause(); }
+  else if (e.key === 'Escape') { if (UIS.power) setPower(null); else select(-1); }
+  else if ('1234'.includes(e.key)) setRatio([0.25, 0.5, 0.75, 1]['1234'.indexOf(e.key)]);
+});
+window.TY_back = () => {
+  if ($('how').classList.contains('show')) { $('hOk').click(); return true; }
+  if ($('pause').classList.contains('show')) { $('zResume').click(); return true; }
+  if ($('end').classList.contains('show')) { goTitle(); return true; }
+  if (G.mode === 'play') { openPause(); return true; }
+  if (G.mode === 'pick') { $('pBack').click(); return true; }
+  if ($('maps').classList.contains('show')) { show('title'); return true; }
+  return false;
+};
+
+/* ---- düğmeler ---- */
+$('bNew').onclick = () => { sfx('click'); show('maps'); };
+$('bCont').onclick = () => { const s = readSave(); if (s && loadGame(s)) { sfx('click'); enterPlay(); hintRender(); } else { clearSave(); goTitle(); toast('Kayıt açılamadı'); } };
+$('bHow').onclick = () => { howFrom = 'title'; show('how'); };
+$('zHow').onclick = () => { howFrom = 'pause'; show('how'); };
+$('hOk').onclick = () => show(howFrom);
+$('bMute').onclick = toggleMute; $('zMute').onclick = toggleMute;
+$('mBack').onclick = () => show('title');
+$('pBack').onclick = () => { goTitle(); show('maps'); };
+$('pRand').onclick = () => { UIS.pick = G.members[Math.floor(Math.random() * G.members.length)]; pickUpdate(); sfx('click'); const L = G.lab[UIS.pick]; if (cam.s > minScale() * 1.2) { cam.x = L.x; cam.y = L.y; clampCam(); } };
+$('pDiff').onclick = e => { const d = e.target.dataset.d; if (d) { pickDiff = d; LS.set('ty_diff', d); pickUpdate(); sfx('click'); } };
+$('pGo').onclick = () => { if (UIS.pick < 0) return; newGame(G.map.id, UIS.pick, pickDiff); sfx('pow'); enterPlay(); hintRender(); uiEvent(`<b>${CN[G.player].n}</b> savaşa girdi. Bol şans!`, 'info'); };
+$('bSpeed').onclick = () => { G.speed = G.speed >= 3 ? 1 : G.speed + 1; $('bSpeed').textContent = G.speed + '×'; sfx('click'); };
+$('bPause').onclick = () => openPause();
+$('zResume').onclick = () => { show(null); G.paused = false; };
+$('zRestart').onclick = () => { newGame(G.map.id, G.player, G.diff); enterPlay(); hintRender(); };
+$('zQuit').onclick = () => { saveGame(); goTitle(); };
+$('ratio').onclick = e => { const r = +e.target.dataset.r; if (r) { setRatio(r); sfx('click'); } };
+$('cUp').onclick = () => { if (UIS.sel >= 0 && upgrade(UIS.sel, G.player)) { sfx('pow'); hudAt = 0; if (tut === 2) tutStep(3); } else toast('Altın yetmiyor'); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play' && !G.paused && !G.over) openPause(); });
+
+/* ---- döngü ---- */
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if ((G.mode === 'play' || G.mode === 'attract') && !G.paused) { let rem = dt * G.speed; while (rem > 1e-5) { const h = Math.min(0.05, rem); step(h); rem -= h; } }
+  if (G.mode === 'attract') { cam.x = 4450 + Math.sin(now / 21000) * 900; cam.y = 1320 + Math.cos(now / 17000) * 180; clampCam(); }
+  draw(now);
+  if (G.mode === 'play') hudTick(now);
+  requestAnimationFrame(loop);
+}
+flagsImg.onload = () => { buildSprites(); mapDirty = true; };
+flagsImg.src = 'flags.webp';
+window.addEventListener('resize', resize);
+flagCss($('oball'), TR); buildMaps(); buildPowers(); muteLabel();
+if (IN_APP) $('bApk').classList.add('hidden');
+resize(); goTitle();
+if (document.fonts && document.fonts.load) document.fonts.load('16px "Paytone One"').then(() => { mapDirty = true; }).catch(() => { });
+requestAnimationFrame(loop);
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
