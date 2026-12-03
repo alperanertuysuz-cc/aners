@@ -82,7 +82,7 @@ const RANKS = [[0, 'Er'], [150, 'Onbaşı'], [400, 'Çavuş'], [900, 'Teğmen'],
 let car = { xp: 0, games: 0, wins: 0, cap: 0, elim: 0 }; try { Object.assign(car, JSON.parse(LS.get('ty_car', '{}')) || {}); } catch (e) { }
 const rankOf = xp => { let r = RANKS[0][1], nx = null; for (const [t, n] of RANKS) { if (xp >= t) r = n; else { nx = t; break; } } return [r, nx]; };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-function rankLine() { const [r, nx] = rankOf(car.xp); $('rank').innerHTML = `Rütbe <b>${r}</b> · ${car.xp} XP${nx ? ` / ${nx}` : ''} · ${car.wins} zafer · ${car.cap} fetih`; $('bDaily').textContent = LS.get('ty_daily', '') === today() ? 'Günün Savaşı ✓' : 'Günün Savaşı'; }
+function rankLine() { const [r, nx] = rankOf(car.xp); $('rank').innerHTML = `Rütbe <b>${r}</b> · ${car.xp} XP${nx ? ` / ${nx}` : ''} · ${car.wins} zafer · ${car.cap} fetih${wins.dunya && (wins.dunya.kolay || wins.dunya.normal || wins.dunya.zor) ? ' · <b>Dünya Fatihi</b>' : ''}`; $('bDaily').textContent = LS.get('ty_daily', '') === today() ? 'Günün Savaşı ✓' : 'Günün Savaşı'; }
 function uiWeather() {
   const k = G.wx.k; $('wxo').className = k || ''; $('wx').classList.toggle('hidden', !k);
   if (k) { $('wx').textContent = `${WX[k].n}: ${WX[k].d}`; uiEvent(`<b>${WX[k].n}</b> bastırdı: ${WX[k].d}`, k === 'bereket' ? 'good' : 'info'); }
@@ -93,8 +93,8 @@ function uiThreat(c) { const now = performance.now(); if (now - lastAlarm > 2500
 let wins = {}; try { wins = JSON.parse(LS.get('ty_wins', '{}')) || {}; } catch (e) { wins = {}; }
 function refreshStars() {
   let tot = 0;
-  for (const el of document.querySelectorAll('.stars')) { const w = wins[el.dataset.m] || {}; ['kolay', 'normal', 'zor'].forEach((d, k) => { el.children[k].classList.toggle('on', !!w[d]); if (w[d]) tot++; }); el.children[3].textContent = w.t ? 'En iyi ' + fmtT(w.t) : ''; }
-  $('foot').textContent = `Aners · Topyekûn 3.3 · ${tot}/${D.maps.length * 3} yıldız`;
+  for (const el of document.querySelectorAll('.stars')) { const w = wins[el.dataset.m] || {}; ['kolay', 'normal', 'zor'].forEach((d, k) => { el.children[k].classList.toggle('on', !!w[d]); if (w[d]) tot++; }); el.children[3].classList.toggle('on', !!w.efsane); el.children[4].textContent = w.t ? 'En iyi ' + fmtT(w.t) : ''; }
+  $('foot').textContent = `Aners · Topyekûn 3.4 · ${tot}/${D.maps.length * 3} yıldız`;
 }
 function showMaps() { refreshStars(); show('maps'); }
 function goTitle() {
@@ -109,7 +109,7 @@ function buildMaps() {
   for (const m of D.maps) {
     const b = document.createElement('button'); b.className = 'mcard';
     const c = document.createElement('canvas'); c.width = 400; c.height = 225; b.appendChild(c);
-    const info = document.createElement('div'); info.innerHTML = `<b>${m.n}<span>${m.ids.length} ülke</span></b><small>${m.d}</small><em class="stars" data-m="${m.id}" title="Kolay · Normal · Zor zaferleri"><i></i><i></i><i></i><span></span></em>`; b.appendChild(info);
+    const info = document.createElement('div'); info.innerHTML = `<b>${m.n}<span>${m.ids.length} ülke</span></b><small>${m.d}</small><em class="stars" data-m="${m.id}" title="Kolay · Normal · Zor zaferleri"><i></i><i></i><i></i><i class="ef" title="Efsane zaferi"></i><span></span></em>`; b.appendChild(info);
     const g = c.getContext('2d'), v = m.view, k = Math.min(400 / (v[2] - v[0]), 225 / (v[3] - v[1])) * 0.96, mem = new Set(m.ids);
     g.fillStyle = SEA; g.fillRect(0, 0, 400, 225);
     g.setTransform(k, 0, 0, k, 200 - (v[0] + v[2]) / 2 * k, 112.5 - (v[1] + v[3]) / 2 * k);
@@ -229,6 +229,7 @@ function cardUpdate() {
   bi.textContent = G.build[i] ? `${BUILD[G.build[i]].n}: ${BUILD[G.build[i]].d}` : (mine ? `Yapı kur · ${buildCost(i)} altın` : '');
   if (mine && lvl < 3) { const c = upCost(i); up.textContent = `Geliştir · ${c} altın`; up.disabled = G.gold[pl] < c; }
   $('cSurr').classList.toggle('hidden', mine || !canSurrender(o));
+  $('cMass').classList.toggle('hidden', mine || inTruce(pl, o) || !G.adj[i].some(n => G.owner[n] === pl));
   const al = $('cAlly'), ally = G.allies.has(o); al.classList.toggle('hidden', mine || G.teamOn);
   if (!mine && !G.teamOn) al.textContent = ally ? 'İttifakı boz' : `İttifak teklif et · ${allyCost(o)} altın`;
   if (!mine) tip.textContent = G.teamOn && G.team[o] === G.team[pl] ? 'Aynı bloktasınız: birbirinize saldıramazsınız.' : ally ? 'Müttefik: birbirinize saldıramazsınız.' : inTruce(pl, o) ? `Ateşkes: ${Math.ceil(G.truce.get(lk(pl, o)) - G.time)} sn kaldı` : 'Saldırmak için kendi ülkenden buraya sürükle.';
@@ -267,11 +268,11 @@ function openPause() {
 function uiEnd(kind) {
   const c = CN[G.player].n, st = G.stats;
   const good = kind === 'win' || kind === 'dom' || kind === 'timewin';
-  if (good) { const w = wins[G.map.id] = wins[G.map.id] || {}; w[G.diff] = 1; if (kind !== 'timewin' && (!w.t || G.time < w.t)) w.t = Math.round(G.time); LS.set('ty_wins', JSON.stringify(wins)); }
+  if (good) { const w = wins[G.map.id] = wins[G.map.id] || {}; w[G.diff] = 1; if (G.diff === 'efsane') w.zor = 1; if (kind !== 'timewin' && (!w.t || G.time < w.t)) w.t = Math.round(G.time); LS.set('ty_wins', JSON.stringify(wins)); }
   const T = { timewin: ['Süre doldu — kazandın!', `Sekiz dakikanın sonunda en çok toprak ${c} elinde.`], timelose: ['Süre doldu', 'Sekiz dakikanın sonunda bir rakibin senden çok toprağı vardı.'], win: ['Topyekûn zafer!', `Haritada senden başka top kalmadı. ${G.map.n} artık ${c}.`], dom: ['Hâkimiyet senin', 'Haritanın yüzde yetmişi elinde. Burada bırakabilir ya da son topa kadar devam edebilirsin.'], lose: ['Haritadan silindin', `${c} tarihe karıştı. Bir dahaki sefere sınırlarını boş bırakma.`] }[kind];
   if (G.zom >= 0 && kind === 'win' && G.fcount[G.zom] === 0) { T[0] = 'Salgın bitti!'; T[1] = `Zombiler haritadan temizlendi. ${c} dünyayı kurtardı.`; }
   if (G.zom >= 0 && kind === 'lose' && G.fcount[G.player] > 0) { T[0] = 'Dünya zombilere kaldı'; T[1] = 'Salgın haritanın çoğunu yuttu.'; }
-  const dm = { kolay: 0.6, normal: 1, zor: 1.6 }[G.diff] || 1, daily = good && G.daily === today() && LS.get('ty_daily', '') !== G.daily;
+  const dm = { kolay: 0.6, normal: 1, zor: 1.6, efsane: 2.4 }[G.diff] || 1, daily = good && G.daily === today() && LS.get('ty_daily', '') !== G.daily;
   const xp = G.xpDone ? 0 : Math.round(st.cap * 10 + st.elim * 15 + (good ? 120 * dm : 0) + (daily ? 150 : 0)), r0 = rankOf(car.xp)[0];
   if (xp) { G.xpDone = true; car.xp += xp; car.games++; car.cap += st.cap; car.elim += st.elim; if (good) car.wins++; LS.set('ty_car', JSON.stringify(car)); }
   if (daily) LS.set('ty_daily', G.daily);
@@ -320,6 +321,13 @@ function doSend(srcs, target) {
 function doGather(c) {
   if (gather(c, G.player, UIS.ratio)) { sfx('send'); tutStep(1); } else toast('Komşu toprağında asker yok');
 }
+function doMass(c) {
+  // komşu bütün topraklardan aynı hedefe saldırı (kendi ülkense toplanma)
+  if (c < 0 || G.fcount[G.player] === 0) return;
+  if (G.owner[c] === G.player) { doGather(c); return; }
+  if (inTruce(G.player, G.owner[c])) { toast('Dost toprağı — saldıramazsın'); return; }
+  if (gather(c, G.player, UIS.ratio)) { sfx('send'); tutStep(1); } else toast('Komşu toprağından gönderecek asker yok');
+}
 function tap(hit) {
   if (G.mode === 'pick') { if (hit >= 0) { UIS.pick = hit; pickUpdate(); sfx('click'); } return; }
   if (G.mode !== 'play') return;
@@ -339,8 +347,8 @@ cv.addEventListener('pointerdown', e => {
   if (ptr.size === 2) { const [a, b] = [...ptr.values()]; gest = { mode: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; UIS.drag = null; return; }
   if (ptr.size > 2) return;
   const hit = pickCountry(e.clientX, e.clientY);
-  gest = { mode: 'pan', sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, hit };
-  if (G.mode === 'play' && !UIS.power && !G.paused && hit >= 0 && G.owner[hit] === G.player) { gest.mode = 'drag'; UIS.drag = { src: [hit], x: e.clientX, y: e.clientY, target: -1, ok: false, moved: false }; }
+  gest = { mode: 'pan', sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, hit, rc: e.button === 2 };
+  if (!gest.rc && G.mode === 'play' && !UIS.power && !G.paused && hit >= 0 && G.owner[hit] === G.player) { gest.mode = 'drag'; UIS.drag = { src: [hit], x: e.clientX, y: e.clientY, target: -1, ok: false, moved: false }; }
 });
 cv.addEventListener('pointermove', e => {
   const p = ptr.get(e.pointerId);
@@ -368,7 +376,7 @@ function pointerEnd(e, cancel) {
   const g = gest, d = UIS.drag; gest = null; UIS.drag = null;
   if (cancel) return;
   if (g.mode === 'drag') { if (d && d.moved) { if (d.target >= 0) doSend(d.src.filter(s => s !== d.target), d.target); } else tap(g.hit); }
-  else if (!g.moved) tap(g.hit);
+  else if (!g.moved) { if (g.rc) { if (G.mode === 'play' && !G.paused) doMass(g.hit); } else tap(g.hit); }
 }
 cv.addEventListener('pointerup', e => pointerEnd(e, false));
 cv.addEventListener('pointercancel', e => pointerEnd(e, true));
@@ -380,7 +388,21 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); if ($('pause').classList.contains('show')) { show(null); G.paused = false; } else if (!G.over || G.over === 'lose') openPause(); }
   else if (e.key === 'Escape') { if (UIS.power) setPower(null); else select(-1); }
   else if ('1234'.includes(e.key)) setRatio([0.25, 0.5, 0.75, 1]['1234'.indexOf(e.key)]);
+  else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+    const k = e.key.toLowerCase(), pw = 'zxcvbn'.indexOf(k);
+    if (pw >= 0 && k.length === 1) onPower(Object.keys(POW)[pw]);
+    else if (k === 'g' && UIS.sel >= 0) doMass(UIS.sel);
+    else if (k === 'u' && UIS.sel >= 0 && G.owner[UIS.sel] === G.player) $('cUp').click();
+    else if (k === 'r') $('bTech').click();
+    else if (k === '+' || k === '=') zoomAt(VW / 2, VH / 2, 1.25);
+    else if (k === '-' || k === '_') zoomAt(VW / 2, VH / 2, 0.8);
+  }
 });
+const held = new Set(), PANK = { arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0], arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1] };
+window.addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (PANK[k] && !e.ctrlKey && !e.metaKey) held.add(k); if (k === 'f' && !e.ctrlKey && !e.metaKey) toggleFull(); });
+window.addEventListener('keyup', e => held.delete(e.key.toLowerCase()));
+window.addEventListener('blur', () => held.clear());
+function toggleFull() { try { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { }); } catch (e) { } }
 window.TY_back = () => {
   if ($('how').classList.contains('show')) { $('hOk').click(); return true; }
   if ($('tech').classList.contains('show')) { $('tOk').click(); return true; }
@@ -422,6 +444,9 @@ function renderLooks() {
 }
 $('bLooks').onclick = () => { renderLooks(); themeUi(); show('looks'); };
 $('lOk').onclick = () => show('title');
+$('cMass').onclick = () => doMass(UIS.sel);
+$('zFull').onclick = toggleFull;
+if (IN_APP || (IS_IOS && !document.documentElement.requestFullscreen)) $('zFull').classList.add('hidden');
 $('cSurr').onclick = () => { const i = UIS.sel; if (i >= 0 && demandSurrender(G.owner[i])) { sfx('cap'); hudAt = 0; cardKey = ''; } };
 let themeId = LS.get('ty_theme', 'okyanus'); if (!THEMES[themeId]) themeId = 'okyanus';
 function themeUi() { for (const b of $('themeSeg').children) b.classList.toggle('on', b.dataset.t === themeId); }
@@ -533,6 +558,7 @@ function loop(now) {
   // uyarlanır kalite: kare süresi uzun süre yüksek kalırsa çözünürlüğü bir kademe düşür
   if (raw < 250 && !document.hidden) { emaDt += (raw - emaDt) * 0.06; if (emaDt > 27 && QL < 2) { if (++slowN > 90) { QL++; slowN = 0; emaDt = 16; resize(); } } else slowN = 0; }
   if ((G.mode === 'play' || G.mode === 'attract') && !G.paused) { let rem = dt * G.speed; while (rem > 1e-5) { const h = Math.min(0.05, rem); step(h); rem -= h; } }
+  if (held.size && (G.mode === 'play' || G.mode === 'pick') && !$('pause').classList.contains('show')) { let dx = 0, dy = 0; for (const k of held) { dx += PANK[k][0]; dy += PANK[k][1]; } cam.x += dx * 620 * dt / cam.s; cam.y += dy * 620 * dt / cam.s; clampCam(); }
   draw(now);
   if (G.mode === 'play') { hudTick(now); miniUpdate(now); chatter(now); } else { if (miniOn) { miniOn = false; miniBox.classList.add('hidden'); } if (G.mode === 'attract') chatter(now); }
   requestAnimationFrame(loop);

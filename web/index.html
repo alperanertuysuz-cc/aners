@@ -93,6 +93,7 @@ a.btn.tile{font:400 15px/1.1 "Paytone One",Nunito,sans-serif}
 .stars{display:flex;gap:4px;margin-top:7px}
 .stars i{width:17px;height:17px;background:#cdbf9d;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .stars i.on{background:#e39a12}
+.stars i.ef.on{background:var(--red)}
 .stars span{font:800 11px Nunito,sans-serif;opacity:.6;margin-left:4px;align-self:center}
 .how li{margin:9px 0;padding-left:4px}.how ul{padding-left:20px;margin:10px 0}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 2px}
@@ -283,6 +284,7 @@ a.btn.tile{font:400 15px/1.1 "Paytone One",Nunito,sans-serif}
       <small id="cBInfo"></small>
       <button class="btn sm" id="cAlly"></button>
       <button class="btn sm red" id="cSurr">Teslim olmaya çağır</button>
+      <button class="btn sm gold" id="cMass">Toplu saldırı</button>
       <div class="tip" id="cTip"></div>
     </div>
   </div>
@@ -293,7 +295,7 @@ a.btn.tile{font:400 15px/1.1 "Paytone One",Nunito,sans-serif}
   <div class="pickBox">
     <div class="pickHead"><i class="fl" id="pFlag"></i><div><h3 id="pName"></h3><small id="pInfo"></small></div><button class="btn sm" id="pRules" style="margin-left:auto">Kurallar</button><button class="btn sm" id="pRand">Rastgele</button></div>
     <div class="pickRow"><div class="seg" id="pMode"><button data-m="klasik">Klasik</button><button data-m="blok">Bloklar</button><button data-m="sureli">Süreli</button><button data-m="zombi">Zombi</button></div><small id="pModeInfo"></small></div>
-    <div class="pickRow"><div class="seg" id="pDiff"><button data-d="kolay">Kolay</button><button data-d="normal">Normal</button><button data-d="zor">Zor</button></div><button class="btn red" id="pGo">Savaşı Başlat</button></div>
+    <div class="pickRow"><div class="seg" id="pDiff"><button data-d="kolay">Kolay</button><button data-d="normal">Normal</button><button data-d="zor">Zor</button><button data-d="efsane">Efsane</button></div><button class="btn red" id="pGo">Savaşı Başlat</button></div>
   </div>
 </div>
 
@@ -313,7 +315,7 @@ a.btn.tile{font:400 15px/1.1 "Paytone One",Nunito,sans-serif}
       <button class="btn tile" id="bIos">iPhone’a kur</button>
     </div>
   </div>
-  <div class="foot" id="foot">Aners · Topyekûn 3.3</div>
+  <div class="foot" id="foot">Aners · Topyekûn 3.4</div>
 </div>
 
 <div id="ios" class="screen dim">
@@ -364,7 +366,8 @@ a.btn.tile{font:400 15px/1.1 "Paytone One",Nunito,sans-serif}
       <li><b>Uyarı.</b> Kırmızı halka ve sayı, o ülkene gelen saldırıyı gösterir; ekran dışındaysa kenarda kırmızı ok çıkar.</li>
       <li><b>Dikkat.</b> Haritanın üçte birini geçersen herkes sana yüklenir.</li>
     </ul>
-    <p style="opacity:.7;font-size:13px">Klavye: Boşluk duraklatır, 1–4 gönderim oranını seçer. Tekerlek / iki parmak yakınlaştırır.</p>
+    <p style="opacity:.8;font-size:13px"><b>Bilgisayarda:</b> WASD / ok tuşları haritayı kaydırır, + ve − yakınlaştırır, sağ tuşla sürükleyerek de kaydırılır. Sağ tık: düşmana toplu saldırı, kendi ülkene toplanma. Z X C V B N güçler, G toplan / toplu saldırı, U geliştir, R araştırma, F tam ekran, Boşluk duraklat, 1–4 gönderim oranı.</p>
+    <p style="opacity:.8;font-size:13px"><b>Oyun sonu:</b> haritanın %85’ini alınca kalan devletler teslim olur.</p>
     <div class="row"><button class="btn red" id="hOk">Anladım</button></div>
   </div>
 </div>
@@ -417,6 +420,7 @@ a.btn.tile{font:400 15px/1.1 "Paytone One",Nunito,sans-serif}
       <button class="btn" id="zMute"></button>
       <button class="btn" id="zMusic"></button>
       <button class="btn" id="zVib"></button>
+      <button class="btn" id="zFull">Tam ekran (F)</button>
       <button class="btn" id="zRestart">Baştan Başla</button>
       <button class="btn" id="zQuit">Kaydet ve Ana Menü</button>
     </div>

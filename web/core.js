@@ -4,8 +4,10 @@ const D = window.TY_DATA, CN = D.c, N = CN.length, MW = D.W, MH = D.H;
 const DIFFS = {
   kolay: { n: 'Kolay', think: 8, grow: 0.65, margin: 1.5, vs: 0.3, grace: 60, caut: 0.75, multi: 0, capKeep: 0.85 },
   normal: { n: 'Normal', think: 5.5, grow: 0.83, margin: 1.3, vs: 0.5, grace: 35, caut: 0.55, multi: 0.3, capKeep: 0.65 },
-  zor: { n: 'Zor', think: 3.6, grow: 1.1, margin: 1.15, vs: 1.3, grace: 10, caut: 0.4, multi: 1 }
+  zor: { n: 'Zor', think: 3.6, grow: 1.1, margin: 1.15, vs: 1.3, grace: 10, caut: 0.4, multi: 1 },
+  efsane: { n: 'Efsane', think: 2.8, grow: 1.28, margin: 1.08, vs: 1.45, grace: 14, caut: 0.3, multi: 1, capKeep: 0.5 }
 };
+const HARD = () => G.diff === 'zor' || G.diff === 'efsane';
 const GM = [0, 1, 1.5, 2.1], CM = [0, 1, 1.6, 2.4], DEF = [0, 1, 1.15, 1.3], HOME = 1.15;
 const BUILD = [null, { n: 'Kale', d: 'Savunma ×1,5 · yaklaşan düşmana ateş eder' }, { n: 'Fabrika', d: 'Üretim ×1,5 · kapasite ×1,25' }, { n: 'Banka', d: 'Bu ülkenin altın geliri ×2,5' }];
 const buildCost = i => round5(40 + 20 * CN[i].p);
@@ -307,7 +309,7 @@ function clash() {
 function gather(c, f, ratio) {
   let tot = 0;
   for (const n of G.adj[c]) if (G.owner[n] === f) tot += send(n, c, ratio, f);
-  if (tot) say(c, SAY.gather);
+  if (tot && G.owner[c] === f) say(c, SAY.gather);
   return tot;
 }
 
@@ -383,8 +385,8 @@ function aiThink(f, dOv) {
   let up = -1, uv = 0;
   for (const c of mine) if (G.level[c] < 3) { const v = CN[c].p * (G.adj[c].some(n => G.owner[n] !== f) ? 1.3 : 1); if (v > uv) { uv = v; up = c; } }
   if (up >= 0 && G.gold[f] >= upCost(up) && Math.random() < 0.6) { upgrade(up, f); return; }
-  if (G.diff === 'zor' && strong >= 0 && G.owner[strong] === G.player && !grace && G.gold[f] >= 420 && Math.random() < 0.35) { G.gold[f] -= 300; G.sabo[strong] = G.time + 20; G.build[strong] = 0; G.hit[strong] = 0.5; say(strong, ['Sabotaj!', 'Kim yaptı bunu?!']); uiEvent(`<b>${CN[f].n}</b>, ${CN[strong].n} topraklarında sabotaj yaptı!`, 'bad'); return; }
-  if (G.diff === 'zor' && strong >= 0 && G.gold[f] >= 240 && !(G.owner[strong] === G.player && grace) && Math.random() < 0.5) { G.gold[f] -= 160; airstrike(f, strong); }
+  if (HARD() && strong >= 0 && G.owner[strong] === G.player && !grace && G.gold[f] >= 420 && Math.random() < 0.35) { G.gold[f] -= 300; G.sabo[strong] = G.time + 20; G.build[strong] = 0; G.hit[strong] = 0.5; say(strong, ['Sabotaj!', 'Kim yaptı bunu?!']); uiEvent(`<b>${CN[f].n}</b>, ${CN[strong].n} topraklarında sabotaj yaptı!`, 'bad'); return; }
+  if (HARD() && strong >= 0 && G.gold[f] >= 240 && !(G.owner[strong] === G.player && grace) && Math.random() < 0.5) { G.gold[f] -= 160; airstrike(f, strong); }
 }
 
 /* ---- ana adım ---- */
@@ -427,6 +429,11 @@ function slowTick() {
   if (G.wx.k && G.time >= G.wx.until) { G.wx.k = null; uiWeather(); }
   if (OPT.wx && !G.wx.k && G.time >= G.wxT) { G.wxT = G.time + 80 + Math.random() * 45; G.wx.k = ['kis', 'firtina', 'bereket'][Math.floor(Math.random() * 3)]; G.wx.until = G.time + 28; uiWeather(); }
   const pc = G.fcount[G.player]; let pt = pc;
+  if (!G.teamOn && G.zom < 0 && G.gmode !== 'sureli' && pc < G.members.length && pc / G.members.length >= 0.85) {
+    // oyun sonu: haritanın %85'i alınınca kalanlar teslim olur
+    for (const i of G.members) if (G.owner[i] !== G.player) capture(i, G.player, G.troops[i]);
+    uiEvent('Kalan devletler <b>teslim oldu</b> — harita senin!', 'good'); return;
+  }
   if (G.zom >= 0 && pc > 0) { if (G.fcount[G.zom] === 0) { endGame('win'); return; } if (G.fcount[G.zom] / G.members.length >= 0.7) { endGame('lose'); return; } }
   if (G.teamOn) { pt = 0; for (const f of G.members) if (G.team[f] === 1) pt += G.fcount[f]; }
   if (G.allies.size) {
