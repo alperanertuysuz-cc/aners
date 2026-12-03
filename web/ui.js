@@ -57,7 +57,7 @@ let wins = {}; try { wins = JSON.parse(LS.get('ty_wins', '{}')) || {}; } catch (
 function refreshStars() {
   let tot = 0;
   for (const el of document.querySelectorAll('.stars')) { const w = wins[el.dataset.m] || {}; ['kolay', 'normal', 'zor'].forEach((d, k) => { el.children[k].classList.toggle('on', !!w[d]); if (w[d]) tot++; }); }
-  $('foot').textContent = `Aners · Topyekûn 1.2 · ${tot}/${D.maps.length * 3} yıldız`;
+  $('foot').textContent = `Aners · Topyekûn 1.3 · ${tot}/${D.maps.length * 3} yıldız`;
 }
 function showMaps() { refreshStars(); show('maps'); }
 function goTitle() {
@@ -109,6 +109,7 @@ function enterPlay() {
   flagCss($('meFlag'), G.player); $('meName').textContent = CN[G.player].n;
   $('bSpeed').textContent = G.speed + '×';
   focusPlayer(); hudAt = 0; domAt = 0; mapDirty = true;
+  G.auto = LS.get('ty_auto', '0') === '1'; $('bAuto').classList.toggle('on', G.auto);
 }
 
 /* ---- oyun arayüzü ---- */
@@ -163,7 +164,7 @@ function cardUpdate() {
   const o = G.owner[i], pl = G.player, mine = o === pl, lvl = G.level[i], cap = capOf(i), t = G.troops[i], key = i + ':' + o;
   if (key !== cardKey) {
     cardKey = key; flagCss($('cFlag'), o); $('cName').textContent = CN[i].n;
-    $('cSub').textContent = o === i ? (mine ? 'Ana vatan · +%15 savunma' : 'Bağımsız · +%15 savunma') : (mine ? 'Fethettiğin toprak' : `İşgalci: ${CN[o].n}`);
+    $('cSub').textContent = o === i ? (mine ? 'Başkentin · +%15 savunma' : 'Başkent · +%15 savunma') : (mine ? 'Fethettiğin toprak' : `İşgalci: ${CN[o].n}`);
   }
   $('cTroop').textContent = `${Math.floor(t)} / ${Math.round(cap)}`;
   $('cBar').style.width = Math.min(100, t / cap * 100) + '%';
@@ -172,6 +173,9 @@ function cardUpdate() {
   const up = $('cUp'), tip = $('cTip');
   up.classList.toggle('hidden', !mine || lvl >= 3); tip.classList.toggle('hidden', mine);
   $('cGather').classList.toggle('hidden', !mine || !G.adj[i].some(n => G.owner[n] === pl));
+  const br = $('cBuild'), bi = $('cBInfo'); br.classList.toggle('hidden', !mine);
+  for (const b of br.children) b.classList.toggle('on', +b.dataset.b === G.build[i]);
+  bi.textContent = G.build[i] ? `${BUILD[G.build[i]].n}: ${BUILD[G.build[i]].d}` : (mine ? `Yapı kur · ${buildCost(i)} altın` : '');
   if (mine && lvl < 3) { const c = upCost(i); up.textContent = `Geliştir · ${c} altın`; up.disabled = G.gold[pl] < c; }
   if (!mine) tip.textContent = inTruce(pl, o) ? `Ateşkes: ${Math.ceil(G.truce.get(lk(pl, o)) - G.time)} sn kaldı` : 'Saldırmak için kendi ülkenden buraya sürükle.';
 }
@@ -209,6 +213,20 @@ function uiEnd(kind) {
   const T = { win: ['Topyekûn zafer!', `Haritada senden başka top kalmadı. ${G.map.n} artık ${c}.`], dom: ['Hâkimiyet senin', 'Haritanın yüzde yetmişi elinde. Burada bırakabilir ya da son topa kadar devam edebilirsin.'], lose: ['Haritadan silindin', `${c} tarihe karıştı. Bir dahaki sefere sınırlarını boş bırakma.`] }[kind];
   $('eTitle').textContent = T[0]; $('eText').textContent = T[1];
   $('eStats').innerHTML = [[st.cap, 'fethedilen ülke'], [st.lost, 'kaybedilen ülke'], [st.elim, 'silinen devlet'], [fmtT(G.time), 'süre']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+  // toprak grafiği
+  const ch = $('eChart'), cg = ch.getContext('2d'), H = G.hist, n = H.p.length, W = ch.width, Hh = ch.height;
+  cg.clearRect(0, 0, W, Hh);
+  if (n > 1) {
+    const mxv = Math.max(2, ...H.p, ...H.l), X = k => 16 + k / (n - 1) * (W - 32), Y = v => Hh - 14 - v / mxv * (Hh - 30);
+    cg.lineJoin = 'round'; cg.lineCap = 'round';
+    for (const [arr, col, lw] of [[H.l, '#14110d', 5], [H.p, '#e2472f', 7]]) { cg.strokeStyle = col; cg.lineWidth = lw; cg.beginPath(); arr.forEach((v, k) => k ? cg.lineTo(X(k), Y(v)) : cg.moveTo(X(k), Y(v))); cg.stroke(); }
+  }
+  ch.classList.toggle('hidden', n < 2); ch.nextElementSibling.classList.toggle('hidden', n < 2);
+  if (kind !== 'lose') {
+    const cf = document.createElement('div'); cf.className = 'confetti'; const cols = ['#e2472f', '#f2b632', '#3f9c58', '#f6ebcf', '#6fb7e6'];
+    for (let k = 0; k < 44; k++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = cols[k % 5]; p.style.animationDelay = Math.random() * 0.9 + 's'; p.style.transform = `rotate(${Math.random() * 360}deg)`; cf.appendChild(p); }
+    document.body.appendChild(cf); setTimeout(() => cf.remove(), 4200);
+  }
   const box = $('eBtns'); box.innerHTML = '';
   const btn = (txt, cls, fn) => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = txt; b.onclick = fn; box.appendChild(b); };
   const mapId = G.map.id, pl = G.player, df = G.diff;
@@ -303,6 +321,8 @@ window.TY_back = () => {
 
 /* ---- düğmeler ---- */
 $('bNew').onclick = () => { sfx('click'); showMaps(); };
+$('bAuto').onclick = () => { G.auto = !G.auto; LS.set('ty_auto', G.auto ? '1' : '0'); $('bAuto').classList.toggle('on', G.auto); sfx('click'); toast(G.auto ? 'Oto sevk açık' : 'Oto sevk kapalı'); };
+$('cBuild').onclick = e => { const t = +e.target.dataset.b; if (!t || UIS.sel < 0) return; if (G.build[UIS.sel] === t) return; if (build(UIS.sel, G.player, t)) { sfx('pow'); hudAt = 0; } else toast(`Altın yetmiyor (${buildCost(UIS.sel)})`); };
 $('cGather').onclick = () => { if (UIS.sel >= 0 && G.owner[UIS.sel] === G.player) doGather(UIS.sel); };
 $('bCont').onclick = () => { const s = readSave(); if (s && loadGame(s)) { sfx('click'); enterPlay(); hintRender(); } else { clearSave(); goTitle(); toast('Kayıt açılamadı'); } };
 $('bHow').onclick = () => { howFrom = 'title'; show('how'); };

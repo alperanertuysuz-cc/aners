@@ -36,7 +36,7 @@ public class MainActivity extends Activity implements ValueCallback {
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setTextZoom(100);
-        s.setUserAgentString(s.getUserAgentString() + " TopyekunApp/1.2");
+        s.setUserAgentString(s.getUserAgentString() + " TopyekunApp/1.3");
         web.setWebViewClient(new WebViewClient());
         setContentView(web);
         if (state != null) web.restoreState(state);

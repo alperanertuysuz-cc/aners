@@ -1,5 +1,5 @@
 // Topyekûn — çevrimdışı önbellek
-const V = 'topyekun-v3';
+const V = 'topyekun-v4';
 const CORE = ['./', 'index.html', 'data.js', 'core.js', 'render.js', 'ui.js', 'flags.webp', 'icon-192.png', 'manifest.webmanifest',
   'paytone-one-latin-400-normal.woff2', 'paytone-one-latin-ext-400-normal.woff2', 'nunito-latin-600-normal.woff2', 'nunito-latin-800-normal.woff2', 'nunito-latin-ext-600-normal.woff2', 'nunito-latin-ext-800-normal.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });

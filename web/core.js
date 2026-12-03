@@ -2,14 +2,16 @@
 /* Topyekûn — çekirdek: durum, simülasyon, yapay zekâ */
 const D = window.TY_DATA, CN = D.c, N = CN.length, MW = D.W, MH = D.H;
 const DIFFS = {
-  kolay: { n: 'Kolay', think: 8, grow: 0.65, margin: 1.5, vs: 0.3, grace: 60, caut: 0.75, multi: 0 },
-  normal: { n: 'Normal', think: 5.5, grow: 0.85, margin: 1.3, vs: 0.6, grace: 35, caut: 0.55, multi: 0.3 },
+  kolay: { n: 'Kolay', think: 8, grow: 0.65, margin: 1.5, vs: 0.3, grace: 60, caut: 0.75, multi: 0, capKeep: 0.85 },
+  normal: { n: 'Normal', think: 5.5, grow: 0.83, margin: 1.3, vs: 0.5, grace: 35, caut: 0.55, multi: 0.3, capKeep: 0.65 },
   zor: { n: 'Zor', think: 3.6, grow: 1.1, margin: 1.15, vs: 1.3, grace: 10, caut: 0.4, multi: 1 }
 };
 const GM = [0, 1, 1.5, 2.1], CM = [0, 1, 1.6, 2.4], DEF = [0, 1, 1.15, 1.3], HOME = 1.15;
-const growOf = i => (0.3 + 0.42 * CN[i].p) * GM[G.level[i]];
-const goldOf = i => 0.35 + 0.35 * CN[i].p;
-const defOf = i => DEF[G.level[i]] * (G.owner[i] === i ? HOME : 1) * (G.shield[i] > 0 ? 2.5 : 1);
+const BUILD = [null, { n: 'Kale', d: 'Savunma ×1,5 · yaklaşan düşmana ateş eder' }, { n: 'Fabrika', d: 'Üretim ×1,5 · kapasite ×1,25' }, { n: 'Banka', d: 'Bu ülkenin altın geliri ×2,5' }];
+const buildCost = i => round5(40 + 20 * CN[i].p);
+const growOf = i => (0.3 + 0.42 * CN[i].p) * GM[G.level[i]] * (G.build[i] === 2 ? 1.5 : 1);
+const goldOf = i => (0.35 + 0.35 * CN[i].p) * (G.build[i] === 3 ? 2.5 : 1);
+const defOf = i => DEF[G.level[i]] * (G.owner[i] === i ? HOME : 1) * (G.build[i] === 1 ? 1.5 : 1) * (G.shield[i] > 0 ? 2.5 : 1);
 const POW = {
   air: { n: 'Hava saldırısı', d: 'Düşman ülkenin askerini yarıya indirir', cost: 80, cd: 18, on: 'enemy' },
   para: { n: 'Takviye', d: 'Kendi ülkene anında asker indirir', cost: 60, cd: 14, on: 'own' },
@@ -23,8 +25,8 @@ const G = { mode: 'idle', player: -1, units: [], fx: [], speed: 1, paused: false
 
 const mapById = id => D.maps.find(m => m.id === id);
 const lk = (a, b) => a < b ? a * 1000 + b : b * 1000 + a;
-const capOf = i => (12 + 22 * CN[i].p) * CM[G.level[i]];
-const round5 = v => Math.max(5, Math.round(v / 5) * 5);
+const capOf = i => (12 + 22 * CN[i].p) * CM[G.level[i]] * (G.build[i] === 2 ? 1.25 : 1);
+function round5(v) { return Math.max(5, Math.round(v / 5) * 5); }
 const upCost = i => round5((G.level[i] === 1 ? 30 : 80) * (1 + CN[i].p));
 const inTruce = (a, b) => G.truce.size > 0 && (G.truce.get(lk(a, b)) || 0) > G.time;
 function powCost(k, target) {
@@ -51,6 +53,7 @@ function setupMap(m) {
   G.gold = new Float32Array(N); G.fcount = new Int16Array(N); G.aiT = new Float32Array(N); G.idle = new Uint8Array(N);
   G.truce = new Map(); G.units = []; G.fx = []; G.time = 0; G.over = null; G.domShown = false;
   G.leader = -1; G.leaderShare = 0; G.tick = 0; G.saveT = 0; G.clashT = 0; G.capN = 0; G.threat = new Float32Array(N); G.sayT = 0;
+  G.build = new Uint8Array(N); G.fortT = new Float32Array(N); G.evT = 50 + Math.random() * 30; G.hist = { p: [], l: [] }; G.histT = 0; G.autoT = 0; G.auto = false;
   G.cd = { air: 0, para: 0, shield: 0, truce: 0 };
   G.stats = { cap: 0, lost: 0, sent: 0, elim: 0 };
   for (const i of m.ids) { G.owner[i] = i; G.troops[i] = 6 + 6 * CN[i].p; G.level[i] = 1; G.fcount[i] = 1; G.aiT[i] = 5 + Math.random() * 9; }
@@ -117,13 +120,20 @@ function send(src, dst, ratio, f) {
 }
 function capture(c, f, rem) {
   const prev = G.owner[c];
-  G.owner[c] = f; G.troops[c] = Math.max(1, rem); G.level[c] = Math.max(1, G.level[c] - 1); G.shield[c] = 0;
+  G.owner[c] = f; G.troops[c] = Math.max(1, rem); G.level[c] = Math.max(1, G.level[c] - 1); G.shield[c] = 0; G.build[c] = 0;
+  { let nf = 0; for (const e of G.fx) if (e.k === 'flash') nf++; if ((f === G.player || prev === G.player) && nf < 3) G.fx.push({ k: 'flash', c, t: 0, dur: 0.5 }); } // parlama pahalı: aynı anda birkaç taneyle sınırlı
   G.fcount[prev]--; G.fcount[f]++; G.capN++; if (prev === G.player) mapDirty = true; else dirtyC.push(c);
   if (f === G.player || prev === G.player || Math.random() < 0.3) say(c, f === G.player || Math.random() < 0.7 ? SAY.cap : SAY.capAi);
   const L = G.lab[c];
   G.fx.push({ k: 'ring', x: L.x, y: L.y, t: 0, dur: 0.7, col: CN[f].col });
   if (f === G.player) { G.stats.cap++; uiEvent(`<b>${CN[c].n}</b> artık senin!`, 'good'); sfx('cap'); }
   else if (prev === G.player) { G.stats.lost++; uiEvent(`<b>${CN[f].n}</b>, ${CN[c].n} topraklarını aldı!`, 'bad'); sfx('lost'); }
+  if (c === prev && G.fcount[prev] > 0) {
+    // başkent düştü: kalan topraklardaki ordunun yarısı dağılır
+    const keep = prev === G.player ? (G.diffc.capKeep || 0.5) : 0.5; // oyuncuya zorluk düzeyine göre daha hafif
+    for (const i of G.members) if (G.owner[i] === prev) { G.troops[i] *= keep; G.hit[i] = 0.4; }
+    if (G.mode === 'play' && (prev === G.player || f === G.player || G.fcount[prev] >= 4)) uiEvent(`<b>${CN[prev].n}</b> başkenti düştü — ordusu dağılıyor!`, prev === G.player ? 'bad' : f === G.player ? 'good' : 'info');
+  }
   if (G.fcount[prev] === 0) {
     if (f === G.player) G.stats.elim++;
     if (G.mode === 'play' && prev !== G.player) uiEvent(`<b>${CN[prev].n}</b> haritadan silindi <i>(${CN[f].n})</i>`, f === G.player ? 'good' : 'info');
@@ -143,6 +153,15 @@ function upgrade(c, f) {
   G.gold[f] -= cost; G.level[c]++;
   if (f === G.player) say(c, SAY.up);
   const L = G.lab[c]; G.fx.push({ k: 'ring', x: L.x, y: L.y, t: 0, dur: 0.6, col: '#f2b632' });
+  return true;
+}
+function build(c, f, type) {
+  if (G.owner[c] !== f || G.build[c] === type || !BUILD[type]) return false;
+  const cost = buildCost(c);
+  if (G.gold[f] < cost) return false;
+  G.gold[f] -= cost; G.build[c] = type;
+  const L = G.lab[c]; G.fx.push({ k: 'ring', x: L.x, y: L.y, t: 0, dur: 0.6, col: '#f2b632' });
+  if (f === G.player) say(c, [BUILD[type].n + ' hazır!']);
   return true;
 }
 function airstrike(f, c) {
@@ -199,13 +218,19 @@ function clash() {
   const us = G.units, pl = G.player, th = G.threat; let had = 0;
   if (pl >= 0) { for (const i of G.members) { if (th[i] > 0) had++; th[i] = 0; } }
   if (!us.length) return;
-  const by = new Map();
+  const by = new Map(); let dead = false;
   for (const u of us) {
     if (pl >= 0 && u.f !== pl) { const tg = u.path[u.path.length - 1]; if (G.owner[tg] === pl) { if (th[tg] === 0 && u.t >= 0 && !u.warned) { u.warned = 1; uiThreat(tg); } th[tg] += u.v; } }
     if (u.t < 0) continue;
+    const nx = u.path[u.seg + 1], pu0 = u.t / u.dur;
+    if (G.build[nx] === 1 && G.owner[nx] !== u.f && G.fortT[nx] <= G.time && pu0 > 0.4 && !inTruce(u.f, G.owner[nx])) {
+      // kale ateşi
+      G.fortT[nx] = G.time + 0.9; u.v -= 2; dead = true;
+      if (G.fx.length < 80) G.fx.push({ k: 'shot', x: G.lab[nx].x, y: G.lab[nx].y, x2: u.ax + u.dx * pu0, y2: u.ay + u.dy * pu0, t: 0, dur: 0.22 });
+      if (u.v <= 0) continue;
+    }
     const k = u.path[u.seg] * 1000 + u.path[u.seg + 1]; let l = by.get(k); if (!l) by.set(k, l = []); l.push(u);
   }
-  let dead = false;
   for (const [k, A] of by) {
     const a = Math.floor(k / 1000), b = k % 1000; if (a > b) continue;
     const B = by.get(b * 1000 + a); if (!B) continue;
@@ -288,6 +313,14 @@ function aiThink(f, dOv) {
       if (to >= 0) { send(src, to, 0.85, f); return; }
     }
   }
+  if (Math.random() < 0.5) {
+    let bc = -1, bv = 0, bt = 0;
+    for (const c of mine) if (!G.build[c]) {
+      const border = G.adj[c].some(n => G.owner[n] !== f), v = CN[c].p * (border ? 1.2 : 1) * (0.7 + Math.random() * 0.6);
+      if (v > bv) { bv = v; bc = c; bt = border ? (Math.random() < 0.6 ? 1 : 2) : (Math.random() < 0.7 ? 2 : 3); }
+    }
+    if (bc >= 0 && G.gold[f] >= buildCost(bc)) { build(bc, f, bt); return; }
+  }
   let up = -1, uv = 0;
   for (const c of mine) if (G.level[c] < 3) { const v = CN[c].p * (G.adj[c].some(n => G.owner[n] !== f) ? 1.3 : 1); if (v > uv) { uv = v; up = c; } }
   if (up >= 0 && G.gold[f] >= upCost(up) && Math.random() < 0.6) { upgrade(up, f); return; }
@@ -335,8 +368,37 @@ function slowTick() {
   if (pc === 0 && !G.units.some(u => u.f === G.player)) endGame('lose');
   else if (pc === G.members.length) endGame('win');
   else if (!G.domShown && pc / G.members.length >= 0.7) { G.domShown = true; endGame('dom'); }
+  G.autoT -= 0.5;
+  if (G.auto && G.autoT <= 0) { G.autoT = 1; autoRoute(); }
+  G.histT -= 0.5;
+  if (G.histT <= 0) { G.histT = 4; let mx2 = 0; for (const f of G.members) if (f !== G.player && G.fcount[f] > mx2) mx2 = G.fcount[f]; G.hist.p.push(pc); G.hist.l.push(mx2); }
+  if (G.time >= G.evT) worldEvent();
   G.saveT -= 0.5;
   if (G.saveT <= 0) { G.saveT = 8; saveGame(); }
+}
+// oto sevk: cepheye komşu olmayan topraklar dolunca askerini en yakın cepheye doğru yollar
+function autoRoute() {
+  const f = G.player, mine = [], front = new Map(), q = [];
+  for (const i of G.members) if (G.owner[i] === f) mine.push(i);
+  if (mine.length < 2) return;
+  for (const c of mine) if (G.adj[c].some(n => G.owner[n] !== f && !inTruce(f, G.owner[n]))) { front.set(c, 0); q.push(c); }
+  if (!q.length) return;
+  for (let h = 0; h < q.length; h++) { const c = q[h]; for (const n of G.adj[c]) if (G.owner[n] === f && !front.has(n)) { front.set(n, front.get(c) + 1); q.push(n); } }
+  for (const c of mine) {
+    const fd = front.get(c); if (!fd || G.troops[c] < capOf(c) * 0.7) continue;
+    let to = -1, bd = fd, bt = -1;
+    for (const n of G.adj[c]) if (G.owner[n] === f && front.has(n)) { const d = front.get(n); if (d < bd || (d === bd && d < fd && G.threat[n] > bt)) { bd = d; to = n; bt = G.threat[n]; } }
+    if (to >= 0) send(c, to, 0.8, f);
+  }
+}
+function worldEvent() {
+  G.evT = G.time + 55 + Math.random() * 40;
+  const alive = G.members.filter(i => G.fcount[G.owner[i]] > 0), pl = G.player, r = Math.random();
+  const mineL = alive.filter(i => G.owner[i] === pl), c = (Math.random() < 0.4 && mineL.length) ? mineL[Math.floor(Math.random() * mineL.length)] : alive[Math.floor(Math.random() * alive.length)];
+  const o = G.owner[c], L = G.lab[c], kind = o === pl ? '' : 'info';
+  if (r < 0.4) { const n = Math.round(12 + capOf(c) * 0.3); G.troops[c] += n; say(c, ['Gönüllüler geldi!']); G.fx.push({ k: 'text', x: L.x, y: L.y, t: 0, dur: 1.2, txt: '+' + n, col: '#9be37a' }); uiEvent(`Gönüllü akını: <b>${CN[c].n}</b> +${n} asker`, kind || 'good'); }
+  else if (r < 0.75) { const n = round5(50 + 12 * Math.sqrt(G.fcount[o])); G.gold[o] += n; say(c, ['Altın bulduk!']); G.fx.push({ k: 'ring', x: L.x, y: L.y, t: 0, dur: 0.8, col: '#f2b632' }); uiEvent(`Altın damarı: <b>${CN[o].n}</b> +${n} altın <i>(${CN[c].n})</i>`, kind || 'good'); }
+  else { const n = Math.max(1, Math.round(G.troops[c] * 0.35)); G.troops[c] -= n; G.hit[c] = 0.5; say(c, ['Hapşu!']); G.fx.push({ k: 'text', x: L.x, y: L.y, t: 0, dur: 1.2, txt: '−' + n, col: '#ff8f78' }); uiEvent(`Salgın: <b>${CN[c].n}</b> −${n} asker`, kind || 'bad'); }
 }
 function endGame(kind) {
   G.over = kind; G.paused = true;
@@ -353,7 +415,7 @@ function saveGame() {
     const gold = {}; for (const f of m) if (G.fcount[f] > 0) gold[f] = Math.round(G.gold[f]);
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       v: 1, map: G.map.id, player: G.player, diff: G.diff, time: Math.round(G.time), dom: G.domShown,
-      o: m.map(i => G.owner[i]), t: m.map(i => Math.round((G.troops[i] + pend[i]) * 10) / 10), l: m.map(i => G.level[i]), gold, stats: G.stats, n: CN[G.player].n
+      b: m.map(i => G.build[i]), o: m.map(i => G.owner[i]), t: m.map(i => Math.round((G.troops[i] + pend[i]) * 10) / 10), l: m.map(i => G.level[i]), gold, stats: G.stats, n: CN[G.player].n
     }));
   } catch (e) { /* depolama kapalı olabilir */ }
 }
@@ -364,7 +426,7 @@ function loadGame(s) {
   if (!m || s.o.length !== m.ids.length) return false;
   newGame(s.map, s.player, s.diff);
   G.fcount.fill(0);
-  m.ids.forEach((i, k) => { G.owner[i] = s.o[k]; G.troops[i] = s.t[k]; G.level[i] = s.l[k] || 1; G.fcount[s.o[k]]++; });
+  m.ids.forEach((i, k) => { G.owner[i] = s.o[k]; G.troops[i] = s.t[k]; G.level[i] = s.l[k] || 1; G.build[i] = (s.b && s.b[k]) || 0; G.fcount[s.o[k]]++; });
   G.gold.fill(0); for (const f in s.gold) G.gold[+f] = s.gold[f];
   G.time = s.time || 0; G.stats = s.stats || G.stats; G.domShown = !!s.dom;
   for (const i of m.ids) G.aiT[i] = G.time + 2 + Math.random() * 5;

@@ -128,8 +128,20 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 @keyframes fin{from{transform:translateX(-14px);opacity:0}}
 #hud .bottom{position:absolute;left:0;right:0;bottom:0;padding:10px calc(10px + var(--sr)) calc(10px + var(--sb)) calc(10px + var(--sl));display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
 #hud .bottom>*{pointer-events:auto}
+.lcol{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.autoBtn{border:3px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:0 4px 0 var(--ink);font-family:"Paytone One",sans-serif;font-size:11.5px;line-height:1.05;padding:5px 2px;width:60px;min-height:36px}
+.autoBtn.on{background:var(--green);color:#fff8e8}
+.brow{display:flex;gap:5px;margin-top:7px}
+.brow button{flex:1;border:2.5px solid var(--ink);border-radius:9px;background:var(--paper2);font-family:"Paytone One",sans-serif;font-size:12px;padding:5px 0;min-height:30px}
+.brow button.on{background:var(--ink);color:var(--paper)}
+#cBInfo{margin-top:4px;min-height:14px}
+#eChart{width:100%;height:auto;margin-top:12px;border:2px solid var(--ink);border-radius:12px;background:var(--paper2);display:block}
+.legend{display:flex;gap:14px;font-size:12px;margin-top:5px;opacity:.8}.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border:2px solid var(--ink);animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .ratio{display:flex;flex-direction:column;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--paper);box-shadow:0 4px 0 var(--ink)}
-.ratio button{border:0;border-bottom:2px solid var(--ink);background:transparent;font-family:"Paytone One",sans-serif;font-size:14px;width:54px;height:34px;padding:0}
+.ratio button{border:0;border-bottom:2px solid var(--ink);background:transparent;font-family:"Paytone One",sans-serif;font-size:14px;width:54px;height:32px;padding:0}
 .ratio button:last-child{border-bottom:0}
 .ratio button.on{background:var(--red);color:#fff8e8}
 .powers{display:flex;gap:8px}
@@ -156,13 +168,13 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
 .hint b{color:var(--gold)}
 .toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--red);color:#fff8e8;border:3px solid var(--ink);border-radius:12px;padding:7px 16px;font-family:"Paytone One",sans-serif;font-size:16px;pointer-events:none;animation:pop .9s ease-out forwards}
 @keyframes pop{0%{transform:translate(-50%,-30%) scale(.8);opacity:0}15%{transform:translate(-50%,-50%) scale(1);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-80%);opacity:0}}
-.spect .ratio,.spect .powers{display:none}
+.spect .lcol,.spect .powers{display:none}
 .pausedTag{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);font-family:"Paytone One",sans-serif;font-size:34px;color:var(--paper);text-shadow:0 3px 0 var(--ink)}
 @media (max-width:760px){
   .chip b{max-width:96px;font-size:14px}.chip .fl{width:32px;height:32px}.chip{padding:4px 9px 4px 5px;gap:7px}.chip .st{gap:7px;font-size:12.5px}
   .ctl button{width:38px;height:38px;border-radius:12px}.ctl{gap:5px}
   .pw{width:54px;height:60px}.pw svg{width:24px;height:24px}
-  .ratio button{width:46px;height:30px;font-size:13px}
+  .ratio button{width:46px;height:28px;font-size:13px}.autoBtn{width:52px;font-size:10.5px;min-height:32px}
   .card{width:200px;padding:7px 9px}
 }
 @media (max-width:620px) and (orientation:portrait){
@@ -170,7 +182,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
   .chip{flex:1}.feed{top:calc(92px + var(--st))}.miniBox{top:calc(100% + 36px)}
   #hud .bottom{flex-wrap:wrap}
   .card{order:-1;width:100%;margin-left:66px}
-  .ratio{position:absolute;left:calc(10px + var(--sl));bottom:calc(84px + var(--sb))}
+  .lcol{position:absolute;left:calc(10px + var(--sl));bottom:calc(84px + var(--sb))}
   .powers{margin:0 auto}
   .hintRow{padding-left:66px}
 }
@@ -178,7 +190,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
   .tag{margin:8px 0 12px}.col{gap:8px}.btn.big{min-height:44px;font-size:17px}.btn{min-height:40px}
   .logo{font-size:clamp(40px,15vh,80px)}
   .pickBox{padding:8px 12px}.pickHead .fl{width:40px;height:40px}.pickRow{margin-top:7px}
-  .card{width:214px;padding:6px 9px}.card .btn{margin-top:6px;min-height:34px}.card .fl{width:30px;height:30px}.card .ln{margin-top:4px}.hint{font-size:13px;padding:6px 12px}
+  .card{width:214px;padding:5px 9px}.card .btn{margin-top:5px;min-height:30px}.card #cGather{margin-top:5px;min-height:28px}.brow{margin-top:5px}.brow button{min-height:26px;padding:3px 0}.card .bar{height:7px}.card .fl{width:30px;height:30px}.card .ln{margin-top:4px}.hint{font-size:13px;padding:6px 12px}
 }
 @media (prefers-reduced-motion:reduce){.oball{animation:none}.feed div,.toast{animation-duration:.01s}}
 </style>
@@ -200,9 +212,10 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
   <div class="feed" id="feed"></div>
   <div class="bottom">
     <div class="hintRow"><div class="hint hidden" id="hint"></div></div>
+    <div class="lcol"><button class="autoBtn" id="bAuto" title="Oto sevk: iç bölgelerdeki asker kendiliğinden cepheye yürür">Oto sevk</button>
     <div class="ratio" id="ratio" title="Gönderilecek asker oranı">
       <button data-r="1">Hepsi</button><button data-r="0.75">%75</button><button data-r="0.5" class="on">%50</button><button data-r="0.25">%25</button>
-    </div>
+    </div></div>
     <div class="powers" id="powers"></div>
     <div class="card hidden" id="card">
       <div class="hd"><i class="fl" id="cFlag"></i><div><h3 id="cName"></h3><small id="cSub"></small></div></div>
@@ -211,6 +224,8 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
       <div class="ln"><span id="cLvl"></span><span id="cProd"></span></div>
       <button class="btn sm gold" id="cUp"></button>
       <button class="btn sm" id="cGather">Buraya topla</button>
+      <div class="brow" id="cBuild"><button data-b="1">Kale</button><button data-b="2">Fabrika</button><button data-b="3">Banka</button></div>
+      <small id="cBInfo"></small>
       <div class="tip" id="cTip"></div>
     </div>
   </div>
@@ -234,7 +249,7 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
     <a class="btn" id="bApk" href="topyekun.apk" download>Android APK indir</a>
     <button class="btn sm" id="bMute" style="align-self:center"></button>
   </div>
-  <div class="foot" id="foot">Aners · Topyekûn 1.2</div>
+  <div class="foot" id="foot">Aners · Topyekûn 1.3</div>
 </div>
 
 <div id="maps" class="screen dim">
@@ -252,6 +267,9 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
       <li><b>Komşuluk şart.</b> Saldırı, senin topraklarından geçen bir yolla ulaşabildiğin ülkelere yapılır. Kesik çizgiler deniz yollarıdır.</li>
       <li><b>Geliştir.</b> Ülkene dokunup altınla seviye atlat: üretim, kapasite ve savunma artar.</li>
       <li><b>Güçler.</b> Hava saldırısı, takviye, kalkan ve ateşkes altınla çalışır. Güce bas, sonra hedefe dokun.</li>
+      <li><b>Yapılar.</b> Ülkene dokunup Kale (savunma, top ateşi), Fabrika (üretim) ya da Banka (altın) kur. Ülke el değiştirince yapı yıkılır.</li>
+      <li><b>Başkent.</b> Taçlı top başkenttir. Başkenti düşen devletin kalan ordusu yarıya iner — seninki de.</li>
+      <li><b>Oto sevk.</b> Açıkken iç bölgelerdeki asker dolunca kendiliğinden en yakın cepheye yürür.</li>
       <li><b>Çarpışma.</b> Aynı yolda karşılaşan düşman birlikleri birbirini yok eder; gelen saldırıyı karşı birlik göndererek yolda kesebilirsin.</li>
       <li><b>Toplan.</b> Kendi ülkene çift dokun (ya da karttaki “Buraya topla”): komşu toprakların oraya asker yollar.</li>
       <li><b>Uyarı.</b> Kırmızı halka ve sayı, o ülkene gelen saldırıyı gösterir; ekran dışındaysa kenarda kırmızı ok çıkar.</li>
@@ -281,6 +299,8 @@ h1,h2,h3,.d{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;letter-s
     <h2 id="eTitle"></h2>
     <p id="eText"></p>
     <div class="stats" id="eStats"></div>
+    <canvas id="eChart" width="960" height="220" aria-label="Toprak sayısı grafiği"></canvas>
+    <div class="legend"><span><i style="background:var(--red)"></i>Sen</span><span><i style="background:var(--ink)"></i>En güçlü rakip</span></div>
     <div class="row" id="eBtns"></div>
   </div>
 </div>
