@@ -367,7 +367,7 @@ function draw(now) {
   if (dr && dr.moved) {
     let tot = 0, tx = dr.x, ty = dr.y;
     if (dr.target >= 0) { const P = G.lab[dr.target]; tx = w2sx(P.x); ty = w2sy(P.y) - ballR(dr.target) * 0.2; }
-    for (const i of dr.src) { if (i === dr.target) continue; const P = G.lab[i]; arrow(g, w2sx(P.x), w2sy(P.y), tx, ty, dr.target >= 0 && !dr.ok ? '#ff6a4d' : PAPER); tot += Math.floor(G.troops[i] * UIS.ratio); }
+    for (const i of dr.src) { if (i === dr.target) continue; const P = G.lab[i]; arrow(g, w2sx(P.x), w2sy(P.y), tx, ty, dr.target >= 0 && !dr.ok ? '#ff6a4d' : PAPER); tot += Math.max(0, Math.min(Math.floor(G.troops[i] * UIS.ratio), G.res > 0 ? Math.floor(G.troops[i] - capOf(i) * G.res) : 1e9)); }
     if (tot > 0) label(g, (dr.target >= 0 && !dr.ok) ? '✕' : String(tot), dr.x, dr.y - 34, 20, dr.target >= 0 && !dr.ok ? '#ff8f78' : '#ffe9a6');
   }
 

@@ -94,7 +94,7 @@ let wins = {}; try { wins = JSON.parse(LS.get('ty_wins', '{}')) || {}; } catch (
 function refreshStars() {
   let tot = 0;
   for (const el of document.querySelectorAll('.stars')) { const w = wins[el.dataset.m] || {}; ['kolay', 'normal', 'zor'].forEach((d, k) => { el.children[k].classList.toggle('on', !!w[d]); if (w[d]) tot++; }); el.children[3].textContent = w.t ? 'En iyi ' + fmtT(w.t) : ''; }
-  $('foot').textContent = `Aners · Topyekûn 3.2 · ${tot}/${D.maps.length * 3} yıldız`;
+  $('foot').textContent = `Aners · Topyekûn 3.3 · ${tot}/${D.maps.length * 3} yıldız`;
 }
 function showMaps() { refreshStars(); show('maps'); }
 function goTitle() {
@@ -158,6 +158,7 @@ function enterPlay() {
   focusPlayer(); hudAt = 0; domAt = 0; mapDirty = true; G.xpDone = false;
   G.auto = LS.get('ty_auto', '0') === '1'; $('bAuto').classList.toggle('on', G.auto);
   G.autoB = LS.get('ty_autob', '0') === '1'; $('bAutoB').classList.toggle('on', G.autoB);
+  G.res = [0, 0.25, 0.5].includes(+LS.get('ty_res', '0.25')) ? +LS.get('ty_res', '0.25') : 0.25; defLabel();
 }
 
 /* ---- oyun arayüzü ---- */
@@ -452,6 +453,8 @@ function renderStates() {
 $('dom').onclick = () => { if (G.mode !== 'play' || G.over) return; G.paused = true; renderStates(); show('states'); };
 $('sOk').onclick = () => { show(null); G.paused = false; };
 $('zMusic').onclick = toggleMusic;
+function defLabel() { const b = $('bDef'); b.textContent = G.res ? `Savunma %${G.res * 100}` : 'Savunma kapalı'; b.classList.toggle('on', G.res > 0); }
+$('bDef').onclick = () => { G.res = G.res === 0 ? 0.25 : G.res === 0.25 ? 0.5 : 0; LS.set('ty_res', String(G.res)); defLabel(); sfx('click'); toast(G.res ? `Her ülkede %${G.res * 100} yedek kalır` : 'Savunma yedeği kapalı'); };
 $('bAutoB').onclick = () => { G.autoB = !G.autoB; LS.set('ty_autob', G.autoB ? '1' : '0'); $('bAutoB').classList.toggle('on', G.autoB); sfx('click'); toast(G.autoB ? 'Oto imar açık' : 'Oto imar kapalı'); };
 $('zVib').onclick = () => { vibOn = !vibOn; LS.set('ty_vib', vibOn ? '1' : '0'); muteLabel(); if (vibOn && navigator.vibrate) { try { navigator.vibrate(30); } catch (e) { } } };
 const RULES = { wx: ['Hava olayları', 'Kış, fırtına ve bereket'], ev: ['Dünya olayları', 'Gönüllü akını, altın damarı, salgın'], cap: ['Başkent kuralı', 'Başkenti düşen devletin ordusu dağılır'], fast: ['Hızlı üretim', 'Herkes %60 daha hızlı asker üretir'] };

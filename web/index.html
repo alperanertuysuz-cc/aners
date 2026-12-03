@@ -217,7 +217,7 @@ a.btn.tile{font:400 15px/1.1 "Paytone One",Nunito,sans-serif}
   .chip b{max-width:96px;font-size:14px}.chip .fl{width:32px;height:32px}.chip{padding:4px 9px 4px 5px;gap:7px}.chip .st{gap:7px;font-size:12.5px}
   .ctl button{width:38px;height:38px;border-radius:12px}.ctl{gap:5px}
   .pw{width:54px;height:60px}.pw svg{width:24px;height:24px}
-  .ratio button{width:46px;height:28px;font-size:13px}.autoBtn{width:52px;font-size:10.5px;min-height:32px}
+  .ratio button{width:46px;height:28px;font-size:13px}.autoBtn{width:52px;font-size:10.5px;min-height:32px}.lcol{gap:6px}
   .card{width:200px;padding:7px 9px}
 }
 @media (max-width:620px) and (orientation:portrait){
@@ -230,6 +230,7 @@ a.btn.tile{font:400 15px/1.1 "Paytone One",Nunito,sans-serif}
   .hintRow{padding-left:66px}
 }
 @media (max-height:480px){
+  .autoBtn{min-height:25px;padding:2px;font-size:10px}.lcol{gap:5px}.ratio button{height:25px}
   .tag{margin:6px 0 10px}.rank{margin:-6px 0 8px;font-size:12px;padding:2px 12px}.rank b{font-size:14px}.tgrid{grid-template-columns:repeat(3,1fr);gap:7px}.tile,a.btn.tile{min-height:36px;font-size:12.5px}.tcol{width:min(520px,100%);gap:8px}.card{padding-top:12px}.col{gap:8px}.btn.big{min-height:44px;font-size:17px}.btn{min-height:40px}
   .logo{font-size:clamp(40px,15vh,80px)}
   .looks canvas{width:48px;height:48px}.panel{padding:14px}.panel h2{font-size:22px}.trow{padding:5px 0}
@@ -266,7 +267,7 @@ a.btn.tile{font:400 15px/1.1 "Paytone One",Nunito,sans-serif}
   <div class="feed" id="feed"></div>
   <div class="bottom">
     <div class="hintRow"><div class="hint hidden" id="hint"></div></div>
-    <div class="lcol"><button class="autoBtn" id="bAutoB" title="Oto imar: altın biriktikçe kendiliğinden yapı kurar ve geliştirir">Oto imar</button><button class="autoBtn" id="bAuto" title="Oto sevk: iç bölgelerdeki asker kendiliğinden cepheye yürür">Oto sevk</button>
+    <div class="lcol"><button class="autoBtn" id="bDef" title="Savunma: her ülkede yedek asker kalır, saldırıya uğrayan ülkene komşuların takviye yollar"></button><button class="autoBtn" id="bAutoB" title="Oto imar: altın biriktikçe kendiliğinden yapı kurar ve geliştirir">Oto imar</button><button class="autoBtn" id="bAuto" title="Oto sevk: iç bölgelerdeki asker kendiliğinden cepheye yürür">Oto sevk</button>
     <div class="ratio" id="ratio" title="Gönderilecek asker oranı">
       <button data-r="1">Hepsi</button><button data-r="0.75">%75</button><button data-r="0.5" class="on">%50</button><button data-r="0.25">%25</button>
     </div></div>
@@ -312,7 +313,7 @@ a.btn.tile{font:400 15px/1.1 "Paytone One",Nunito,sans-serif}
       <button class="btn tile" id="bIos">iPhone’a kur</button>
     </div>
   </div>
-  <div class="foot" id="foot">Aners · Topyekûn 3.2</div>
+  <div class="foot" id="foot">Aners · Topyekûn 3.3</div>
 </div>
 
 <div id="ios" class="screen dim">
@@ -345,6 +346,7 @@ a.btn.tile{font:400 15px/1.1 "Paytone One",Nunito,sans-serif}
       <li><b>Komşuluk şart.</b> Saldırı, senin topraklarından geçen bir yolla ulaşabildiğin ülkelere yapılır. Kesik çizgiler deniz yollarıdır.</li>
       <li><b>Geliştir.</b> Ülkene dokunup altınla seviye atlat: üretim, kapasite ve savunma artar.</li>
       <li><b>Güçler.</b> Hava saldırısı, takviye, kalkan ve ateşkes altınla çalışır. Güce bas, sonra hedefe dokun.</li>
+      <li><b>Savunma.</b> Sol alttaki “Savunma” düğmesi her ülkede kapasitenin %25’i ya da %50’si kadar askeri yedekte tutar; gönderimler yedeğe dokunmaz. Açıkken saldırıya uğrayan ülkene komşu toprakların kendiliğinden takviye yollar.</li>
       <li><b>Kurallar ve oto imar.</b> Ülke seçerken “Kurallar”dan hava, olaylar, başkent kuralı ve hızlı üretimi aç/kapat. Oyundaki “Oto imar” altınla kendiliğinden yapı kurar.</li>
       <li><b>Hava.</b> Kış üretimi yavaşlatır, fırtına deniz yollarını kapatır, bereket üretimi artırır.</li>
       <li><b>Yeni güçler.</b> Sabotaj hedefin üretimini durdurur ve yapısını yıkar; Füze askerin çoğunu yok eder.</li>

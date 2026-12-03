@@ -71,7 +71,7 @@ function setupMap(m) {
   G.leader = -1; G.leaderShare = 0; G.tick = 0; G.saveT = 0; G.clashT = 0; G.capN = 0; G.threat = new Float32Array(N); G.sayT = 0;
   G.team = new Int8Array(N); G.teamOn = false; G.gmode = 'klasik'; G.tech = { log: 0, def: 0, prod: 0, gold: 0, art: 0 }; G.allies = new Set(); G.pEnemy = new Float32Array(N); G.dipCd = new Float32Array(N); G.betray = 0; G.fcol = CN.map(c => c.col); G.zom = -1; G.sabo = new Float32Array(N); G.wx = { k: null, until: 0 }; G.wxT = 60 + Math.random() * 40; G.daily = '';
   G.trait = new Uint8Array(N); for (const i of m.ids) G.trait[i] = G.adj[i].every(n => G.seaL.has(lk(i, n))) ? 1 : CN[i].p < 0.95 ? 2 : CN[i].p >= 1.6 ? 3 : (i % 2 ? 4 : 5);
-  G.build = new Uint8Array(N); G.fortT = new Float32Array(N); G.evT = 50 + Math.random() * 30; G.hist = { p: [], l: [] }; G.histT = 0; G.autoT = 0; G.auto = false; G.autoB = false;
+  G.build = new Uint8Array(N); G.fortT = new Float32Array(N); G.evT = 50 + Math.random() * 30; G.hist = { p: [], l: [] }; G.histT = 0; G.autoT = 0; G.auto = false; G.autoB = false; G.res = 0; G.defT = new Float32Array(N);
   G.cd = { air: 0, para: 0, shield: 0, truce: 0, sabo: 0, nuke: 0 };
   G.stats = { cap: 0, lost: 0, sent: 0, elim: 0 };
   for (const i of m.ids) { G.owner[i] = i; G.troops[i] = 6 + 6 * CN[i].p; G.level[i] = 1; G.fcount[i] = 1; G.aiT[i] = 5 + Math.random() * 9; }
@@ -137,13 +137,15 @@ function sendWhy(src, dst, f) {
   if (G.owner[src] !== f) return 'Bu ülke senin değil';
   if (G.owner[dst] !== f && inTruce(f, G.owner[dst])) return (G.teamOn && G.team[f] === G.team[G.owner[dst]]) || G.allies.has(G.owner[dst]) ? 'Dost toprağı — saldıramazsın' : 'Ateşkes var';
   if (Math.floor(G.troops[src]) < 2) return 'Yeterli asker yok';
+  if (f === G.player && G.res > 0 && Math.floor(G.troops[src] - capOf(src) * G.res) < 1) return 'Yalnızca yedek kaldı — gönderecek fazlası yok';
   if (!bfsPath(src, dst, f)) return 'Oraya yol yok';
   return null;
 }
 function send(src, dst, ratio, f) {
   if (src === dst || G.owner[src] !== f) return 0;
   if (G.owner[dst] !== f && inTruce(f, G.owner[dst])) return 0;
-  const n = Math.floor(G.troops[src] * ratio);
+  let n = Math.floor(G.troops[src] * ratio);
+  if (f === G.player && G.res > 0) n = Math.min(n, Math.floor(G.troops[src] - capOf(src) * G.res)); // savunma yedeği evde kalır
   if (n < 1) return 0;
   const path = bfsPath(src, dst, f);
   if (!path) return 0;
@@ -279,6 +281,12 @@ function clash() {
       if (u.v <= 0) continue;
     }
     const k = u.path[u.seg] * 1000 + u.path[u.seg + 1]; let l = by.get(k); if (!l) by.set(k, l = []); l.push(u);
+  }
+  // oto savunma: saldırı altındaki ülkeye, tehdit altında olmayan komşu topraklar takviye yollar
+  if (pl >= 0 && G.res > 0) for (const c of G.members) {
+    if (th[c] <= 0 || G.owner[c] !== pl || G.defT[c] > G.time || th[c] < G.troops[c] * defOf(c) * 0.8) continue;
+    G.defT[c] = G.time + 4;
+    for (const n of G.adj[c]) if (G.owner[n] === pl && th[n] <= 0) send(n, c, 0.5, pl);
   }
   for (const [k, A] of by) {
     const a = Math.floor(k / 1000), b = k % 1000; if (a > b) continue;
