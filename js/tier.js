@@ -2,7 +2,7 @@
 const touch=matchMedia('(pointer:coarse)').matches,qs=new URLSearchParams(location.search);
 export const TIER={
  // tam kalite, hızlı çizim yolu (fast.js)
- pi:{fast:1,grid:88,levels:10,shadow:2048,shExt:44,msaa:4,refl:.34,lod0:14,lod1:48,cull:.42,far:1,flakes:15000,puffs:520,aurora:34,px:1,maxH:720,minRes:.62,maxRes:1.25,cap:30,trail:2048},
+ pi:{fast:1,grid:88,levels:10,shadow:2048,shExt:44,msaa:4,refl:.34,lod0:14,lod1:48,cull:.42,far:1,flakes:15000,puffs:520,aurora:34,px:1,maxH:720,cap:60,trail:2048},
  dusuk:{grid:96,levels:10,shadow:1024,shExt:26,msaa:2,refl:0,lod0:9,lod1:52,cull:.42,far:.55,flakes:3600,puffs:260,aurora:14,px:1.35,trail:1024},
  orta:{grid:128,levels:10,shadow:2048,shExt:34,msaa:2,refl:.35,lod0:17,lod1:80,cull:.42,far:.8,flakes:9000,puffs:420,aurora:22,px:1.25,trail:2048},
  yuksek:{grid:160,levels:10,shadow:2048,shExt:42,msaa:4,refl:.5,lod0:27,lod1:112,cull:.42,far:1,flakes:17000,puffs:640,aurora:34,px:1.6,trail:2048}};

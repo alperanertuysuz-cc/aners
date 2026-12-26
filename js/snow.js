@@ -1,7 +1,8 @@
 // Kar: iz haritaları (dokunan her şey iz bırakır), arazi halkaları, donmuş göl, fener ışık haritası
 import * as THREE from 'three';
 import {U,COMMON,TRAIL,FOGF,META,H,M,hN,hF,mask,MN,FN,N1,NEAR,FAR,TS,rawMat,clamp,LITE} from './core.js';
-import {bake,fastTerrain,fastIceFrag,iceVert} from './fast.js';
+import {bake,fastIceFrag,iceVert} from './fast.js';
+import {karTerrain} from './kar.js';
 
 const quadCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 const HT=THREE.HalfFloatType;
@@ -57,23 +58,28 @@ export class Trails{
 }
 // ================================================================ fener ışık haritası
 export class LightMap{
-  constructor(r){this.r=r;this.rt=new THREE.WebGLRenderTarget(1024,1024,{type:HT,depthBuffer:false,magFilter:THREE.LinearFilter,minFilter:THREE.LinearFilter});U.uLM.value=this.rt.texture;this.L=[];
+  constructor(r){this.r=r;this.rt=new THREE.WebGLRenderTarget(1024,1024,{count:LITE?2:1,type:HT,depthBuffer:false,magFilter:THREE.LinearFilter,minFilter:THREE.LinearFilter});U.uLM.value=this.rt.texture;if(LITE)U.uLL.value=this.rt.textures[1];this.L=[];
     const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);this.max=96;this.a=new THREE.InstancedBufferAttribute(new Float32Array(this.max*4),4);this.b=new THREE.InstancedBufferAttribute(new Float32Array(this.max*4),4);g.setAttribute('a',this.a);g.setAttribute('b',this.b);this.g=g;
-    const m=new THREE.Mesh(g,new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor,vertexShader:`in vec3 position;in vec4 a,b;out vec2 q;flat out vec4 A,B;void main(){q=position.xy*b.y;A=a;B=b;gl_Position=vec4((a.xz+q)/256.,0.,1.);}`,
-      fragmentShader:`precision highp float;in vec2 q;flat in vec4 A,B;out vec4 o;void main(){float d=length(q),w=clamp(1.-pow(d/B.y,3.),0.,1.);float i=A.w*w*w/(1.+d*d/(B.x*B.x));o=${LITE?'vec4(-q.x*i,i*A.y,-q.y*i,i)':'B.z>.5?vec4(0.,0.,i,0.):vec4(i,i*A.y,0.,0.)'};}`}));
+    const m=new THREE.Mesh(g,new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor,uniforms:LITE?{uHN:U.uHN}:{},vertexShader:`in vec3 position;in vec4 a,b;out vec2 q;flat out vec4 A,B;void main(){q=position.xy*b.y;A=a;B=b;gl_Position=vec4((a.xz+q)/256.,0.,1.);}`,
+      fragmentShader:`precision highp float;in vec2 q;flat in vec4 A,B;${LITE?'precision highp sampler2D;uniform sampler2D uHN;layout(location=0) out vec4 o;layout(location=1) out vec4 o2;':'out vec4 o;'}void main(){float d=length(q),w=clamp(1.-pow(d/B.y,3.),0.,1.);float i=A.w*w*w/(1.+d*d/(B.x*B.x));o=${LITE?'vec4(-q.x*i,i*A.y,-q.y*i,i)':'B.z>.5?vec4(0.,0.,i,0.):vec4(i,i*A.y,0.,0.)'};${LITE?'float y=max(texelFetch(uHN,ivec2(clamp((A.xz+q)*2.+512.5,0.,1024.)),0).r,0.),dy=clamp(A.y-y,-1.4,2.2);i/=1.+dy*dy*.05;o2=vec4(normalize(vec3(-q.x,dy+.03,-q.y))*i,i);':''}}`}));
     m.frustumCulled=false;this.sc=new THREE.Scene();this.sc.add(m);this.dirty=true}
   add(x,y,z,k,core=2.2,rad=20,teal=0){const l={x,y,z,k,core,rad,teal,on:1};this.L.push(l);this.dirty=true;return l}
   // elde taşınan fener dokuya yazılmaz, doğrudan hesaplanır
   touch(l){if(LITE){l.hand=1;U.uHL.value.set(l.x,l.y,l.z,l.k*.72)}else this.dirty=true}
-  update(){if(!this.dirty)return;this.dirty=false;let n=0;for(const l of this.L){if(LITE&&l.teal)U.uTl.value.set(l.x,l.y,l.z,l.k);if(l.k*l.on<.002||n>=this.max||LITE&&(l.teal||l.hand))continue;this.a.setXYZW(n,l.x,l.y,l.z,l.k*l.on);this.b.setXYZW(n,l.core,l.rad,l.teal,0);n++}
+  update(){if(!this.dirty)return;this.dirty=false;if(LITE)return this.fast();let n=0;for(const l of this.L){if(LITE&&l.teal)U.uTl.value.set(l.x,l.y,l.z,l.k);if(l.k*l.on<.002||n>=this.max||LITE&&(l.teal||l.hand))continue;this.a.setXYZW(n,l.x,l.y,l.z,l.k*l.on);this.b.setXYZW(n,l.core,l.rad,l.teal,0);n++}
     this.a.needsUpdate=this.b.needsUpdate=true;this.g.instanceCount=n;const r=this.r,c=r.getClearColor(new THREE.Color()),al=r.getClearAlpha(),ac=r.autoClear;r.autoClear=false;r.setClearColor(0,0);r.setRenderTarget(this.rt);r.clear();if(n)r.render(this.sc,quadCam);r.setRenderTarget(null);r.setClearColor(c,al);r.autoClear=ac}
 }
 // ================================================================ arazi
+LightMap.prototype.fast=function(){const r=this.r;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;const grow=(x,z,R)=>{x0=Math.min(x0,x-R);z0=Math.min(z0,z-R);x1=Math.max(x1,x+R);z1=Math.max(z1,z+R)},A=[];
+  for(const l of this.L){if(l.teal){U.uTl.value.set(l.x,l.y,l.z,l.k);continue}if(l.hand)continue;const k=l.k*l.on<.002?0:l.k*l.on,p=l.p||(l.p=[0,0,0,0]);if(p[3]!==k||k&&(p[0]!==l.x||p[1]!==l.y||p[2]!==l.z)){if(p[3])grow(p[0],p[2],l.rad);if(k)grow(l.x,l.z,l.rad);p[0]=l.x;p[1]=l.y;p[2]=l.z;p[3]=k}if(k)A.push(l)}
+  if(x1<x0)return;const a=clamp(Math.floor((x0+256)*2)-1,0,1024),b=clamp(Math.floor((z0+256)*2)-1,0,1024),c=clamp(Math.ceil((x1+256)*2)+1,0,1024),d=clamp(Math.ceil((z1+256)*2)+1,0,1024);if(c<=a||d<=b)return;let n=0;
+  for(const l of A){if(n>=this.max||l.x+l.rad<x0||l.x-l.rad>x1||l.z+l.rad<z0||l.z-l.rad>z1)continue;this.a.setXYZW(n,l.x,l.y,l.z,l.p[3]);this.b.setXYZW(n++,l.core,l.rad,0,0)}
+  this.a.needsUpdate=this.b.needsUpdate=true;this.g.instanceCount=n;const col=r.getClearColor(new THREE.Color()),al=r.getClearAlpha(),ac=r.autoClear,t=this.rt;if(!this.once){this.once=1;r.setClearColor(0,0);r.setRenderTarget(t);r.clear()}r.autoClear=false;r.setClearColor(0,0);t.scissorTest=true;t.scissor.set(a,b,c-a,d-b);r.setRenderTarget(t);r.clear();if(n)r.render(this.sc,quadCam);t.scissorTest=false;r.setRenderTarget(null);r.setClearColor(col,al);r.autoClear=ac};
 export function initMaps(r){U.uHN.value=floatTex(hN,N1);U.uHF.value=floatTex(hF,FN);U.uNN.value=normalTex(hN,N1,NEAR/(N1-1));U.uNF.value=normalTex(hF,FN,FAR/(FN-1));
   const t=new THREE.DataTexture(mask,MN,MN,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;U.uMask.value=t;}
 export const bakeAll=r=>bake(r);
 export function makeTerrain(Q){
-  if(LITE)return fastTerrain(Q);
+  if(LITE)return karTerrain(Q);
   const m=Q.grid,cell=12.8/m,LV=Q.levels,pos=[],idx=[];
   for(let L=0;L<LV;L++){const b=pos.length/3,h=m/2,hole=L?m/4-1:-1;for(let j=-h;j<=h;j++)for(let i=-h;i<=h;i++)pos.push(i,L,j);
     for(let j=-h;j<h;j++)for(let i=-h;i<h;i++){if(i>=-hole&&i<hole&&j>=-hole&&j<hole)continue;const a=b+(j+h)*(m+1)+i+h,c=a+m+1;if((i+j)&1)idx.push(a,c,a+1,a+1,c,c+1);else idx.push(a,c,c+1,a,c+1,a+1)}}
@@ -146,9 +152,9 @@ export function makeIce(Q){
       gl_FragColor=vec4(doFog(col,vW),1.);}`});
   const g=new THREE.PlaneGeometry(170,140,LITE?28:1,LITE?23:1);g.rotateX(-Math.PI/2);const me=new THREE.Mesh(g,mat);me.position.set(-55,0,35);
   // düzlem yansıması
-  const rt=new THREE.WebGLRenderTarget(4,4,LITE?{type:THREE.UnsignedInt101111Type,format:THREE.RGBFormat}:{type:HT,samples:0}),cam=new THREE.PerspectiveCamera();uR.value=rt.texture;
+  const rt=new THREE.WebGLRenderTarget(4,4,LITE?{type:THREE.UnsignedInt101111Type,format:THREE.RGBFormat,resolveDepthBuffer:false}:{type:HT,samples:0}),cam=new THREE.PerspectiveCamera();uR.value=rt.texture;
   const pl=new THREE.Plane(),q=new THREE.Vector4(),cp=new THREE.Vector4(),v=new THREE.Vector3(),fr=new THREE.Frustum(),mm=new THREE.Matrix4(),box=new THREE.Box3(new THREE.Vector3(-135,-.3,-30),new THREE.Vector3(25,.3,100));
-  me.userData.reflect=(r,scene,c,hide,on)=>{if(LITE&&on&&uRk.value&&(me.userData.f=(me.userData.f||0)+1)%2)return;uRk.value=0;if(!on||c.position.y<.05)return;mm.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);fr.setFromProjectionMatrix(mm);if(!fr.intersectsBox(box))return;
+  me.userData.reflect=(r,scene,c,hide,on)=>{uRk.value=0;if(!on||c.position.y<.05)return;mm.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);fr.setFromProjectionMatrix(mm);if(!fr.intersectsBox(box))return;
     const s=r.getDrawingBufferSize(new THREE.Vector2()),W=Math.round(s.x*Q.refl),Hh=Math.round(s.y*Q.refl);if(rt.width!==W||rt.height!==Hh)rt.setSize(W,Hh);
     cam.near=c.near;cam.far=c.far;cam.projectionMatrix.copy(c.projectionMatrix);cam.position.set(c.position.x,-c.position.y,c.position.z);
     const f=v.set(0,0,-1).applyQuaternion(c.quaternion).clone(),u=new THREE.Vector3(0,1,0).applyQuaternion(c.quaternion);f.y*=-1;u.y*=-1;cam.fov=c.fov;cam.aspect=c.aspect;cam.up.copy(u);cam.lookAt(cam.position.clone().add(f));

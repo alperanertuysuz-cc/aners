@@ -38,6 +38,7 @@ h1,h2,#place{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:
 .hud{display:none}.play .hud{display:flex}.clean .hud{opacity:0!important;pointer-events:none!important}
 #top{position:fixed;top:var(--t);right:var(--r);gap:10px;align-items:center}
 .pill{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--glass);backdrop-filter:blur(8px);font-variant-numeric:tabular-nums}
+body.lite .pill,body.lite #help{backdrop-filter:none;background:rgba(13,24,52,.80)}
 #lampc svg{transition:filter .5s,transform .5s}#lampc.hit svg{filter:drop-shadow(0 0 10px var(--lamp)) brightness(1.5);transform:scale(1.35)}
 #mopen{width:44px;padding:0;justify-content:center}
 #place{left:50%;top:13vh;transform:translate(-50%,10px);font-size:clamp(30px,4vw,46px);text-shadow:0 2px 26px rgba(6,12,30,.8);white-space:nowrap}#place.on{transform:translate(-50%,0)}

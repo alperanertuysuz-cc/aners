@@ -41,8 +41,15 @@ export async function unpack(progress){
   for(let j=0;j<n0;j++)for(let i=0;i<N1;i++){const a=i>>1;tmp[j*N1+i]=i&1?(-h0[j*n0+cl(a-1)]+9*h0[j*n0+a]+9*h0[j*n0+cl(a+1)]-h0[j*n0+cl(a+2)])/16:h0[j*n0+a]}
   for(let j=0;j<N1;j++){const b=j>>1;for(let i=0;i<N1;i++)hN[j*N1+i]=j&1?(-tmp[cl(b-1)*N1+i]+9*tmp[b*N1+i]+9*tmp[cl(b+1)*N1+i]-tmp[cl(b+2)*N1+i])/16:tmp[b*N1+i]}
   const [mo]=META._mask,mb=new Uint8Array(buf,mo,MN*MN*4);mask=new Uint8Array(MN*MN*4);for(let a=0;a<4;a++)for(let i=0;i<MN*MN;i++)mask[i*4+a]=mb[a*MN*MN+i];
+  if(LITE){const {LODH,LODB}=await import('./lod.js'),q=atob(LODB),w=new Uint8Array(q.length);for(let i=0;i<q.length;i++)w[i]=q.charCodeAt(i);const b=new Uint8Array(await new Response(new Blob([w]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+    for(const k in LODH)LODS[k]=LODH[k].map(([o,n])=>{const ix=new Uint32Array(n);let v=0;for(let i=0;i<n;i++){let d=0,s=0,c;do{c=b[o++];d|=(c&127)<<s;s+=7}while(c&128);v+=d>>>1^-(d&1);ix[i]=v}return subset(GEO[k],ix)})}
   progress(.6);
 }
+// sadeleştirilmiş üçgen listesinden, yalnızca kullandığı köşeleri taşıyan geometri
+export const LODS={};
+export function subset(g,ix){const mp=new Int32Array(g.attributes.position.count).fill(-1),id=[],o=new THREE.BufferGeometry(),ni=new Uint16Array(ix.length);for(let i=0;i<ix.length;i++){let j=mp[ix[i]];if(j<0){j=mp[ix[i]]=id.length;id.push(ix[i])}ni[i]=j}
+  const cp=(k,n,A,nz)=>{const a=g.attributes[k];if(!a)return;const q=new A(id.length*n),G=['getX','getY','getZ','getW'];for(let i=0;i<id.length;i++)for(let c=0;c<n;c++)q[i*n+c]=nz?Math.round(a[G[c]](id[i])*255):a[G[c]](id[i]);o.setAttribute(k,new THREE.BufferAttribute(q,n,!!nz))};
+  cp('position',3,Float32Array);cp('normal',3,Float32Array);cp('aCol',4,Uint8Array,1);cp('aK',1,Float32Array);cp('uv',2,Float32Array);o.setIndex(new THREE.BufferAttribute(ni,1));o.computeBoundingSphere();o.computeBoundingBox();return o}
 // Yakın köşeleri birleştirip uzaktan bakılacak hafif modeli üretir
 export function thin(g,cell){const P=g.attributes.position,N=g.attributes.normal,C=g.attributes.aCol,Kk=g.attributes.aK,ix=g.index.array,mp=new Map(),n=P.count,to=new Uint32Array(n),acc=[];
   for(let i=0;i<n;i++){const nx=N.getX(i),ny=N.getY(i),nz=N.getZ(i),ax=Math.abs(nx),ay=Math.abs(ny),az=Math.abs(nz),f=ay>=ax&&ay>=az?(ny>0?0:1):ax>az?(nx>0?2:3):(nz>0?4:5);const x=Math.round(P.getX(i)/cell)+2048,y=Math.round(P.getY(i)/cell)+2048,z=Math.round(P.getZ(i)/cell)+2048,k=((x*4096+y)*4096+z)*128+Kk.getX(i)*6+f;let j=mp.get(k);if(j===undefined){j=acc.length;mp.set(k,j);acc.push([0,0,0,0,0,0,0,0,0,0,Kk.getX(i),0])}to[i]=j;const a=acc[j];a[0]+=P.getX(i);a[1]+=P.getY(i);a[2]+=P.getZ(i);a[3]+=nx;a[4]+=ny;a[5]+=nz;a[6]+=C.getX(i);a[7]+=C.getY(i);a[8]+=C.getZ(i);a[9]+=C.getW(i);a[11]++}
@@ -68,7 +75,7 @@ export const U={
   uFrond:{value:null},uHero:{value:new THREE.Vector4(0,-99,0,0)},uNight:{value:0},uWind:{value:.4},
   // hızlı yol
   uNz:{value:null},uRip:{value:null},uGrn:{value:null},uSpk:{value:null},uIce:{value:null},uFA:{value:null},uSunL:{value:new THREE.Color()},uHS:{value:new THREE.Color()},uHG:{value:new THREE.Color()},
-  uSM:{value:null},uDM:{value:null},uSMm:{value:new THREE.Matrix4()},uDMm:{value:new THREE.Matrix4()},uHL:{value:new THREE.Vector4(0,-99,0,0)},uTl:{value:new THREE.Vector4(0,-99,0,0)},uSkA:{value:null},uSkB:{value:null},uSkM:{value:0},uFo:{value:null},uF4:{value:null},uFogK:{value:new THREE.Vector2()}};
+  uSM:{value:null},uDM:{value:null},uSMm:{value:new THREE.Matrix4()},uDMm:{value:new THREE.Matrix4()},uHL:{value:new THREE.Vector4(0,-99,0,0)},uTl:{value:new THREE.Vector4(0,-99,0,0)},uSkA:{value:null},uSkB:{value:null},uSkM:{value:0},uFo:{value:null},uF4:{value:null},uFogK:{value:new THREE.Vector2()},uK0:{value:null},uK1:{value:null},uK2:{value:null},uK3:{value:null},uLL:{value:null},uWr:{value:new THREE.Color()},uIcn:{value:null}};
 export const COMMON=/*glsl*/`
 uniform float uT,uFog,uWin,uFlick,uNight,uWind;uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uGDir,uAmb;uniform sampler2D uLM;${LITE?'uniform sampler2D uNz;uniform vec4 uHL,uTl;':''}
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}

@@ -2,9 +2,8 @@
 import * as THREE from 'three';
 import {U,GEO,META,H,M,grad,solidMat,rawMat,LITE,rng,clamp,lerp,ss,damp,dAng} from './core.js';
 import {lods,prep} from './fast.js';
-import {thin} from './core.js';
 const V3=THREE.Vector3,PI=Math.PI;let mat;
-const part=(name,p,x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);if(name){const m=new THREE.Mesh(GEO[name],mat);m.castShadow=m.receiveShadow=true;m.frustumCulled=LITE;g.add(m);g.mesh=m}p.add(g);return g};
+const part=(name,p,x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);if(name){const L=LITE&&lods(name),m=new THREE.Mesh(L?L[1]:GEO[name],mat);if(L){m.userData.g=L;m.userData.sg=L[L.length-1]}m.castShadow=m.receiveShadow=true;m.frustumCulled=LITE;g.add(m);g.mesh=m}p.add(g);return g};
 const vcol=(g,rgb,k)=>{const n=g.attributes.position.count;g.setAttribute('aCol',new THREE.BufferAttribute(new Uint8Array(n*4).map((_,i)=>[...rgb,255][i%4]),4,true));g.setAttribute('aK',new THREE.Float32BufferAttribute(new Array(n).fill(k),1));return g};
 
 // ================================================================ yolcu
@@ -45,12 +44,12 @@ export class Hero{
     this.swv+=(-this.sw*38-this.swv*2.2+ctx.acc*1.2+Math.sin(this.ph*2)*sp*1.6)*dt;this.sw+=this.swv*dt;this.lamp.position.copy(h);this.lamp.rotation.set(clamp(this.sw*.35,-.6,.6),this.yaw,0,'YXZ');
     const l=this.lmh,k=this.lv*(.10+.95*U.uWin.value);if(Math.abs(l.x-h.x)+Math.abs(l.z-h.z)>.03||Math.abs(l.k-k)>.004){l.x=h.x;l.y=Math.max(h.y-.1,this.y+.55);l.z=h.z;l.k=k<.004?0:k;this.W.lm.touch(l)}
     this.scarf(dt,ctx)}
-  scarf(dt,ctx){const n=this.sn,h=Math.min(dt,.033),wd=U.uWind.value,T=U.uT.value;for(const s of this.sc){const a=new V3(-.10+s.k*.055,.43,-.115).applyMatrix4(this.body.matrixWorld);const back=new V3(-Math.sin(this.yaw),0,-Math.cos(this.yaw)),side=new V3(back.z,0,-back.x);
+  scarf(dt,ctx){const n=this.sn,h=Math.min(dt,.033),dr=Math.pow(.965,h*30)*Math.min(1.5,h/(this.ph0||h)),wd=U.uWind.value,T=U.uT.value;for(const s of this.sc){const a=new V3(-.10+s.k*.055,.43,-.115).applyMatrix4(this.body.matrixWorld);const back=new V3(-Math.sin(this.yaw),0,-Math.cos(this.yaw)),side=new V3(back.z,0,-back.x);
       if(!s.init||s.p[0].distanceTo(a)>1.5){s.init=1;for(let i=0;i<n;i++){s.p[i].copy(a).addScaledVector(back,i*.02).y-=i*.075;s.o[i].copy(s.p[i])}}
-      for(let i=1;i<n;i++){const p=s.p[i],o=s.o[i],vx=(p.x-o.x)*.965,vy=(p.y-o.y)*.965,vz=(p.z-o.z)*.965;o.copy(p);const g=Math.sin(T*3.3+i*.9+s.k*2)*.5+.5;p.x+=vx+(wd*2.6*g)*h*h;p.y+=vy-6.5*h*h;p.z+=vz+(wd*1.2*g)*h*h}
+      for(let i=1;i<n;i++){const p=s.p[i],o=s.o[i],vx=(p.x-o.x)*dr,vy=(p.y-o.y)*dr,vz=(p.z-o.z)*dr;o.copy(p);const g=Math.sin(T*3.3+i*.9+s.k*2)*.5+.5;p.x+=vx+(wd*2.6*g)*h*h;p.y+=vy-6.5*h*h;p.z+=vz+(wd*1.2*g)*h*h}
       const L=.082;for(let it=0;it<5;it++){s.p[0].copy(a);for(let i=1;i<n;i++){const p=s.p[i],q=s.p[i-1],d=p.distanceTo(q)||1e-4,k=(d-L)/d;if(i===1){p.lerp(q,k)}else{const mx=(q.x-p.x)*k*.5,my=(q.y-p.y)*k*.5,mz=(q.z-p.z)*k*.5;p.x+=mx;p.y+=my;p.z+=mz;q.x-=mx;q.y-=my;q.z-=mz}}
         for(let i=1;i<n;i++){const p=s.p[i],dx=p.x-this.x,dz=p.z-this.z,bk=dx*back.x+dz*back.z,sd=dx*side.x+dz*side.z;const pk=p.y<this.y+1.22&&p.y>this.y+.62&&Math.abs(sd)<.17?.36:.24;if(bk<pk&&Math.hypot(bk,sd)<.42){const e=pk-bk;p.x+=back.x*e*.5;p.z+=back.z*e*.5}if(p.y<this.y+.06)p.y=this.y+.06}}
-      const P=s.m.geometry.attributes.position,N=s.m.geometry.attributes.normal;for(let i=0;i<n;i++){const p=s.p[i],tw=.055*(1-.1*i/n);P.setXYZ(i*2,p.x-side.x*tw,p.y,p.z-side.z*tw);P.setXYZ(i*2+1,p.x+side.x*tw,p.y,p.z+side.z*tw);const q=s.p[Math.min(i+1,n-1)],r=s.p[Math.max(i-1,0)];const t=this._t||(this._t=new V3());t.subVectors(q,r).cross(side).normalize();if(t.dot(back)<0)t.negate();N.setXYZ(i*2,t.x,t.y,t.z);N.setXYZ(i*2+1,t.x,t.y,t.z)}P.needsUpdate=N.needsUpdate=true}}
+      const P=s.m.geometry.attributes.position,N=s.m.geometry.attributes.normal;for(let i=0;i<n;i++){const p=s.p[i],tw=.055*(1-.1*i/n);P.setXYZ(i*2,p.x-side.x*tw,p.y,p.z-side.z*tw);P.setXYZ(i*2+1,p.x+side.x*tw,p.y,p.z+side.z*tw);const q=s.p[Math.min(i+1,n-1)],r=s.p[Math.max(i-1,0)];const t=this._t||(this._t=new V3());t.subVectors(q,r).cross(side).normalize();if(t.dot(back)<0)t.negate();N.setXYZ(i*2,t.x,t.y,t.z);N.setXYZ(i*2+1,t.x,t.y,t.z)}P.needsUpdate=N.needsUpdate=true}this.ph0=h}
 }
 // ================================================================ dört ayaklılar
 class Quad{
@@ -58,10 +57,10 @@ class Quad{
     this.legs=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([s,f])=>{const u=part(`${pre}_leg${f>0?'F':'B'}U`,b,s*o.lx,o.ly,f>0?o.zf:o.zb);u.lo=part(`${pre}_leg${f>0?'F':'B'}L`,u,0,-o.lu,f>0?0:-.02);u.s=s;u.f=f;return u});
     this.x=o.x;this.z=o.z;this.yaw=o.yaw||0;this.sp=0;this.ph=Math.random()*6;this.sit=0;this.graze=0;this.want=0;this.hy=0;this.hp=0;this.pi=0;this.y=H(o.x,o.z)}
   // uzaktayken hafif model
-  detail(far){if(!LITE||far===this.fr)return;this.fr=far;this.root.traverse(o=>{if(o.isMesh){if(!o.userData.g)o.userData.g=[o.geometry,prep(thin(o.geometry,.034))];o.geometry=o.userData.g[far]}})}
-  anim(dt,wag=0){const o=this.o,T=U.uT.value,run=clamp((this.sp-o.trot)/o.trot),Am=clamp(this.sp/1.2)*(.42+.30*run);this.ph+=dt*this.sp/(o.str*(1+run*.7))*PI*2;const st=this.sit;
+  detail(far){if(!LITE||far===this.fr)return;this.fr=far;this.root.traverse(o=>{if(o.isMesh&&o.userData.g){const L=o.userData.g;o.geometry=L[far?L.length-1:1];o.material=far?mat.userData.far:mat}})}
+  anim(dt,wag=0){const o=this.o,T=U.uT.value,run=clamp((this.sp-o.trot)/o.trot),Am=clamp(this.sp/1.2)*(.42+.30*run),p0=this.ph;this.ph+=dt*this.sp/(o.str*(1+run*.7))*PI*2;const st=this.sit;
     this.legs.forEach((l,i)=>{const q=this.ph+(run>.5?(l.f>0?0:PI*.95)+(l.s>0?0:.5):((i===0||i===3)?0:PI)),s=Math.sin(q),c=Math.max(0,Math.cos(q));let u=-Am*s-c*Am*.4,k=l.f>0?-0:.0;let kn=(l.f>0?1:-.2)*c*Am*1.7+(l.f>0?.02:0);if(l.f<0)kn=c*Am*1.2;if(st>0){if(l.f<0){u=lerp(u,-1.35,st);kn=lerp(kn,1.35,st)}else{u=lerp(u,.42,st);kn=lerp(kn,0,st)}}l.rotation.x=u;l.lo.rotation.x=kn;
-      const a=Math.floor((q-dt*this.sp/o.str*6-1.3)/(2*PI)),b=Math.floor((q-1.3)/(2*PI));if(b>a&&this.sp>.2&&this.trail){const X=this.x+Math.sin(this.yaw)*(l.f*o.zf*o.s)+Math.cos(this.yaw)*l.s*o.lx*o.s,Z=this.z+Math.cos(this.yaw)*(l.f*o.zf*o.s)-Math.sin(this.yaw)*l.s*o.lx*o.s,d=o.paw;this.W.trails.stamp(X,Z,X+Math.sin(this.yaw)*d*.6,Z+Math.cos(this.yaw)*d*.6,d,.75,.4)}});
+      const a=Math.floor((q-(this.ph-p0)-1.3)/(2*PI)),b=Math.floor((q-1.3)/(2*PI));if(b>a&&this.sp>.2&&this.trail){const X=this.x+Math.sin(this.yaw)*(l.f*o.zf*o.s)+Math.cos(this.yaw)*l.s*o.lx*o.s,Z=this.z+Math.cos(this.yaw)*(l.f*o.zf*o.s)-Math.sin(this.yaw)*l.s*o.lx*o.s,d=o.paw;this.W.trails.stamp(X,Z,X+Math.sin(this.yaw)*d*.6,Z+Math.cos(this.yaw)*d*.6,d,.75,.4)}});
     const bob=Math.abs(Math.sin(this.ph))*.03*clamp(this.sp)*(1+run*2);this.body.position.y=o.h+bob-st*o.h*.24;this.body.rotation.x=lerp(run*.10*Math.sin(this.ph),-.42,st)+this.graze*.04;this.body.position.z=-st*.05;
     this.head.rotation.y=damp(this.head.rotation.y,clamp(this.hy,-1.1,1.1),6,dt);this.head.rotation.x=damp(this.head.rotation.x,this.hp+st*.36,6,dt);this.tail.rotation.y=Math.sin(T*(wag?13:2.2))*(wag?.5:.10);
     // karın içinde zemine otur
@@ -110,9 +109,9 @@ export class Sled{
       // hafifçe yamaç aşağı döner
       const sl=Math.hypot(gx,gz);if(sl>.08&&Math.abs(this.v)>.5)this.yaw+=dAng(this.yaw,Math.atan2(-gx,-gz))*Math.min(1,dt*sl*.55);
       const vy=f*this.v;if(this.air>.18){ev.land(this.air,-this.vy);this.v*=.96}this.air=0;this.vy=vy;this.y=damp(this.y,base,30,dt);if(this.y<base)this.y=base;
-      const [ax,az]=grad(this.x+s*this.v*.08,this.z+c*this.v*.08,.8),f2=ax*s+az*c;if(this.v>6.5&&vy-f2*this.v>.85*9.81*dt*6){this.vy=vy;this.y=base+.05;this.gr=false}
+      const [ax,az]=grad(this.x+s*this.v*.08,this.z+c*this.v*.08,.8),f2=ax*s+az*c;if(this.v>6.5&&vy-f2*this.v>1.67){this.vy=vy;this.y=base+.05;this.gr=false}
     }else{this.air+=dt;this.vy-=9.81*dt;this.y+=this.vy*dt;this.yaw-=this.steer*dt*.7}
-    this.x+=Math.sin(this.yaw)*this.v*dt;this.z+=Math.cos(this.yaw)*this.v*dt;const p={x:this.x,z:this.z},hit=W.collide(p,.42,this.y);if(hit){const push=Math.hypot(p.x-this.x,p.z-this.z);this.x=p.x;this.z=p.z;if(Math.abs(this.v)>2.5)ev.bump(hit,Math.abs(this.v));this.v*=push>.02?Math.exp(-dt*14):.98}else{this.x=p.x;this.z=p.z}
+    this.x+=Math.sin(this.yaw)*this.v*dt;this.z+=Math.cos(this.yaw)*this.v*dt;const p={x:this.x,z:this.z},hit=W.collide(p,.42,this.y);if(hit){const push=Math.hypot(p.x-this.x,p.z-this.z);this.x=p.x;this.z=p.z;if(Math.abs(this.v)>2.5)ev.bump(hit,Math.abs(this.v));this.v*=push>.6*dt?Math.exp(-dt*14):Math.pow(.98,dt*30)}else{this.x=p.x;this.z=p.z}
     this.pit=damp(this.pit,this.air>.05?-.10:-Math.atan(f),10,dt);this.rol=damp(this.rol,Math.atan(gx*c-gz*s)+this.steer*.07*clamp(this.v/6),8,dt);this.tracks(this.air>.05);this.place();return{ice,air:this.air,dp}}
 }
 // ================================================================ kar topu ve kardan adam
@@ -120,7 +119,7 @@ export class Balls{
   constructor(W){this.W=W;this.men=[];this.cur=null;const g=new THREE.IcosahedronGeometry(1,5),p=g.attributes.position;const v=new V3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();const n=Math.sin(v.x*7+1)*Math.sin(v.y*6+2)*Math.sin(v.z*8)*.035+Math.sin(v.x*17)*Math.sin(v.y*15+1)*Math.sin(v.z*19+3)*.018;v.multiplyScalar(1+n);p.setXYZ(i,v.x,v.y,v.z)}
     // düz üçgen kenarı kalmasın
     g.deleteAttribute('uv');const idx=[],mp=new Map(),np=[];for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(q=>q.toFixed(4)).join();if(!mp.has(k)){mp.set(k,np.length/3);np.push(p.getX(i),p.getY(i),p.getZ(i))}idx.push(mp.get(k))}
-    const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(np,3));q.setIndex(idx);q.computeVertexNormals();vcol(q,[240,244,250],4);this.geo=q}
+    const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(np,3));q.setIndex(idx);q.computeVertexNormals();vcol(q,[240,244,250],4);this.geo=LITE?prep(q):q}
   mesh(r){const m=new THREE.Mesh(this.geo,this.W.solid);m.scale.setScalar(r);m.castShadow=m.receiveShadow=true;this.W.scene.add(m);return m}
   start(h){const r=.13;this.cur={r,x:h.x+Math.sin(h.yaw)*.55,z:h.z+Math.cos(h.yaw)*.55,m:this.mesh(r),d:0}}
   roll(dt,h){const b=this.cur,ox=b.x,oz=b.z,off=.34+b.r;b.x=h.x+Math.sin(h.yaw)*off;b.z=h.z+Math.cos(h.yaw)*off;const dx=b.x-ox,dz=b.z-oz,d=Math.hypot(dx,dz),dp=H(b.x,b.z)<0?.1:M(b.x,b.z,0);b.d+=d;b.r=Math.min(.60,Math.cbrt(b.r**3+d*dp*.0062*(1+b.r*3)));b.m.scale.setScalar(b.r);if(d>1e-4)b.m.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new V3(dz/d,0,-dx/d),d/b.r));
@@ -136,7 +135,7 @@ export class Balls{
     for(const s of[-1,1])coal(s*hr*.34,hy+hr*.30,hr*.86,hr*.105);for(let i=-2;i<=2;i++)coal(i*hr*.17,hy-hr*.38+i*i*hr*.045,hr*.86,hr*.055);const r1=m.balls[1],y1=m.ms[1].position.y;for(let i=0;i<3;i++)coal(0,y1+r1*(.42-i*.38),r1*Math.sqrt(1-(.42-i*.38)**2)*.99,r1*.075);
     add('twig',r1*.78,y1+r1*.25,0,r1*2.5,0,-.25,.25);add('twig',-r1*.78,y1+r1*.25,0,r1*2.5,0,PI+.25,-.12);
     const t=new THREE.Mesh(vcol(new THREE.TorusGeometry(hr*.80,hr*.17,8,26).rotateX(PI/2),[176,52,44],7),this.W.solidA);t.position.y=hy-hr*.70;t.scale.y=.8;g.add(t);const e=new THREE.Mesh(vcol(new THREE.BoxGeometry(hr*.30,hr*1.15,hr*.12),[176,52,44],7),this.W.solidA);e.position.set(hr*.42,hy-hr*1.25,hr*.92);e.rotation.set(-.22,0,.12);g.add(e);
-    this.W.scene.add(g);m.g=g}
+    if(LITE){g.traverse(o=>{if(o.isMesh)prep(o.geometry)});for(const o of m.ms)o.userData.still=1;g.traverse(o=>o.userData.still=1)}this.W.scene.add(g);m.g=g}
   load(l){for(const s of l){const m={x:s.x,z:s.z,yaw:s.a,balls:s.b,ms:s.b.map(r=>this.mesh(r)),done:false};this.men.push(m);this.pose(m);this.col(m);if(s.b.length>2)this.finish(m)}}
   save(){return this.men.slice(-12).map(m=>({x:+m.x.toFixed(2),z:+m.z.toFixed(2),a:+m.yaw.toFixed(2),b:m.balls.map(r=>+r.toFixed(3))}))}
 }
@@ -150,7 +149,7 @@ export class Train{
   update(dt,h,sky,aud){const d=this.dist(this.s);if(this.wait>0){this.v=0;this.wait-=dt;if(this.wait<=0){aud.whistle(this.hd,.7);this.v=.05;this.s+=.6}}else{const br=.75,tv=d<this.L-4?Math.min(this.V,Math.sqrt(2*br*Math.max(d-.02,0))+.04):this.V;this.v=this.v<tv?Math.min(tv,this.v+dt*.75):tv;this.s+=this.v*dt;if(d<.12){this.wait=26;this.s=this.stop;aud.bell(this.hd)}
       if(!this.w1&&d<95&&d>60){this.w1=1;aud.whistle(this.hd,1)}if(d<50)this.w1=0}
     this.s%=this.L;this.hd=1e9;this.cars.forEach((g,i)=>{const c=this.carAt(i);const sw=Math.sin(U.uT.value*3.1+i*1.7)*.006*clamp(this.v/6);g.position.set(c.x,c.y+Math.abs(Math.sin(U.uT.value*6+i))*.008*clamp(this.v/6),c.z);g.rotation.set(sw,c.a-PI/2,c.g);g.updateMatrixWorld(true);c.hid=this.inTun(this.s-this.off[i]);g.visible=!c.hid||h.train;this.hd=Math.min(this.hd,Math.hypot(c.x-h.x,c.z-h.z));const l=this.lm[i];l.x=c.x;l.y=c.y+1.6;l.z=c.z;l.k=c.hid?0:(.06+.26*U.uWin.value)*(i?1:.7)});
-    {const c=this.W.railAt(this.s+9),l=this.lm[3];l.x=c.x;l.y=c.y+1.8;l.z=c.z;l.k=this.inTun(this.s+4)?0:.10+.75*U.uWin.value}if(LITE){this.fr=(this.fr||0)+1;if(this.hd<210&&this.fr%3===0&&(this.v>0||this.fr<9))this.W.lm.dirty=true;const k=this.hd<16?0:this.hd<60?1:2;if(k!==this.lk){this.lk=k;this.cars.forEach((g,i)=>g.children[0].geometry=lods(i?'wagon':'loco')[k])}}else if(this.hd<260||this.lm.some(l=>l.k))this.W.lm.dirty=true;
+    {const c=this.W.railAt(this.s+9),l=this.lm[3];l.x=c.x;l.y=c.y+1.8;l.z=c.z;l.k=this.inTun(this.s+4)?0:.10+.75*U.uWin.value}if(LITE){this.fr=(this.fr||0)+1;if(this.hd<210&&this.fr%3===0&&(this.v>0||this.fr<9))this.W.lm.dirty=true;const k=this.hd<9?0:this.hd<20?1:this.hd<52?2:this.hd<104?3:4;if(k!==this.lk){this.lk=k;this.cars.forEach((g,i)=>{const m=g.children[0];m.geometry=lods(i?'wagon':'loco')[k];m.material=k>2?this.W.solid.userData.far:this.W.solid})}}else if(this.hd<260||this.lm.some(l=>l.k))this.W.lm.dirty=true;
     // buhar
     this.sm-=dt*(this.v>.5?1+this.v*.35:.5);if(this.sm<0&&this.hd<330&&!this.inTun(this.s+2)){this.sm=.42;const p=new V3(2.35,3.3,0).applyMatrix4(this.cars[0].matrixWorld),k=clamp(this.v/6);sky.puff(p.x,p.y,p.z,(Math.random()-.5)*.3,1.6+k*1.1,(Math.random()-.5)*.3,.34,3.1+k*1.3,6.5,.46,1,0);if(this.v>.3&&Math.random()<.5){const q=new V3(2.1,.7,Math.random()<.5?-1:1).applyMatrix4(this.cars[0].matrixWorld);sky.puff(q.x,q.y,q.z,0,.25,0,.3,1.7,2.4,.26,1,0)}}
     const D=this.v>1&&this.hd<120;if(D&&Math.random()<dt*22){const c=this.W.railAt(this.s-this.off[2]-4.5+Math.random()*20);if(!this.inTun(this.s-20))sky.puff(c.x+(Math.random()-.5)*2.6,c.y+.3,c.z+(Math.random()-.5)*2.6,0,.5,0,.2,1.3,1.6,.22,0,.1)}}
