@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {U,COMMON,TRAIL,FOGF,META,H,M,hN,hF,mask,MN,FN,N1,NEAR,FAR,TS,rawMat,clamp,LITE} from './core.js';
 import {bake,fastIceFrag,iceVert} from './fast.js';
-import {karTerrain} from './kar.js';
+import {karTerrain,KAYA} from './kar.js';
 
 const quadCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 const HT=THREE.HalfFloatType;
@@ -59,20 +59,23 @@ export class Trails{
 // ================================================================ fener ışık haritası
 export class LightMap{
   constructor(r){this.r=r;this.rt=new THREE.WebGLRenderTarget(1024,1024,{count:LITE?2:1,type:HT,depthBuffer:false,magFilter:THREE.LinearFilter,minFilter:THREE.LinearFilter});U.uLM.value=this.rt.texture;if(LITE)U.uLL.value=this.rt.textures[1];this.L=[];
-    const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);this.max=96;this.a=new THREE.InstancedBufferAttribute(new Float32Array(this.max*4),4);this.b=new THREE.InstancedBufferAttribute(new Float32Array(this.max*4),4);g.setAttribute('a',this.a);g.setAttribute('b',this.b);this.g=g;
-    const m=new THREE.Mesh(g,new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor,uniforms:LITE?{uHN:U.uHN}:{},vertexShader:`in vec3 position;in vec4 a,b;out vec2 q;flat out vec4 A,B;void main(){q=position.xy*b.y;A=a;B=b;gl_Position=vec4((a.xz+q)/256.,0.,1.);}`,
-      fragmentShader:`precision highp float;in vec2 q;flat in vec4 A,B;${LITE?'precision highp sampler2D;uniform sampler2D uHN;layout(location=0) out vec4 o;layout(location=1) out vec4 o2;':'out vec4 o;'}void main(){float d=length(q),w=clamp(1.-pow(d/B.y,3.),0.,1.);float i=A.w*w*w/(1.+d*d/(B.x*B.x));o=${LITE?'vec4(-q.x*i,i*A.y,-q.y*i,i)':'B.z>.5?vec4(0.,0.,i,0.):vec4(i,i*A.y,0.,0.)'};${LITE?'float y=max(texelFetch(uHN,ivec2(clamp((A.xz+q)*2.+512.5,0.,1024.)),0).r,0.),dy=clamp(A.y-y,-1.4,2.2);i/=1.+dy*dy*.05;o2=vec4(normalize(vec3(-q.x,dy+.03,-q.y))*i,i);':''}}`}));
+    const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);this.max=160;this.a=new THREE.InstancedBufferAttribute(new Float32Array(this.max*4),4);this.b=new THREE.InstancedBufferAttribute(new Float32Array(this.max*4),4);g.setAttribute('a',this.a);g.setAttribute('b',this.b);this.g=g;
+    const m=new THREE.Mesh(g,new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor,uniforms:LITE?{uHN:U.uHN,uLC:U.uLC}:{uLC:U.uLC},vertexShader:`in vec3 position;in vec4 a,b;uniform vec2 uLC;out vec2 q;flat out vec4 A,B;void main(){q=position.xy*b.y;A=a;B=b;gl_Position=vec4((a.xz-uLC+q)/256.,0.,1.);}`,
+      fragmentShader:`precision highp float;in vec2 q;flat in vec4 A,B;${LITE?'precision highp sampler2D;uniform sampler2D uHN;layout(location=0) out vec4 o;layout(location=1) out vec4 o2;':'out vec4 o;'}void main(){float d=length(q),w=clamp(1.-pow(d/B.y,3.),0.,1.);float i=A.w*w*w/(1.+d*d/(B.x*B.x));o=${LITE?'vec4(-q.x*i,i*A.y,-q.y*i,i)':'B.z>.5?vec4(0.,0.,i,0.):vec4(i,i*A.y,0.,0.)'};${LITE?'float y=max(texelFetch(uHN,ivec2(clamp((A.xz+q)*2.+1024.5,0.,2048.)),0).r,0.),dy=clamp(A.y-y,-1.4,2.2);i/=1.+dy*dy*.05;o2=vec4(normalize(vec3(-q.x,dy+.03,-q.y))*i,i);':''}}`}));
     m.frustumCulled=false;this.sc=new THREE.Scene();this.sc.add(m);this.dirty=true}
   add(x,y,z,k,core=2.2,rad=20,teal=0){const l={x,y,z,k,core,rad,teal,on:1};this.L.push(l);this.dirty=true;return l}
+  teal(x,z){let b=null,d=1e9;for(const l of this.L)if(l.teal){const q=Math.hypot(l.x-x,l.z-z);if(q<d){d=q;b=l}}if(b)U.uTl.value.set(b.x,b.y,b.z,d<95?b.k:0)}
   // elde taşınan fener dokuya yazılmaz, doğrudan hesaplanır
   touch(l){if(LITE){l.hand=1;U.uHL.value.set(l.x,l.y,l.z,l.k*.72)}else this.dirty=true}
-  update(){if(!this.dirty)return;this.dirty=false;if(LITE)return this.fast();let n=0;for(const l of this.L){if(LITE&&l.teal)U.uTl.value.set(l.x,l.y,l.z,l.k);if(l.k*l.on<.002||n>=this.max||LITE&&(l.teal||l.hand))continue;this.a.setXYZW(n,l.x,l.y,l.z,l.k*l.on);this.b.setXYZW(n,l.core,l.rad,l.teal,0);n++}
+  // ışık haritası 512 m'lik penceredir; oyuncu uzaklaşınca pencere kayar ve yeniden yazılır
+  center(x,z){const c=U.uLC.value;if(Math.abs(x-c.x)<90&&Math.abs(z-c.y)<90)return;c.set(Math.round(x/64)*64,Math.round(z/64)*64);this.once=0;for(const l of this.L)l.p=null;this.dirty=true}
+  update(){if(!this.dirty)return;this.dirty=false;if(LITE)return this.fast();let n=0;for(const l of this.L){if(LITE&&l.teal)U.uTl.value.set(l.x,l.y,l.z,l.k);if(l.k*l.on<.002||n>=this.max||LITE&&(l.teal||l.hand)||Math.abs(l.x-U.uLC.value.x)>280||Math.abs(l.z-U.uLC.value.y)>280)continue;this.a.setXYZW(n,l.x,l.y,l.z,l.k*l.on);this.b.setXYZW(n,l.core,l.rad,l.teal,0);n++}
     this.a.needsUpdate=this.b.needsUpdate=true;this.g.instanceCount=n;const r=this.r,c=r.getClearColor(new THREE.Color()),al=r.getClearAlpha(),ac=r.autoClear;r.autoClear=false;r.setClearColor(0,0);r.setRenderTarget(this.rt);r.clear();if(n)r.render(this.sc,quadCam);r.setRenderTarget(null);r.setClearColor(c,al);r.autoClear=ac}
 }
 // ================================================================ arazi
 LightMap.prototype.fast=function(){const r=this.r;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;const grow=(x,z,R)=>{x0=Math.min(x0,x-R);z0=Math.min(z0,z-R);x1=Math.max(x1,x+R);z1=Math.max(z1,z+R)},A=[];
-  for(const l of this.L){if(l.teal){U.uTl.value.set(l.x,l.y,l.z,l.k);continue}if(l.hand)continue;const k=l.k*l.on<.002?0:l.k*l.on,p=l.p||(l.p=[0,0,0,0]);if(p[3]!==k||k&&(p[0]!==l.x||p[1]!==l.y||p[2]!==l.z)){if(p[3])grow(p[0],p[2],l.rad);if(k)grow(l.x,l.z,l.rad);p[0]=l.x;p[1]=l.y;p[2]=l.z;p[3]=k}if(k)A.push(l)}
-  if(x1<x0)return;const a=clamp(Math.floor((x0+256)*2)-1,0,1024),b=clamp(Math.floor((z0+256)*2)-1,0,1024),c=clamp(Math.ceil((x1+256)*2)+1,0,1024),d=clamp(Math.ceil((z1+256)*2)+1,0,1024);if(c<=a||d<=b)return;let n=0;
+  const C=U.uLC.value;for(const l of this.L){if(l.teal||l.hand)continue;const k=l.k*l.on<.002||Math.abs(l.x-C.x)>280||Math.abs(l.z-C.y)>280?0:l.k*l.on,p=l.p||(l.p=[0,0,0,0]);if(p[3]!==k||k&&(p[0]!==l.x||p[1]!==l.y||p[2]!==l.z)){if(p[3])grow(p[0],p[2],l.rad);if(k)grow(l.x,l.z,l.rad);p[0]=l.x;p[1]=l.y;p[2]=l.z;p[3]=k}if(k)A.push(l)}
+  if(x1<x0)return;const a=clamp(Math.floor((x0-C.x+256)*2)-1,0,1024),b=clamp(Math.floor((z0-C.y+256)*2)-1,0,1024),c=clamp(Math.ceil((x1-C.x+256)*2)+1,0,1024),d=clamp(Math.ceil((z1-C.y+256)*2)+1,0,1024);if(c<=a||d<=b)return;let n=0;
   for(const l of A){if(n>=this.max||l.x+l.rad<x0||l.x-l.rad>x1||l.z+l.rad<z0||l.z-l.rad>z1)continue;this.a.setXYZW(n,l.x,l.y,l.z,l.p[3]);this.b.setXYZW(n++,l.core,l.rad,0,0)}
   this.a.needsUpdate=this.b.needsUpdate=true;this.g.instanceCount=n;const col=r.getClearColor(new THREE.Color()),al=r.getClearAlpha(),ac=r.autoClear,t=this.rt;if(!this.once){this.once=1;r.setClearColor(0,0);r.setRenderTarget(t);r.clear()}r.autoClear=false;r.setClearColor(0,0);t.scissorTest=true;t.scissor.set(a,b,c-a,d-b);r.setRenderTarget(t);r.clear();if(n)r.render(this.sc,quadCam);t.scissorTest=false;r.setRenderTarget(null);r.setClearColor(col,al);r.autoClear=ac};
 export function initMaps(r){U.uHN.value=floatTex(hN,N1);U.uHF.value=floatTex(hF,FN);U.uNN.value=normalTex(hN,N1,NEAR/(N1-1));U.uNF.value=normalTex(hF,FN,FAR/(FN-1));
@@ -89,14 +92,14 @@ export function makeTerrain(Q){
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,{uCtr:ctr});
     sh.vertexShader='precision highp sampler2D;uniform sampler2D uHN,uHF;uniform vec2 uCtr;varying vec3 vW;\n'+TRAIL+`
      float bl(sampler2D t,vec2 u,int n){vec2 f=fract(u);ivec2 i=ivec2(floor(u)),m=ivec2(n-1);float a=texelFetch(t,clamp(i,ivec2(0),m),0).r,b=texelFetch(t,clamp(i+ivec2(1,0),ivec2(0),m),0).r,c=texelFetch(t,clamp(i+ivec2(0,1),ivec2(0),m),0).r,d=texelFetch(t,clamp(i+ivec2(1),ivec2(0),m),0).r;return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
-     float hgt(vec2 p){vec2 a=abs(p);return max(a.x,a.y)<250.?bl(uHN,(p/${NEAR}.+.5)*${N1-1}.,${N1}):bl(uHF,(p/${FAR}.+.5)*${FN-1}.,${FN});}\n`+sh.vertexShader
+     float hgt(vec2 p){vec2 a=abs(p);return max(a.x,a.y)<506.?bl(uHN,(p/${NEAR}.+.5)*${N1-1}.,${N1}):bl(uHF,(p/${FAR}.+.5)*${FN-1}.,${FN});}\n`+sh.vertexShader
       .replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0,1,0);')
       .replace('#include <begin_vertex>',`float c=${cell.toFixed(6)}*exp2(position.y);vec2 o=floor(uCtr/(c*2.)+.5)*c*2.;vec2 g=position.xz;float e=max(abs(g.x),abs(g.y))/${(m/2).toFixed(1)};float mo=smoothstep(.72,.94,e);vec2 od=mod(g,2.);g-=od*mo;vec2 P=o+g*c;
         float hh=hgt(P);if(c<.7){float e=max(c*.55,.05);vec2 q=(trail(P)*2.+trail(P+vec2(e,e))+trail(P+vec2(-e,e))+trail(P+vec2(e,-e))+trail(P-vec2(e)))/6.;hh+=trailH(q*vec2(1.,.7))*(1.-smoothstep(.3,.7,c));}
         vec3 transformed=vec3(P.x,hh,P.y);vW=transformed;`);
-    sh.fragmentShader='precision highp sampler2D;uniform sampler2D uNN,uNF;varying vec3 vW;\n'+COMMON+TRAIL+sh.fragmentShader
+    sh.fragmentShader='precision highp sampler2D;uniform sampler2D uNN,uNF;varying vec3 vW;\n'+COMMON+TRAIL+KAYA+sh.fragmentShader
       .replace('#include <map_fragment>',/*glsl*/`
-        vec2 P=vW.xz;float dc=length(vW-cameraPosition);vec2 aa=abs(P);float nr=1.-smoothstep(238.,250.,max(aa.x,aa.y));
+        vec2 P=vW.xz;float dc=length(vW-cameraPosition);vec2 aa=abs(P);float nr=1.-smoothstep(494.,506.,max(aa.x,aa.y));
         vec2 gr=mix(texture2D(uNF,(P/${FAR}.+.5)*${(FN-1)/FN}+${.5/FN}).rg,texture2D(uNN,(P/${NEAR}.+.5)*${(N1-1)/N1}+${.5/N1}).rg,nr);
         vec4 mk=texture2D(uMask,(P/${NEAR}.+.5)*${(MN-1)/MN}+${.5/MN})*nr;vec2 g0=gr;
         vec2 tr=vec2(0);
@@ -109,9 +112,9 @@ export function makeTerrain(Q){
         vec3 WN=normalize(vec3(-gr.x,1.,-gr.y));
         float sl=length(g0);vec3 snow=vec3(.80,.83,.875);float ao=1.;
         // uzak dağlar: dik yamaçta kaya, alçakta orman
-        float rk=smoothstep(.72,1.05,sl+(fb(P*.035)-.5)*.75)*(1.-nr);
-        if(rk>0.){float st=vn(vec2(vW.y*.11+fb(P*.02)*6.,P.x*.01+P.y*.013));vec3 rc=mix(vec3(.10,.105,.125),vec3(.24,.23,.235),st);snow=mix(snow,rc,rk*.92);}
-        float fo=(1.-nr)*smoothstep(.44,.62,fb(P*.0125+3.)*.9+.12-(vW.y-120.)*.0011)*(1.-smoothstep(230.,330.,vW.y))*(1.-smoothstep(.95,1.3,sl))*smoothstep(250.,420.,length(P));
+        float rk=mix(smoothstep(.72,1.05,sl+(fb(P*.035)-.5)*.75),smoothstep(1.05,1.55,sl),nr);
+        if(rk>0.){float st=vn(vec2(vW.y*.11+fb(P*.02)*6.,P.x*.01+P.y*.013));vec3 rc=mix(vec3(.10,.105,.125),vec3(.24,.23,.235),st);rc=mix(rc,kaya(vW),nr);snow=mix(snow,rc,rk*.92);}
+        float fo=(1.-nr)*smoothstep(.44,.62,fb(P*.0125+3.)*.9+.12-(vW.y-120.)*.0011)*(1.-smoothstep(230.,330.,vW.y))*(1.-smoothstep(.95,1.3,sl))*smoothstep(500.,640.,length(P));
         if(fo>0.){float s=vn(P*.33)*.6+vn(P*.12)*.4;snow=mix(snow,mix(vec3(.030,.055,.065),vec3(.34,.41,.49),smoothstep(.45,.85,s)),fo*.86);}
         snow=mix(snow,vec3(.80,.80,.81),mk.b*.5);snow*=1.-.10*mk.b*vn(P*3.);
         ao*=1.-.42*mk.a*(1.-.35*mk.b);ao*=1.-.38*tr.r*smoothstep(0.,.8,tr.r);

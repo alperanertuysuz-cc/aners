@@ -52,7 +52,7 @@ export class Hero{
       const P=s.m.geometry.attributes.position,N=s.m.geometry.attributes.normal;for(let i=0;i<n;i++){const p=s.p[i],tw=.055*(1-.1*i/n);P.setXYZ(i*2,p.x-side.x*tw,p.y,p.z-side.z*tw);P.setXYZ(i*2+1,p.x+side.x*tw,p.y,p.z+side.z*tw);const q=s.p[Math.min(i+1,n-1)],r=s.p[Math.max(i-1,0)];const t=this._t||(this._t=new V3());t.subVectors(q,r).cross(side).normalize();if(t.dot(back)<0)t.negate();N.setXYZ(i*2,t.x,t.y,t.z);N.setXYZ(i*2+1,t.x,t.y,t.z)}P.needsUpdate=N.needsUpdate=true}this.ph0=h}
 }
 // ================================================================ dört ayaklılar
-class Quad{
+export class Quad{
   constructor(W,pre,o){this.W=W;this.o=o;mat=mat||solidMat({dust:.12,actor:true});const r=this.root=new THREE.Group();r.rotation.order='YXZ';W.scene.add(r);r.scale.setScalar(o.s);const b=this.body=part(pre+'_body',r,0,o.h,0);b.rotation.order='YXZ';this.head=part(pre+'_head',b,...o.head);this.head.rotation.order='YXZ';this.tail=part(pre+'_tail',b,...o.tail);
     this.legs=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([s,f])=>{const u=part(`${pre}_leg${f>0?'F':'B'}U`,b,s*o.lx,o.ly,f>0?o.zf:o.zb);u.lo=part(`${pre}_leg${f>0?'F':'B'}L`,u,0,-o.lu,f>0?0:-.02);u.s=s;u.f=f;return u});
     this.x=o.x;this.z=o.z;this.yaw=o.yaw||0;this.sp=0;this.ph=Math.random()*6;this.sit=0;this.graze=0;this.want=0;this.hy=0;this.hp=0;this.pi=0;this.y=H(o.x,o.z)}
@@ -74,6 +74,7 @@ export class Dog extends Quad{
     if(mode==='train'){this.sp=0;this.sit=damp(this.sit,1,4,dt);return}
     if(mode==='pet'){this.sp=damp(this.sp,0,8,dt);this.yaw+=dAng(this.yaw,Math.atan2(dx,dz))*Math.min(1,dt*6);tgt=1;this.wag=1;this.hp=-.35}
     else if(d>75){const a=h.yaw+PI;this.x=h.x+Math.sin(a)*14;this.z=h.z+Math.cos(a)*14;this.y=H(this.x,this.z)}
+    else if(mode==='sled'&&h.kos){const v=clamp(h.sp*1.02+(3.3-d)*2.4,0,12);this.go(h.x+Math.sin(h.yaw)*(3.3+h.sp*.5),h.z+Math.cos(h.yaw)*(3.3+h.sp*.5),v,dt,7)}
     else if(mode==='sled'){const a=h.yaw+.9,v=clamp(h.sp*1.02+(d-3)*.9,0,15.5);this.go(h.x+Math.sin(a)*2.6+Math.sin(h.yaw)*h.sp*.45,h.z+Math.cos(a)*2.6+Math.cos(h.yaw)*h.sp*.45,v,dt,6);if(this.bark<0&&h.sp>5){this.bark=3+Math.random()*5;aud.bark(d);this.wag=1}}
     else if(mode==='sit'){const a=h.yaw+1.15,x=h.x+Math.sin(a)*1.15,z=h.z+Math.cos(a)*1.15;const q=this.go(x,z,2.2,dt);if(q<.55||this.sit>.3){this.sp=damp(this.sp,0,8,dt);this.yaw+=dAng(this.yaw,h.yaw)*Math.min(1,dt*2.5);tgt=1;this.hy=Math.sin(U.uT.value*.31)*.6}}
     else{if(this.st==='follow'){const a=h.yaw+2.5,x=h.x+Math.sin(a)*1.7,z=h.z+Math.cos(a)*1.7;const q=Math.hypot(x-this.x,z-this.z);if(h.sp>.4||d>3.4){this.go(x,z,clamp(h.sp*1.05+(q-.6)*1.1,0,6.6),dt)}else{this.sp=damp(this.sp,0,6,dt);this.yaw+=dAng(this.yaw,Math.atan2(dx,dz))*Math.min(1,dt*2);tgt=h.pt>5?1:0;this.hp=-.15}
@@ -85,7 +86,7 @@ export class Dog extends Quad{
 export class Deer extends Quad{
   constructor(W,x,z,s){super(W,'d',{s,h:.82,head:[0,.50,.57],tail:[0,.12,-.50],lx:.095,ly:-.02,zf:.27,zb:-.28,lu:.40,x,z,yaw:Math.random()*6,trot:3,str:1.7,paw:.05,sink:.2});this.trail=true;this.hx0=x;this.hz0=z;this.st=0;this.t=Math.random()*8;this.wx=x;this.wz=z;if(s<1)this.head.mesh.scale.set(1,1,1)}
   update(dt,h,noise){const d=Math.hypot(h.x-this.x,h.z-this.z);if(d>120){this.root.visible=false;return}this.root.visible=true;this.detail(d>24?1:0);this.t-=dt;this.hy=0;
-    if(d<noise){this.st=2;this.t=4;const a=Math.atan2(this.x-h.x,this.z-h.z)+(this.o.s-1)*2;let r=26;this.wx=this.x+Math.sin(a)*r;this.wz=this.z+Math.cos(a)*r;const q=Math.hypot(this.wx,this.wz);if(q>190){this.wx*=150/q;this.wz*=150/q}}
+    if(d<noise){this.st=2;this.t=4;const a=Math.atan2(this.x-h.x,this.z-h.z)+(this.o.s-1)*2;let r=26;this.wx=this.x+Math.sin(a)*r;this.wz=this.z+Math.cos(a)*r;const q=Math.hypot(this.wx,this.wz);if(q>440){this.wx*=400/q;this.wz*=400/q}}
     if(this.st===2){this.go(this.wx,this.wz,7.5,dt,4);this.hp=-.1;this.graze=0;if(this.t<0)this.st=0}
     else if(this.st===1){this.go(this.wx,this.wz,.9,dt,1.6);this.hp=.1;if(this.t<0||Math.hypot(this.wx-this.x,this.wz-this.z)<.5){this.st=0;this.t=6+Math.random()*9}}
     else{this.sp=damp(this.sp,0,4,dt);if(d<noise*1.7){this.hp=-.15;this.hy=dAng(this.yaw,Math.atan2(h.x-this.x,h.z-this.z))}else this.hp=Math.sin(U.uT.value*.25+this.hx0)>-.2?1.25+.06*Math.sin(U.uT.value*5):-.05;if(this.t<0){this.st=1;this.t=8;const a=Math.random()*6.28;this.wx=this.hx0+Math.sin(a)*8;this.wz=this.hz0+Math.cos(a)*8;if(Math.hypot(this.x-this.hx0,this.z-this.hz0)>35){this.hx0=this.x;this.hz0=this.z}}}
@@ -97,6 +98,8 @@ export class Sled{
     const n=11;this.rn=n;const rg=new THREE.BufferGeometry(),ix=[];for(let i=0;i<n-1;i++)for(let k=0;k<4;k++){const a=i*4+k,b=i*4+(k+1)%4;ix.push(a,a+4,b,b,a+4,b+4)}rg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*12),3).setUsage(THREE.DynamicDrawUsage));rg.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n*12),3));rg.setIndex(ix);vcol(rg,[196,172,128],7);for(let i=0;i<n;i++)for(let k=0;k<4;k++){const a=k*PI/2;rg.attributes.normal.setXYZ(i*4+k,Math.cos(a),Math.sin(a),0)}
     this.rope=new THREE.Mesh(rg,W.solid);this.rope.frustumCulled=false;W.scene.add(this.rope)}
   drawRope(h,on){this.rope.visible=on;if(!on)return;const a=new V3(0,-.34,0).applyMatrix4(h.arm[0].lo.matrixWorld),b=new V3(0,.33,.64).applyMatrix4(this.root.matrixWorld),n=this.rn,P=this.rope.geometry.attributes.position,d=a.distanceTo(b),sag=Math.max(.03,(1.75-d)*.55);for(let i=0;i<n;i++){const t=i/(n-1);const x=lerp(a.x,b.x,t),y=lerp(a.y,b.y,t)-Math.sin(t*PI)*sag,z=lerp(a.z,b.z,t);for(let k=0;k<4;k++){const q=k*PI/2;P.setXYZ(i*4+k,x+Math.cos(q)*.009,y+Math.sin(q)*.009,z)}}P.needsUpdate=true}
+  // Karabaş çekerken koşum ipi
+  kosum(dog,on){if(!on)return;this.rope.visible=true;const a=new V3(0,.30,.66).applyMatrix4(this.root.matrixWorld),b=new V3(0,.05,-.12).applyMatrix4(dog.body.matrixWorld),n=this.rn,P=this.rope.geometry.attributes.position;for(let i=0;i<n;i++){const t=i/(n-1),x=lerp(a.x,b.x,t),y=lerp(a.y,b.y,t)-Math.sin(t*PI)*.08,z=lerp(a.z,b.z,t);for(let k=0;k<4;k++){const q=k*PI/2;P.setXYZ(i*4+k,x+Math.cos(q)*.01,y+Math.sin(q)*.01,z)}}P.needsUpdate=true}
   tracks(lift=0){const s=Math.sin(this.yaw),c=Math.cos(this.yaw),q=[];for(const k of[-.26,.26])q.push([this.x+c*k-s*.35,this.z-s*k-c*.35]);if(this.lx&&!lift){const d=Math.hypot(q[0][0]-this.lx[0][0],q[0][1]-this.lx[0][1]);if(d<.10)return;if(d<3)for(let i=0;i<2;i++)this.W.trails.stamp(this.lx[i][0],this.lx[i][1],q[i][0],q[i][1],.055,.62,.55,.6)}this.lx=lift?null:q}
   settle(dt,k=12){const g=this.W.ground(this.x,this.z,this.y+.5),pl=this.W.onPlat,dp=pl||H(this.x,this.z)<0?0:M(this.x,this.z,0);const [gx,gz]=pl?[0,0]:grad(this.x,this.z,.6),s=Math.sin(this.yaw),c=Math.cos(this.yaw);this.y=damp(this.y,g-dp*.16,k,dt);this.pit=damp(this.pit,-Math.atan(gx*s+gz*c),k*.7,dt);this.rol=damp(this.rol,Math.atan(gx*c-gz*s),k*.7,dt)}
   place(){this.root.position.set(this.x,this.y,this.z);this.root.rotation.set(this.pit,this.yaw,this.rol);this.root.updateMatrixWorld(true)}
@@ -104,7 +107,7 @@ export class Sled{
   // kızak fiziği: yamaç hızlandırır, kar yavaşlatır, tümsek uçurur
   ride(dt,inp,ev){const s=Math.sin(this.yaw),c=Math.cos(this.yaw),W=this.W;const g=W.ground(this.x,this.z,this.y+.6),dp=W.onPlat||H(this.x,this.z)<0?0:M(this.x,this.z,0),ice=H(this.x,this.z)<.02&&M(this.x,this.z,1)>.4,[gx,gz]=W.onPlat?[0,0]:grad(this.x,this.z,.8),f=gx*s+gz*c,base=g-dp*.10;
     if(this.gr===undefined)this.gr=true;if(!this.gr&&this.y<=base)this.gr=true;const onG=this.gr;this.steer=damp(this.steer||0,inp.x,6,dt);
-    if(onG){const th=Math.atan(f);let a=-9.81*Math.sin(th)-Math.sign(this.v)*(ice?.10:.32+.10*dp)-this.v*Math.abs(this.v)*.0125;if(inp.y>0&&this.v<3.6)a+=4.2;if(inp.y<0)a-=Math.sign(this.v)*(ice?1.5:5.5);const ov=this.v;this.v+=a*dt;if(Math.abs(this.v)<.05&&Math.abs(f)<.03&&!inp.y)this.v=0;if(ov*this.v<0&&Math.abs(f)<.04)this.v=0;this.v=clamp(this.v,-3,21);
+    if(onG){const th=Math.atan(f);let a=-9.81*Math.sin(th)-Math.sign(this.v)*(ice?.10:.32+.10*dp)-this.v*Math.abs(this.v)*.0125;if(inp.y>0&&this.v<(inp.k?7.6:3.6))a+=inp.k?5.2:4.2;if(inp.y<0)a-=Math.sign(this.v)*(ice?1.5:5.5);const ov=this.v;this.v+=a*dt;if(Math.abs(this.v)<.05&&Math.abs(f)<.03&&!inp.y)this.v=0;if(ov*this.v<0&&Math.abs(f)<.04)this.v=0;this.v=clamp(this.v,-3,21);
       this.yaw-=this.steer*dt*(1.15+.5*clamp(2/(1+Math.abs(this.v)*.3)))*clamp(Math.abs(this.v)/1.5)*(ice?.5:1);
       // hafifçe yamaç aşağı döner
       const sl=Math.hypot(gx,gz);if(sl>.08&&Math.abs(this.v)>.5)this.yaw+=dAng(this.yaw,Math.atan2(-gx,-gz))*Math.min(1,dt*sl*.55);

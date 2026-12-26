@@ -4,8 +4,8 @@ import {LITE} from './tier.js';
 import {HEAD,META,FROND,BIN} from './data.js';
 export {META,LITE};
 export const GEO={};
-export const NEAR=512,FAR=4096;                 // metre
-export const N1=1025;                           // yakın yükseklik haritası (0.5 m)
+export const NEAR=1024,FAR=4096;                 // metre
+export const N1=2049;                           // yakın yükseklik haritası (0.5 m)
 export let hN,hF,mask;export const MN=META.MN,FN=META.FN;
 
 export async function unpack(progress){
@@ -75,9 +75,9 @@ export const U={
   uFrond:{value:null},uHero:{value:new THREE.Vector4(0,-99,0,0)},uNight:{value:0},uWind:{value:.4},
   // hızlı yol
   uNz:{value:null},uRip:{value:null},uGrn:{value:null},uSpk:{value:null},uIce:{value:null},uFA:{value:null},uSunL:{value:new THREE.Color()},uHS:{value:new THREE.Color()},uHG:{value:new THREE.Color()},
-  uSM:{value:null},uDM:{value:null},uSMm:{value:new THREE.Matrix4()},uDMm:{value:new THREE.Matrix4()},uHL:{value:new THREE.Vector4(0,-99,0,0)},uTl:{value:new THREE.Vector4(0,-99,0,0)},uSkA:{value:null},uSkB:{value:null},uSkM:{value:0},uFo:{value:null},uF4:{value:null},uFogK:{value:new THREE.Vector2()},uK0:{value:null},uK1:{value:null},uK2:{value:null},uK3:{value:null},uLL:{value:null},uWr:{value:new THREE.Color()},uIcn:{value:null}};
+  uSM:{value:null},uDM:{value:null},uSMm:{value:new THREE.Matrix4()},uDMm:{value:new THREE.Matrix4()},uHL:{value:new THREE.Vector4(0,-99,0,0)},uTl:{value:new THREE.Vector4(0,-99,0,0)},uSkA:{value:null},uSkB:{value:null},uSkM:{value:0},uFo:{value:null},uF4:{value:null},uFogK:{value:new THREE.Vector2()},uK0:{value:null},uK1:{value:null},uK2:{value:null},uK3:{value:null},uLL:{value:null},uWr:{value:new THREE.Color()},uIcn:{value:null},uLC:{value:new THREE.Vector2()}};
 export const COMMON=/*glsl*/`
-uniform float uT,uFog,uWin,uFlick,uNight,uWind;uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uGDir,uAmb;uniform sampler2D uLM;${LITE?'uniform sampler2D uNz;uniform vec4 uHL,uTl;':''}
+uniform float uT,uFog,uWin,uFlick,uNight,uWind;uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uGDir,uAmb;uniform sampler2D uLM;uniform vec2 uLC;${LITE?'uniform sampler2D uNz;uniform vec4 uHL,uTl;':''}
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
@@ -91,10 +91,10 @@ vec3 fogCol(vec3 d){return skyGrad(vec3(d.x,max(d.y*.55,0.)+.015,d.z));}
 vec3 doFog(vec3 c,vec3 wp){vec3 v=wp-cameraPosition;float d=length(v);vec3 n=v/max(d,1e-3);
   float hf=exp(-max((wp.y+cameraPosition.y)*.5-6.,0.)*.0055);float f=1.-exp(-pow(d*uFog*hf,1.15));c=mix(c,fogCol(n),clamp(f,0.,1.));return all(lessThan(abs(c),vec3(1e4)))?c:vec3(0.);}
 // Yanan her fenerin karaya ve nesnelere düşen ışığı tek dokudan okunur
-${LITE?`vec3 lampLight(vec3 wp,vec3 n){vec4 a=texture2D(uLM,wp.xz*.001953125+.5);vec2 h=uHL.xz-wp.xz;float d2=dot(h,h);if(d2<225.){float w=1.-d2*sqrt(d2)*.0002963,i=uHL.w*w*w/(1.+d2*.4444);a+=vec4(h.x,uHL.y,h.y,1.)*i;}
+${LITE?`vec3 lampLight(vec3 wp,vec3 n){vec4 a=texture2D(uLM,(wp.xz-uLC)*.001953125+.5);vec2 h=uHL.xz-wp.xz;float d2=dot(h,h);if(d2<225.){float w=1.-d2*sqrt(d2)*.0002963,i=uHL.w*w*w/(1.+d2*.4444);a+=vec4(h.x,uHL.y,h.y,1.)*i;}
   vec3 c=vec3(0.);if(a.w>.0004){float q=1./a.w,dy=clamp(a.y*q-wp.y,-1.4,2.2);c=vec3(1.,.50,.17)*(a.w*uFlick*(.22+.78*max(dot(n,normalize(vec3(a.x*q,dy+.03,a.z*q)))*.85+.15,0.))/(1.+dy*dy*.05));}
   if(uTl.w>0.){vec2 t=wp.xz-uTl.xz;float e=dot(t,t);if(e<289.){float w=1.-e*sqrt(e)*.0002035;c+=vec3(.16,.85,.95)*(uTl.w*w*w/(1.+e*.0494)*(.5+.5*n.y));}}return c;}
-`:`vec3 lampLight(vec3 wp,vec3 n){vec2 uv=wp.xz/512.+.5;vec4 a=texture2D(uLM,uv);if(a.r+a.b<.0004)return vec3(0);
+`:`vec3 lampLight(vec3 wp,vec3 n){vec2 uv=(wp.xz-uLC)/512.+.5;vec4 a=texture2D(uLM,uv);if(a.r+a.b<.0004)return vec3(0);
   float e=1.2/512.;float gx=texture2D(uLM,uv+vec2(e,0)).r-texture2D(uLM,uv-vec2(e,0)).r,gz=texture2D(uLM,uv+vec2(0,e)).r-texture2D(uLM,uv-vec2(0,e)).r;
   float y=a.g/max(a.r,1e-4),dy=y-wp.y;float at=1./(1.+dy*dy*.10*smoothstep(-1.,4.,abs(dy)));vec2 g=vec2(gx,gz)/max(a.r,.004);
   vec3 L=normalize(vec3(g.x*2.4,clamp(dy*.55,-.8,1.1),g.y*2.4)+vec3(0,.02,0));float nl=.22+.78*max(dot(n,L)*.85+.15,0.);
