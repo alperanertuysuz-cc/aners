@@ -14,8 +14,9 @@ export class Damlalar{
     if(x<-4||y<-4||x>this.w+4||y>this.H+4)return;
     if(birles){const c=this.hucre(x,y);for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const q=c+a+b*this.gx;if(q<0||q>=this.bas.length)continue;for(let i=this.bas[q];i>=0;i=this.sonra[i]){const dx=this.x[i]-x,dy=this.y[i]-y,m=this.r[i]+r;if(dx*dx+dy*dy<m*m*.72){
       const R=Math.cbrt(this.r[i]**3+r**3),k=r*r/(r*r+this.r[i]**2);x=this.x[i]-dx*k;y=this.y[i]-dy*k;const s=this.s[i];this.sil(i);if(R>this.esik(s)){this.ak(x,y,R);return}return this.dur(x,y,R,false);}}}}
-    if(!this.bos.length){const i=Math.random()*EN|0;if(this.h[i]>=0)this.sil(i);else return}
-    const i=this.bos.pop();this.x[i]=x;this.y[i]=y;this.r[i]=r;this.s[i]=Math.random();this.o[i]=0;this.ekleIzgara(i);
+    const se=Math.random();if(birles&&r>this.esik(se)){this.ak(x,y,r);return}
+    if(!this.bos.length){let i=-1;for(let k=0;k<8;k++){const j=Math.random()*EN|0;if(this.h[j]>=0&&(i<0||this.r[j]<this.r[i]))i=j}if(i<0)return;this.sil(i)}
+    const i=this.bos.pop();this.x[i]=x;this.y[i]=y;this.r[i]=r;this.s[i]=se;this.o[i]=0;this.ekleIzgara(i);
   }
   esik(s){return(4.3+s*2.4)*this.sz}
   ak(x,y,r,yavas=1){if(this.akan.length>=AK){const d=this.akan.shift();this.dur(d.x,d.y,Math.min(d.r,3.6*this.sz),false)}this.akan.push({x,y,r,v:0,s:Math.random(),dur:0,iz:0,px:x,py:y,f:Math.random()*99,uz:1,yv:yavas,o:0,eg:0,ec:0});}

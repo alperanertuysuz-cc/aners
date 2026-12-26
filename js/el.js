@@ -8,8 +8,9 @@ export class El{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Error('kamera-yok');
     this.ak=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:30},facingMode:'user'},audio:false});
     this.v.srcObject=this.ak;await this.v.play();this.acik=true;
-    if(!this.w){const u=URL.createObjectURL(new Blob([await(await fetch(new URL('el-isci.js',import.meta.url))).text()],{type:'text/javascript'}));this.w=new Worker(u);
-      await new Promise((ok,no)=>{this.w.onmessage=e=>e.data.hazir?ok():no(Error(e.data.hata));this.w.onerror=e=>no(Error(e.message||'işçi'));this.w.postMessage({kur:1})}).catch(x=>{this.w.terminate();this.w=null;this.kapat();throw x});}
+    if(!this.w){const u=URL.createObjectURL(new Blob([await(await fetch(new URL('el-isci.js',import.meta.url))).text()],{type:'text/javascript'}));const w=new Worker(u);
+      await new Promise((ok,no)=>{w.onmessage=e=>{if(e.data.hazir)ok();else if('hata'in e.data)no(Error(e.data.hata))};w.onerror=e=>no(Error(e.message||'işçi'));w.postMessage({kur:1})}).catch(x=>{w.terminate();this.kapat();throw x});
+      if(!this.acik){w.terminate();throw Error('kapandı')}this.w=w;} // hazır olmadan görüntü yollanmaz
     this.w.onmessage=e=>this.al(e.data);this.mes=false;this.son=0;
   }
   kapat(){this.acik=false;if(this.ak)this.ak.getTracks().forEach(t=>t.stop());this.ak=null;this.v.srcObject=null;for(const q of this.iz)if(q.d)this.geri(q,'dur');this.iz=[]}
