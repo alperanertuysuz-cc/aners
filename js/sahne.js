@@ -44,7 +44,7 @@ void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;p=q;float d=a.z;
  vec2 r=vec2(uB.x,uB.y)*mix(.28,1.,d*d);g=uB.z*mix(.35,1.,a.w)*mix(.9,.55,d*d);vec2 k=vec2(q.x*r.x+q.y*r.y*uB.w,q.y*r.y);gl_Position=vec4(c*2.-1.+k*vec2(uA.w,1.)*2.,0,1);}`;
 const PF=`#version 300 es
 precision mediump float;in vec2 p;in float g;uniform vec3 uR;out vec4 o;void main(){float d=dot(p,p);if(d>1.)discard;float k=(1.-d);k*=k*g;o=vec4(uR*k,k*.6);}`;
-const yukle=u=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>no(Error(u));i.src=u});
+const yukle=(u,n=0)=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>n<4?setTimeout(()=>yukle(u,n+1).then(ok,no),350*2**n):no(Error(u));i.src=u+(n?'?t='+n:'')});
 export class Sahneler{
   constructor(gl){this.gl=gl;this.D={};this.P={};this.kv=prog(gl,KF,KV);this.tel=prog(gl,TF,KV);this.pt=prog(gl,PF,PV);
     const n=420,a=new Float32Array(n*4);for(let i=0;i<n*4;i++)a[i]=Math.random();this.va=gl.createVertexArray();gl.bindVertexArray(this.va);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(0,1);gl.bindVertexArray(null);
