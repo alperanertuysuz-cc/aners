@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AnersM: YouTube Music'te her şarkı bir afiş kitabı</title>
+<meta name="description" content="AnersM, YouTube Music için ücretsiz Chrome eklentisi. Sözler kıta kıta ekranı dolduran afişlere dizilir, renkler kapaktan gelir. Ekolayzer, efektler, karaoke ve dinleme özeti de içinde.">
+<meta name="theme-color" content="#0e1726">
+<link rel="canonical" href="https://anersm.vercel.app/">
+<link rel="icon" type="image/png" href="icon.png">
+<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:url" content="https://anersm.vercel.app/">
+<meta property="og:title" content="AnersM: her şarkı bir afiş kitabı"><meta property="og:description" content="YouTube Music için ücretsiz Chrome eklentisi. Sözler ekranı doldurur, renkler kapaktan gelir.">
+<meta property="og:image" content="https://anersm.vercel.app/img/og5.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/lora-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="anm">
+<header class="head" {ink anersm}>
+  <a class="brand" href="#ust">{sphere}<b>AnersM</b></a>
+  <nav aria-label="Bölümler"><a href="#kitap">Sayfalar</a><a href="#ses">Ses</a><a href="#kurulum">Kurulum</a><a href="#gizlilik">Gizlilik</a></nav>
+  <a class="btn" href="{zip}" download data-dl>İndir</a>
+</header>
+<main>
+  <section class="hero" id="ust" {ink anersm}>
+    <h1>YouTube Music'te her şarkı bir afiş kitabı</h1>
+    <div class="live" aria-hidden="true"></div>
+    <div class="dock" {ink anersm}>
+      <div class="tip" aria-hidden="true" hidden></div>
+      <div class="bar" role="slider" tabindex="0" aria-label="Örnek şarkıda ilerle" aria-valuemin="0" aria-valuemax="33" aria-valuenow="0"></div>
+      <div class="deck">
+        <div class="play"><button type="button" class="pp" aria-label="Örneği durdur">{icon pause}</button><p class="song"><b>AnersM</b><span>Aners</span></p></div>
+        <div class="pick" role="group" aria-label="Örnek şarkı seç">{picks}</div>
+        <div class="get"><p>YouTube Music için ücretsiz Chrome eklentisi. Müzik yine YouTube Music'ten çalar.</p><a class="btn main" href="{zip}" download data-dl>AnersM {vv}'ı indir</a></div>
+      </div>
+    </div>
+  </section>
+
+  <span class="mark" id="kitap"></span>
+  <section class="sec" {pair aners}>
+    <div class="top"><h2>Bir şarkı, baştan sona</h2><p>Paper Suns'ın bütün sayfaları. Her kıta ekranı dolduracak kadar büyük dizilir. Kıta bitince sayfa döner, arada hiçbir şey kaymaz. Nakarat öteki renge basılır.</p></div>
+    <ol class="wall" data-song="paper-suns" aria-label="Paper Suns şarkısının sayfaları"></ol>
+    <div class="facts">
+      <p><b>Şarkı çubuğu da aynı kitap.</b> Her sayfa bir parça, nakaratlar daha yüksek. Nereye atlayacağını görürsün.</p>
+      <p><b>Kelimeye dokun, oradan çalsın.</b> Tekerleği çevirirsen şarkıyı bozmadan ileriki sayfalara bakarsın.</p>
+      <p><b>Tek satır da olur.</b> <kbd>G</kbd> her sayfaya bir satır koyar, <kbd>T</kbd> altına Türkçesini yazar.</p>
+      <p><b>Söz LRCLIB arşivinden gelir.</b> Arşivde yoksa yapıştırır, dinlerken birlikte zamanlarsın.</p>
+    </div>
+  </section>
+
+  <span class="mark" id="renk"></span>
+  <section class="sec" {pair gazete}>
+    <div class="top"><h2>Renkler kapaktan</h2><p>AnersM kapağa bir kez bakar ve iki çift mürekkep seçer: biri kıtalara, biri nakarata. Yazı ile zemin arasındaki kontrast hiçbir çiftte 7:1'in altına inmez.</p></div>
+    <div class="rows">
+      <div class="trio up"><img src="img/kapak/orkide.webp" alt="Orkide kapağı: koyu mor zeminde bir çiçek" width="900" height="900" loading="lazy"><p {ink orkide} data-set="Orkide"></p><p {ink orkide.chorus} data-set="Gece açar|gündüz susar"></p></div>
+      <div class="trio up"><img src="img/kapak/kuzey.webp" alt="Kuzey Işığı kapağı: gece, dalgalı tepeler ve turuncu bir ay" width="900" height="900" loading="lazy"><p {ink kuzey} data-set="Kuzey|Işığı"></p><p {ink kuzey.chorus} data-set="Yeşil bir perde|gökyüzünde"></p></div>
+      <div class="trio up"><img src="img/kapak/harbour.webp" alt="Deniz feneri kapağı: yeşil çizgiler ve kırmızı beyaz bir fener" width="900" height="900" loading="lazy"><p {ink harbour} data-set="Son|Fener"></p><p {ink harbour.chorus} data-set="Işığı söndür|sabah oldu"></p></div>
+      <div class="trio up"><img src="img/kapak/metro.webp" alt="Son Metro kapağı: beyaz zeminde renkli metro hatları" width="900" height="900" loading="lazy"><p {ink metro} data-set="Son|Metro"></p><p {ink metro.chorus} data-set="Son durak|herkes uyur"></p></div>
+    </div>
+    <p class="cap">Buradaki şarkılar, sözler ve kapaklar uydurma. Koyu ekran istersen <kbd>D</kbd> her şarkıyı kapağın koyu tonuna basar.</p>
+  </section>
+
+  <span class="mark" id="ozet"></span>
+  <section class="sec" {pair orkide.chorus}>
+    <div class="top"><h2>Haftan da afiş olur</h2><p>Ne dinlediğin yalnızca bu bilgisayarda sayılır. Özet bunu bir paragraf gibi anlatır; Haftalık onu afişlere çevirir, istersen görsel olarak kaydedersin.</p></div>
+    <figure class="up"><img src="img/ozet5.webp" alt="Özet sayfası: bu hafta 5 saat 41 dakika dinledin, en çok Gece Vapuru çaldı; altında günlerin çubukları." width="1920" height="1200" loading="lazy"></figure>
+    <div class="four"><img class="up" src="img/hafta1.webp" alt="Haftalık afiş: 5 saat 41 dakika" width="960" height="600" loading="lazy"><img class="up" src="img/hafta2.webp" alt="Haftalık afiş: en çok çalan şarkı Gece Vapuru" width="960" height="600" loading="lazy"><img class="up" src="img/hafta3.webp" alt="Haftalık afiş: haftanın sesi Selin Arhan" width="960" height="600" loading="lazy"><img class="up" src="img/hafta4.webp" alt="Haftalık afiş: senin saatin 20.00" width="960" height="600" loading="lazy"></div>
+  </section>
+
+  <span class="mark" id="sayfa"></span>
+  <section class="sec" {pair harbour}>
+    <div class="top"><h2>Gezerken de yanında</h2><p>AnersM ekranını açmadan da çalışır. Aynı sayfa YouTube Music'in yanında, ana sayfanın üstünde ve küçük pencerede durur.</p></div>
+    <figure class="up"><img src="img/yan5.webp" alt="YouTube Music ana sayfası; sağda sözler sayfası, altta oynatıcı çubuğu." width="1920" height="1200" loading="lazy"></figure>
+    <div class="facts">
+      <p><b>Yanda sözler.</b> Albüm gezerken, arama yaparken şarkı sağda akar. <kbd>Alt</kbd> <kbd>L</kbd></p>
+      <p><b>Mini pencere.</b> Başka programda çalışırken sözler üstte kalır. <kbd>P</kbd></p>
+      <p><b>Ara ve komut.</b> Şarkı ara, sayfaya git, ayarı yazarak değiştir. <kbd>Ctrl</kbd> <kbd>K</kbd></p>
+      <p><b>Mix.</b> Biten şarkı söner, yenisi yumuşakça girer. Aradaki sessizlik atlanır.</p>
+    </div>
+  </section>
+
+  <span class="mark" id="ses"></span>
+  <section class="sec" {pair dalgakiran}>
+    <div class="top"><h2>Sesi burada dene</h2><p>Bu bölüm resim değil, eklentideki ses zincirinin kendisi. Dinle'ye bas, bir ton seç, karelerden tutup eğriyi sürükle.</p></div>
+    <div id="demo">
+      <div class="dtop"><button type="button" class="btn main dplay">{icon play}<span>Dinle</span></button><button type="button" class="btn" id="orig" aria-pressed="false">Orijinali dinle</button><p id="dsay" role="status"></p></div>
+      <div class="tabs" role="group" aria-label="Ekolayzer">{eq}</div>
+      <canvas aria-hidden="true"></canvas>
+      <div class="tabs" role="group" aria-label="Efekt">{fx}</div>
+    </div>
+    <div class="facts">
+      <p><b>Bir ses, bir şarkı.</b> Ayarını şarkıya bağla. O şarkı her çaldığında kendi sesiyle gelir.</p>
+      <p><b>Hızlı ses.</b> AnersM ekranını açmadan, oynatıcı çubuğunun üstünde. <kbd>Alt</kbd> <kbd>S</kbd></p>
+      <p><b>Karaoke.</b> Ortadaki vokali kısar, mikrofonunu istersen yankıyla verir. <kbd>V</kbd></p>
+      <p><b>Gece modu.</b> Kısık sesler yükselir, yüksekler yumuşar.</p>
+    </div>
+    <p class="cap">Çalan döngü bir şarkı değil, tarayıcında o anda üretiliyor. Demoda yavaşlayan ses kalınlaşır; eklentide perdeyi koruyabilirsin.</p>
+  </section>
+
+  <span class="mark" id="klavye"></span>
+  <section class="sec" {pair limonata}>
+    <div class="top"><h2>Her şeyin bir tuşu var</h2></div>
+    <dl class="keys">
+      <div><dt><kbd>Alt</kbd> <kbd>A</kbd></dt><dd>AnersM'i aç, kapat</dd></div><div><dt><kbd>L</kbd></dt><dd>Sözler</dd></div><div><dt><kbd>Q</kbd></dt><dd>Sıradaki şarkılar</dd></div><div><dt><kbd>E</kbd></dt><dd>Ses</dd></div>
+      <div><dt><kbd>S</kbd></dt><dd>Özet</dd></div><div><dt><kbd>Y</kbd></dt><dd>Haftalık afişler</dd></div><div><dt><kbd>N</kbd></dt><dd>Sıradaki nakarat</dd></div><div><dt><kbd>R</kbd></dt><dd>Satırı tekrarla</dd></div>
+      <div><dt><kbd>V</kbd></dt><dd>Karaoke</dd></div><div><dt><kbd>C</kbd></dt><dd>Söz kartı</dd></div><div><dt><kbd>Z</kbd> <kbd>X</kbd></dt><dd>Sözü öne, geriye al</dd></div><div><dt><kbd>?</kbd></dt><dd>Bütün kısayollar</dd></div>
+    </dl>
+  </section>
+
+  <span class="mark" id="kurulum"></span>
+  <section class="sec" {pair paper-suns}>
+    <div class="top"><h2>Kurulum</h2><p>AnersM Chrome Web Mağazası'nda değil, bu yüzden elle kurulur. Bilgisayarda Chrome 111 ya da daha yenisi gerekir.</p></div>
+    <ol class="steps">
+      <li><b>İndir, kalıcı bir klasöre çıkar</b><p>Örneğin Belgeler içinde bir AnersM klasörü. Sonradan silme: Chrome eklentiyi oradan çalıştırır.</p><p><a class="btn main" href="{zip}" download data-dl>{zip}</a> <button type="button" class="btn send">Bilgisayarına gönder</button></p><p class="dl-msg" role="status"></p></li>
+      <li><b>Uzantılar sayfasını aç</b><p>Adres çubuğuna <code>chrome://extensions</code> yaz. <button type="button" class="txt" id="copy">Adresi kopyala</button></p></li>
+      <li><b>Geliştirici modunu aç</b><p>Sağ üst köşedeki anahtar.</p></li>
+      <li><b>“Paketlenmemiş öğe yükle”ye bas</b><p>İçinde manifest.json duran klasörü seç.</p></li>
+      <li><b>YouTube Music'te bir şarkı başlat</b><p>Oynatıcı çubuğundaki AnersM düğmesine ya da <kbd>Alt</kbd> <kbd>A</kbd>'ya bas. Sekme önceden açıksa bir kez yenile.</p></li>
+    </ol>
+    <div class="warn"><h3>Zaten kuruluysa “Kaldır”a basma</h3><p>Kaldırırsan dinleme geçmişin ve elle zamanladığın sözler silinir. Kurulu klasörün içini boşalt, yeni zip'in içindekileri aynı klasöre kopyala. Sonra uzantılar sayfasında AnersM'in yenile düğmesine bas ve YouTube Music sekmesini yenile.</p></div>
+    <p class="cap">{zip}, {kb} KB. SHA-256: <code>{sha}</code></p>
+  </section>
+
+  <span class="mark" id="gizlilik"></span>
+  <section class="sec" {pair bisiklet}>
+    <div class="top"><h2>Ne yapar, ne yapmaz</h2></div>
+    <div class="three">
+      <div><h3>Bilgisayarından çıkanlar</h3><ul><li>Söz bulmak için şarkının adı, sanatçısı, albümü ve süresi LRCLIB'e gider.</li><li>Renkler için şarkının kapağı Google'ın resim sunucusundan bir kez daha okunur.</li><li>Çeviriyi açarsan sözler Google Çeviri'ye gider. Cihaz içi çeviriyi seçersen gitmez.</li><li>AnersM'in sunucusu yok. Aners'e hiçbir veri gelmez.</li></ul></div>
+      <div><h3>Yapmadıkları</h3><ul><li>Müzik indirmez, sesi kaydetmez.</li><li>Reklamlara dokunmaz.</li><li>YouTube Music dışında hiçbir sitede çalışmaz.</li><li>Dinleme özetini kimseyle paylaşmaz.</li></ul></div>
+      <div><h3>Bilmen gerekenler</h3><ul><li>{vv}, YouTube Music'e benzeyen bir test sayfasında denendi. Gerçek sitede ufak tefek kaymalar görebilirsin.</li><li>YouTube Music arayüzünü değiştirirse bazı parçalar bozulabilir.</li><li>Her şarkının zamanlı sözü arşivde yok.</li></ul></div>
+    </div>
+  </section>
+
+  <span class="mark" id="surumler"></span>
+  <section class="sec last" {pair aners}>
+    <div class="top"><h2>Sürümler</h2></div>
+    <dl class="vers">
+      <div><dt>5.0</dt><dd><b>Afiş kitabı.</b> Ekran baştan tasarlandı: kıta kıta sayfalar, kapaktan gelen iki mürekkep, sayfalardan oluşan şarkı çubuğu. Klasik, Sinema, Plak ve Dergi görünümleri ile yazı boyutu ayarı kalktı.</dd></div>
+      <div><dt>4.0</dt><dd><b>Yeni motor.</b> Sözler, oynatıcı, istatistik ve ses kodu sıfırdan yazıldı. Ses zinciri 3.8 ile aynı çıkışı verir.</dd></div>
+      <div><dt>3.8</dt><dd><b>Ses.</b> Hızlı ses, canlı spektrum, sürüklenen ekolayzer, şarkıya özel ses. Eski görünümü istersen <a href="AnersM-3.8.0.zip" download>3.8 hâlâ burada</a>.</dd></div>
+    </dl>
+    <div class="end"><p class="big" data-set="Bir şarkı aç|gerisi basılsın" data-most="2"></p><p><a class="btn main" href="{zip}" download data-dl>AnersM {vv}'ı indir</a> <a class="btn" href="#kurulum">Nasıl kurulur</a></p><p class="dl-msg" role="status"></p></div>
+    <footer><p>AnersM bir <a href="https://aners.dev">Aners</a> projesidir.</p><p>Bağımsızdır; Google ya da YouTube ile bağlantısı yoktur. YouTube Music, Google LLC'nin markasıdır.</p><p>Yazı tipleri: Lora ve Inter, SIL OFL.</p></footer>
+  </section>
+</main>
+<script src="site.js" defer></script>
+<script type="module">const go=()=>{const s=document.createElement('script');s.src="ses.js";document.body.append(s)};const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();go()}},{rootMargin:'1200px'});io.observe(document.getElementById('demo'))</script>
+</body>
+</html>
