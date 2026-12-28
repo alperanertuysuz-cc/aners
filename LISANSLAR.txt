@@ -1,0 +1,24 @@
+SNOWFALLING — Alpine Odyssey · Aners · Alper Aner Tüysüz
+Arazi verisi: © swisstopo (swissALTI3D). Uzak yükseklik: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 ve © Airbus Defence and Space GmbH 2014-2018, Copernicus programı kapsamında Avrupa Birliği ve ESA tarafından sağlanmıştır.
+Üç boyut motoru: three.js (MIT).
+
+# Dünya varlıkları — kaynak ve lisans
+- Arazi: © swisstopo (swissALTI3D, açık devlet verisi, kaynak gösterimi zorunlu). `uzak.bin`, `uz1*`, `ufuk*`, `ao` bundan türetildi.
+- Uzak panorama: Copernicus GLO-30 DEM. © DLR e.V. 2010-2014 ve © Airbus Defence and Space GmbH 2014-2018, COPERNICUS programı kapsamında Avrupa Birliği ve ESA tarafından sağlanmıştır; tüm hakları saklıdır. `uz2*`, `uzak.bin`.
+- Poly Haven (CC0): marble_cliff_01, marble_cliff_03 (kaya1/2), fir_sapling_medium sürgün dokusu (dal1/2, agac1/2), weathered_plank_siding, wood_trunk_wall, raw_plank_wall, old_stone_wall, roof_slates_03, metal_plate_02 (yapi1/2), boulder_01, namaqualand_boulder_02/04, rock_07, rock_09 (kaya.bin).
+- Kendi üretimimiz (arac_a/): kar, makro gürültü, bulut, orman örtüsü, ağaç geometrisi ve impostorları, bütün yapılar.
+
+# Görsel katman — kaynaklar
+- Sporcu gövdesi (yüz, oran, ağırlık): MakeHuman taban ağı, hedefler ve varsayılan ağırlıklar — CC0.
+- Mont, pantolon, kapüşon, boyunluk: kendi bez benzetimimiz (arac_g/bez.py, benzet.py). Kask, gözlük, eldiven, bot, bağlama, çanta, kayak, baton, board: kendi gizli yüzey modellerimiz (arac_g/parcalar*.py, ekipman.py).
+- Dokular (normal, AO, kimlik, kar bulutu atlası): kendi pişirmemiz (arac_g/pisir.py, duman.py).
+- Üstteki yazılar: Archivo Black yazı tipiyle pişirildi (SIL OFL 1.1); yazı tipi dosyası dağıtılmaz.
+- three.js — MIT.
+- Kaya kuleleri, sırtlar, katmanlı mostralar (`dekor.bin`): biçimleri kendi üretimimiz (arac_g/dekor.py); yüzey kabartması Poly Haven taramasından (CC0): mountainside. Kaya blokları doğrudan Poly Haven taraması (CC0): namaqualand_boulder_03, namaqualand_boulder_04, boulder_01. Buz kabartması (CC0): rock_face_02.
+- Serak, buz kemeri, sarkıt, korniş, çit, kar topu makinesi, galeri, kulübe, köprü, kar ezici: kendi üretimimiz (arac_g/dekor.py).
+- `gurultu.avif`: kendi 3B gürültümüz (arac_g/gurultu.py).
+
+# Oyun klasörü varlık lisansları
+- `archivo*.woff2` — Archivo, © 2020 The Archivo Project Authors (github.com/Omnibus-Type/Archivo), SIL Open Font License 1.1 (`OFL.txt`). Kaynak: npm @fontsource-variable/archivo; Latin ve Türkçe harflere indirildi.
+- `hava/*.webp` — oyunun kendi sahnesinden kareler.
+- Parkur nesneleri, pankartlar, sesler, simgeler: kendi üretimimiz (kodla üretilir).
