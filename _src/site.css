@@ -65,7 +65,7 @@ html:not(.js) .head{position:absolute}html:not(.js) :is(.deck,.play-site,.play-l
 .keys .big{font:600 calc(min(100svh - 330px,46vw)*1.18)/.78 var(--serif);letter-spacing:-.04em;min-width:min(44vw,.9em);padding-bottom:.06em!important}
 .keys .what{padding-bottom:3vh}.what h3{font:600 clamp(44px,6.4vw,112px)/1 var(--serif);letter-spacing:-.03em}.what p{margin-top:16px;font-size:clamp(18px,1.7vw,25px);line-height:1.35;max-width:26ch}
 .leaf.keys h2{font:600 17px/1.4 var(--sans);padding:14px 0 10px}
-.caps{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}.anm .caps button{height:58px;border:1.5px solid var(--i);font:600 24px/1 var(--serif);text-align:center}.anm .caps button:hover{background:var(--wash)}.anm .caps button[aria-pressed=true]{background:var(--i);color:var(--g)}
+.caps{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px}.anm .caps button{height:58px;border:1.5px solid var(--i);font:600 24px/1 var(--serif);text-align:center}.anm .caps button:hover{background:var(--wash)}.anm .caps button[aria-pressed=true]{background:var(--i);color:var(--g)}
 
 /* ---- the notes at the back: ordinary pages ---- */
 .notes{position:relative;z-index:50}
@@ -88,7 +88,7 @@ footer{grid-column:1/-1;margin-top:40px;padding-top:22px;border-top:1.5px solid 
   .cover img{--box:min(38svh,86vw);align-self:flex-end;margin-right:calc(var(--pad)*-1)}
   .aside img{width:calc(100% + var(--pad));max-width:none;align-self:flex-start}
   .stop{grid-template-columns:minmax(0,1fr) auto}.stop p{display:none}.tabs{gap:0 18px}
-  .caps{grid-template-columns:repeat(6,minmax(0,1fr))}.anm .caps button{height:46px}
+  .caps{grid-template-columns:repeat(7,minmax(0,1fr))}.anm .caps button{height:46px}
   .keytop{grid-template-columns:minmax(0,1fr);gap:12px;align-content:end}.keys .big{font-size:min(40svh,76vw)}
   .sec{grid-template-columns:minmax(0,1fr)}.lead{position:static}
   .warn{margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad)}
@@ -98,7 +98,7 @@ footer{grid-column:1/-1;margin-top:40px;padding-top:22px;border-top:1.5px solid 
   body.anm{--top:60px;--foot:66px}.head{height:54px}.deck{height:58px}.anm .pp{width:40px;height:40px}
   .note{font-size:14.5px;max-width:70ch;padding-top:0!important}.act{padding-top:8px;gap:8px}.act .btn{min-height:42px}.stop p{display:none}.eq{min-height:90px}.tabs{padding:2px 0}
   .leaf.cover,.leaf.aside{display:grid;padding-right:0}.leaf.cover{grid-template-columns:minmax(0,1fr) var(--box)}.leaf.aside{grid-template-columns:minmax(0,1fr) auto}.cover img{--box:min(calc(100svh - 126px),50vw);margin:0}.aside img{width:min(50vw,calc((100svh - 126px)*1.6))}.leaf :is(.side){order:-1}
-  .keytop{grid-template-columns:auto minmax(0,1fr)}.keys .big{font-size:calc((100svh - 215px)*1.1)}.what h3{font-size:34px}.what p{margin-top:4px;font-size:16px}.leaf.keys h2{display:none}.caps{grid-template-columns:repeat(12,minmax(0,1fr));margin-top:10px}.anm .caps button{height:38px;font-size:19px}
+  .keytop{grid-template-columns:auto minmax(0,1fr)}.keys .big{font-size:calc((100svh - 215px)*1.1)}.what h3{font-size:34px}.what p{margin-top:4px;font-size:16px}.leaf.keys h2{display:none}.caps{grid-template-columns:repeat(14,minmax(0,1fr));margin-top:10px}.anm .caps button{height:38px;font-size:19px}
 }
 @media (hover:none) and (max-width:1100px){.send{display:inline-flex}}
 @media (prefers-reduced-motion:reduce){.js .leaf{transition:none}.bar i{transition:none}}

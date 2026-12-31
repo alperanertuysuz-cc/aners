@@ -3,7 +3,7 @@
 import { $, $$, clamp, calm, debounce, esc } from '@ext/core/util.js';
 import { fit } from '@ext/press/fit.js';
 import { dye } from '@ext/press/dye.js';
-import { icon } from '@ext/view/icons.js';
+import { icon } from '@ext/app/icons.js';
 import { Tune, BEAT } from './tune.js';
 import { KEYS } from './keys.js';
 

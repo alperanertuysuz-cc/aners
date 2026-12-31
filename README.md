@@ -4,7 +4,7 @@ AnersM, Aners'in YouTube Music için Chrome eklentisidir. Bu dal https://anersm.
 
 - `index.html`, `site.css`, `site.js`: sayfa. Kaydırdıkça afişler döner; dizgi, renkler ve ses zinciri eklentinin kendi kodudur.
 - `img/`: kapaklar ve eklentinin test sayfasından bir ekran görüntüsü. Şarkılar, sözler ve kapaklar uydurma.
-- `AnersM-5.0.0.zip`: güncel kurulum paketi. `AnersM-3.8.0.zip`: önceki yayın.
+- `AnersM-6.0.0.zip`: güncel kurulum paketi. `AnersM-3.8.0.zip`: önceki yayın.
 
 AnersM bağımsız bir projedir; Google ya da YouTube ile bağlantısı yoktur.
 
