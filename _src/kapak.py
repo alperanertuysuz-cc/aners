@@ -10,6 +10,5 @@ for name in sys.argv[2:]:
         im = Image.open(io.BytesIO(cairosvg.svg2png(url=str(svg), output_width=1200))).convert('RGB')
     else: im = Image.open(here / (name + '.jpg')).convert('RGB')
     im.resize((900, 900), Image.LANCZOS).save(out / (name + '.webp'), quality=84, method=6)
-    im.resize((104, 104), Image.LANCZOS).save(out / (name + '-s.webp'), quality=86, method=6)
     res[name] = [v for y in range(72) for x in range(72) for v in (*_px[x, y], 255)] if (_px := im.resize((72, 72), Image.LANCZOS).load()) else None
 print(json.dumps(res))

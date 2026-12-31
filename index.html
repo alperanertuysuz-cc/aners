@@ -3,146 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AnersM: YouTube Music'te her şarkı bir afiş kitabı</title>
-<meta name="description" content="AnersM, YouTube Music için ücretsiz Chrome eklentisi. Sözler kıta kıta ekranı dolduran afişlere dizilir, renkler kapaktan gelir. Ekolayzer, efektler, karaoke ve dinleme özeti de içinde.">
-<meta name="theme-color" content="#0e1726">
+<title>AnersM: YouTube Music artık afiş basıyor</title>
+<meta name="description" content="AnersM, YouTube Music için ücretsiz Chrome eklentisi. Sözleri kıta kıta tam ekran afişlere dizer, renkleri kapaktan alır. Ekolayzer, efektler, karaoke ve dinleme özeti de içinde.">
+<meta name="theme-color" content="#061e4c">
 <link rel="canonical" href="https://anersm.vercel.app/">
 <link rel="icon" type="image/png" href="icon.png">
 <meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:url" content="https://anersm.vercel.app/">
-<meta property="og:title" content="AnersM: her şarkı bir afiş kitabı"><meta property="og:description" content="YouTube Music için ücretsiz Chrome eklentisi. Sözler ekranı doldurur, renkler kapaktan gelir.">
-<meta property="og:image" content="https://anersm.vercel.app/img/og5.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="AnersM: YouTube Music artık afiş basıyor"><meta property="og:description" content="Ücretsiz Chrome eklentisi. Sözler tam ekran afiş olur, renkler kapaktan gelir.">
+<meta property="og:image" content="https://anersm.vercel.app/img/og6.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/lora-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?42559013">
+<link rel="stylesheet" href="site.css?3d8dc724">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="anm">
-<header class="head" style="--g:rgb(252,129,85);--i:rgb(6,23,53);--sung:rgb(52,43,59);--i2:rgb(67,49,61);--next:rgb(79,54,63);--i3:rgb(116,70,67);--soon:rgb(118,71,68);--line:rgb(195,104,78);--wash:rgb(232,120,82)">
-  <a class="brand" href="#ust"><svg class="sphere" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="16" cy="16" r="9.2" stroke-width="1.7"/><ellipse cx="16" cy="16" rx="12.6" ry="4.3" transform="rotate(-24 16 16)" stroke-width="1.5"/><ellipse cx="16" cy="16" rx="3.9" ry="9.2" stroke-width="1.1" opacity=".55"/></g></svg><b>AnersM</b></a>
-  <nav aria-label="Bölümler"><a href="#kitap">Sayfalar</a><a href="#ses">Ses</a><a href="#kurulum">Kurulum</a><a href="#gizlilik">Gizlilik</a></nav>
+<header class="head" style="--g:rgb(6,30,76);--i:rgb(242,198,182);--sung:rgb(165,144,148);--i2:rgb(154,135,142);--next:rgb(143,128,138);--i3:rgb(112,106,124);--soon:rgb(111,105,123);--line:rgb(52,63,97);--wash:rgb(24,43,84)">
+  <a class="brand" href="#kapak"><svg class="sphere" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="16" cy="16" r="9.2" stroke-width="1.7"/><ellipse cx="16" cy="16" rx="12.6" ry="4.3" transform="rotate(-24 16 16)" stroke-width="1.5"/><ellipse cx="16" cy="16" rx="3.9" ry="9.2" stroke-width="1.1" opacity=".55"/></g></svg><b>AnersM</b></a>
+  <nav aria-label="Bölümler"><a href="#ses">Ses</a><a href="#kurulum">Kurulum</a><a href="#gizlilik">Gizlilik</a></nav>
   <a class="btn" href="AnersM-5.0.0.zip" download data-dl>İndir</a>
 </header>
 <main>
-  <section class="hero" id="ust" style="--g:rgb(252,129,85);--i:rgb(6,23,53);--sung:rgb(52,43,59);--i2:rgb(67,49,61);--next:rgb(79,54,63);--i3:rgb(116,70,67);--soon:rgb(118,71,68);--line:rgb(195,104,78);--wash:rgb(232,120,82)">
-    <h1>YouTube Music'te her şarkı bir afiş kitabı</h1>
-    <div class="live" aria-hidden="true"></div>
-    <div class="dock" style="--g:rgb(252,129,85);--i:rgb(6,23,53);--sung:rgb(52,43,59);--i2:rgb(67,49,61);--next:rgb(79,54,63);--i3:rgb(116,70,67);--soon:rgb(118,71,68);--line:rgb(195,104,78);--wash:rgb(232,120,82)">
-      <div class="tip" aria-hidden="true" hidden></div>
-      <div class="bar" role="slider" tabindex="0" aria-label="Örnek şarkıda ilerle" aria-valuemin="0" aria-valuemax="33" aria-valuenow="0"></div>
-      <div class="deck">
-        <div class="play"><button type="button" class="pp" aria-label="Örneği durdur"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" stroke="none" x="5.5" y="4" width="4.6" height="16" rx="1.3"/><rect fill="currentColor" stroke="none" x="13.9" y="4" width="4.6" height="16" rx="1.3"/></svg></button><p class="song"><b>AnersM</b><span>Aners</span></p></div>
-        <div class="pick" role="group" aria-label="Örnek şarkı seç"><button type="button" data-song="anersm" aria-pressed="true" aria-label="AnersM, Aners" title="AnersM"><img src="img/kapak/anersm-s.webp" alt="" width="52" height="52"></button><button type="button" data-song="paper-suns" aria-pressed="false" aria-label="Paper Suns, Marlo Vane" title="Paper Suns"><img src="img/kapak/paper-suns-s.webp" alt="" width="52" height="52"></button><button type="button" data-song="gece-vapuru" aria-pressed="false" aria-label="Gece Vapuru, Selin Arhan" title="Gece Vapuru"><img src="img/kapak/gece-vapuru-s.webp" alt="" width="52" height="52"></button><button type="button" data-song="limonata" aria-pressed="false" aria-label="Limonata, Defne & Kuzey" title="Limonata"><img src="img/kapak/limonata-s.webp" alt="" width="52" height="52"></button></div>
-        <div class="get"><p>YouTube Music için ücretsiz Chrome eklentisi. Müzik yine YouTube Music'ten çalar.</p><a class="btn main" href="AnersM-5.0.0.zip" download data-dl>AnersM 5.0'ı indir</a></div>
-      </div>
+<div class="book">
+
+  <section class="leaf cover" id="kapak" data-name="Kapak" data-beats="8" data-pair="[[6,30,76],[242,198,182]]" style="--g:rgb(6,30,76);--i:rgb(242,198,182);--sung:rgb(165,144,148);--i2:rgb(154,135,142);--next:rgb(143,128,138);--i3:rgb(112,106,124);--soon:rgb(111,105,123);--line:rgb(52,63,97);--wash:rgb(24,43,84)">
+    <div class="side"><h1 class="set" data-set="YouTube Music|artık afiş|basıyor">YouTube Music artık afiş basıyor</h1>
+      <div class="act"><p>Ücretsiz Chrome eklentisi. Şarkı çalarken sözleri tam ekran afişlere dizer.</p><p class="row2"><a class="btn main" href="AnersM-5.0.0.zip" download data-dl>AnersM 5.0'ı indir</a><button type="button" class="btn play-site">Siteyi şarkı gibi çal</button></p></div></div>
+    <img src="img/kapak/anersm.webp" alt="" width="900" height="900" fetchpriority="high">
+  </section>
+
+  <section class="leaf" id="kita" data-name="Kıta kıta" data-beats="8" data-pair="[[137,180,166],[12,36,31]]" style="--g:rgb(137,180,166);--i:rgb(12,36,31);--sung:rgb(31,57,51);--i2:rgb(37,65,58);--next:rgb(43,72,65);--i3:rgb(63,94,86);--soon:rgb(64,95,87);--line:rgb(105,143,132);--wash:rgb(126,167,154)">
+    <p class="note">Her kıta bir sayfa. Kıta bitince sayfa döner, hiçbir şey kaymaz. Sen kaydırdıkça bu sayfa da söylenir gibi doluyor.</p>
+    <h2 class="set" data-set="Söz akıp gitmez|kıta kıta|sayfaya basılır">Söz akıp gitmez, kıta kıta sayfaya basılır</h2>
+  </section>
+  <section class="leaf song" lang="en" data-name="Paper Suns" data-beats="4" data-pair="[[247,181,2],[6,45,117]]" style="--g:rgb(247,181,2);--i:rgb(6,45,117);--sung:rgb(47,68,97);--i2:rgb(62,76,90);--next:rgb(74,84,84);--i3:rgb(110,104,67);--soon:rgb(112,105,66);--line:rgb(189,148,30);--wash:rgb(226,169,12)">
+    <p class="note" lang="tr">Paper Suns<span>Örnek şarkı, ilk kıta</span></p><h2 class="set" data-set="We cut the morning out of yellow paper|Taped it to the window of your car">We cut the morning out of yellow paper Taped it to the window of your car</h2>
+  </section>
+  <section class="leaf song" lang="en" data-name="Paper Suns" data-beats="4" data-pair="[[247,181,2],[6,45,117]]" style="--g:rgb(247,181,2);--i:rgb(6,45,117);--sung:rgb(47,68,97);--i2:rgb(62,76,90);--next:rgb(74,84,84);--i3:rgb(110,104,67);--soon:rgb(112,105,66);--line:rgb(189,148,30);--wash:rgb(226,169,12)">
+    <p class="note" lang="tr">Paper Suns<span>İkinci kıta</span></p><h2 class="set" data-set="You said the weather owed us all a favour|I said we'd never have to drive that far">You said the weather owed us all a favour I said we'd never have to drive that far</h2>
+  </section>
+  <section class="leaf song" lang="en" data-name="Paper Suns, nakarat" data-chorus data-beats="4" data-pair="[[0,52,146],[227,206,169]]" style="--g:rgb(0,52,146);--i:rgb(227,206,169);--sung:rgb(190,181,165);--i2:rgb(175,171,164);--next:rgb(162,162,162);--i3:rgb(125,137,159);--soon:rgb(123,136,158);--line:rgb(52,87,151);--wash:rgb(19,65,148)">
+    <p class="note" lang="tr">Paper Suns<span>Nakarat öteki renge basılır</span></p><h2 class="set" data-set="Paper suns, paper suns, we're burning slow|Hold them up and watch the colours go">Paper suns, paper suns, we're burning slow Hold them up and watch the colours go</h2>
+  </section>
+  <section class="leaf cover" id="renk" data-name="Renk kapaktan" data-beats="4" data-pair="[[47,16,64],[232,215,176]]" style="--g:rgb(47,16,64);--i:rgb(232,215,176);--sung:rgb(165,143,135);--i2:rgb(156,134,130);--next:rgb(148,125,125);--i3:rgb(126,101,112);--soon:rgb(124,99,111);--line:rgb(81,52,84);--wash:rgb(61,31,72)">
+    <div class="side"><p class="note"><b>Renk kapaktan gelir.</b> AnersM kapağa bakar, iki mürekkep seçer. Yazı ile zeminin kontrastı hep en az 7:1.</p><h2 class="set" data-set="Orkide">Orkide</h2></div>
+    <img src="img/kapak/orkide.webp" alt="Örnek kapak: koyu mor zeminde bir çiçek" width="900" height="900" loading="lazy">
+  </section>
+  <section class="leaf cover" data-name="Kuzey Işığı" data-beats="4" data-pair="[[253,139,92],[2,33,49]]" style="--g:rgb(253,139,92);--i:rgb(2,33,49);--sung:rgb(46,52,57);--i2:rgb(62,58,59);--next:rgb(74,63,61);--i3:rgb(112,79,68);--soon:rgb(114,80,68);--line:rgb(193,114,82);--wash:rgb(232,130,88)">
+    <div class="side"><p class="note">Nakarat için ikinci bir çift var. Bu, Kuzey Işığı'nın nakarat rengi.</p><h2 class="set" data-set="Kuzey|Işığı">Kuzey Işığı</h2></div>
+    <img src="img/kapak/kuzey.webp" alt="Örnek kapak: dalgalı tepeler ve turuncu bir ay" width="900" height="900" loading="lazy">
+  </section>
+  <section class="leaf cover" data-name="Limonata" data-beats="4" data-pair="[[239,136,151],[42,20,21]]" style="--g:rgb(239,136,151);--i:rgb(42,20,21);--sung:rgb(73,38,42);--i2:rgb(84,45,49);--next:rgb(94,51,56);--i3:rgb(124,68,75);--soon:rgb(125,69,76);--line:rgb(190,107,119);--wash:rgb(221,126,139)">
+    <div class="side"><p class="note">Kapak pembeyse ekran da pembe. Koyu istersen kapağın koyu tonu basılır.</p><h2 class="set" data-set="Limonata">Limonata</h2></div>
+    <img src="img/kapak/limonata.webp" alt="Örnek kapak: bir bardak limonata" width="900" height="900" loading="lazy">
+  </section>
+
+  <section class="leaf refrain" data-name="Nakarat" data-chorus data-beats="8" data-pair="[[252,129,85],[6,23,53]]" style="--g:rgb(252,129,85);--i:rgb(6,23,53);--sung:rgb(52,43,59);--i2:rgb(67,49,61);--next:rgb(79,54,63);--i3:rgb(116,70,67);--soon:rgb(118,71,68);--line:rgb(195,104,78);--wash:rgb(232,120,82)">
+    <h2 class="set" data-set="Şarkıyı aç|gerisi basılsın">Şarkıyı aç, gerisi basılsın</h2>
+    <div class="act"><p class="row2"><a class="btn main" href="AnersM-5.0.0.zip" download data-dl>AnersM 5.0'ı indir</a><a class="btn" href="#kurulum">Nasıl kurulur</a></p><p class="dl-msg" role="status"></p></div>
+  </section>
+
+  <section class="leaf" id="ozet" data-name="Haftan" data-beats="4" data-pair="[[255,211,102],[52,22,70]]" style="--g:rgb(255,211,102);--i:rgb(52,22,70);--sung:rgb(108,74,79);--i2:rgb(116,82,80);--next:rgb(124,89,81);--i3:rgb(149,112,85);--soon:rgb(150,114,86);--line:rgb(209,168,95);--wash:rgb(238,195,99)">
+    <p class="note"><b>Haftan da afiş olur.</b> Ne dinlediğin yalnızca bu bilgisayarda sayılır. Özet bunu anlatır, istersen görsel olarak kaydedersin.</p>
+    <h2 class="set" data-set="5 saat|41 dakika">5 saat 41 dakika</h2>
+  </section>
+  <section class="leaf cover" data-name="En çok çalan" data-beats="4" data-pair="[[24,34,59],[201,210,219]]" style="--g:rgb(24,34,59);--i:rgb(201,210,219);--sung:rgb(142,152,166);--i2:rgb(133,143,158);--next:rgb(125,135,151);--i3:rgb(101,111,129);--soon:rgb(100,110,128);--line:rgb(56,66,88);--wash:rgb(36,46,70)">
+    <div class="side"><p class="note">Bu hafta en çok çalan, tam 25 kez. (Örnek bir haftadan.)</p><h2 class="set" data-set="Gece|Vapuru">Gece Vapuru</h2></div>
+    <img src="img/kapak/gece-vapuru.webp" alt="Örnek kapak: gece denizde ay ışığı" width="900" height="900" loading="lazy">
+  </section>
+
+  <section class="leaf sound" id="ses" data-name="Ses" data-beats="8" data-pair="[[165,25,55],[255,246,246]]" style="--g:rgb(165,25,55);--i:rgb(255,246,246);--sung:rgb(241,212,217);--i2:rgb(235,198,204);--next:rgb(230,185,193);--i3:rgb(215,149,162);--soon:rgb(215,147,160);--line:rgb(186,77,100);--wash:rgb(173,45,72)">
+    <div class="stop"><h2>Sütunları tut, sesi değiştir</h2><p>Eklentideki ses zincirinin kendisi. Çalan parça tarayıcında üretiliyor.</p><button type="button" class="btn main play-loop">Dinle</button></div>
+    <div class="tabs" role="group" aria-label="Ekolayzer"><button type="button" data-eq="flat" aria-pressed="true">Düz</button><button type="button" data-eq="bass" aria-pressed="false">Bas</button><button type="button" data-eq="vocal" aria-pressed="false">Vokal</button><button type="button" data-eq="bright" aria-pressed="false">Parlak</button><button type="button" data-eq="warm" aria-pressed="false">Sıcak</button><button type="button" data-eq="small" aria-pressed="false">Küçük hoparlör</button></div>
+    <div class="eq" role="group" aria-label="Bantlar"><div class="band" role="slider" tabindex="0" aria-orientation="vertical" aria-label="60 hertz" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0" style="--v:.5"><div class="top"></div><div class="lvl"></div><div class="grip">0</div><span class="hz">60</span></div><div class="band" role="slider" tabindex="0" aria-orientation="vertical" aria-label="230 hertz" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0" style="--v:.5"><div class="top"></div><div class="lvl"></div><div class="grip">0</div><span class="hz">230</span></div><div class="band" role="slider" tabindex="0" aria-orientation="vertical" aria-label="910 hertz" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0" style="--v:.5"><div class="top"></div><div class="lvl"></div><div class="grip">0</div><span class="hz">910</span></div><div class="band" role="slider" tabindex="0" aria-orientation="vertical" aria-label="3,6k hertz" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0" style="--v:.5"><div class="top"></div><div class="lvl"></div><div class="grip">0</div><span class="hz">3,6k</span></div><div class="band" role="slider" tabindex="0" aria-orientation="vertical" aria-label="12k hertz" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0" style="--v:.5"><div class="top"></div><div class="lvl"></div><div class="grip">0</div><span class="hz">12k</span></div></div>
+    <div class="tabs fx" role="group" aria-label="Efekt"><button type="button" data-fx="off" aria-pressed="true">Yok</button><button type="button" data-fx="slowed" aria-pressed="false">Slowed + Reverb</button><button type="button" data-fx="fast" aria-pressed="false">Nightcore</button><button type="button" data-fx="lofi" aria-pressed="false">Lo-fi</button><button type="button" data-fx="eightd" aria-pressed="false">8D</button><button type="button" data-fx="hall" aria-pressed="false">Konser salonu</button><button type="button" data-fx="wide" aria-pressed="false">Geniş sahne</button></div>
+  </section>
+
+  <section class="leaf aside" data-name="Yanında" data-beats="8" data-pair="[[214,223,232],[27,37,63]]" style="--g:rgb(214,223,232);--i:rgb(27,37,63);--sung:rgb(77,86,108);--i2:rgb(85,94,115);--next:rgb(92,101,121);--i3:rgb(115,124,142);--soon:rgb(116,125,143);--line:rgb(171,180,193);--wash:rgb(198,207,218)">
+    <div class="side"><p class="note">Albüm gezerken sözler sağda kalır. Başka programa geçersen küçük pencerede üstte durur.</p><h2 class="set" data-set="Gezerken|de yanında" data-most="1">Gezerken de yanında</h2></div>
+    <img src="img/yan5.webp" alt="YouTube Music'e benzeyen test sayfası; sağda şarkının sözleri büyük harflerle duruyor." width="1920" height="1200" loading="lazy">
+  </section>
+
+  <section class="leaf keys" id="tuslar" data-name="Tuşlar" data-beats="8" data-pair="[[241,233,220],[114,18,19]]" style="--g:rgb(241,233,220);--i:rgb(114,18,19);--sung:rgb(146,71,69);--i2:rgb(151,81,78);--next:rgb(157,90,87);--i3:rgb(173,118,113);--soon:rgb(174,119,114);--line:rgb(212,183,174);--wash:rgb(231,215,204)">
+    <div class="keytop"><p class="big" aria-hidden="true">L</p><div class="what" aria-live="polite"><h3></h3><p></p></div></div>
+    <h2>Her şeyin bir tuşu var. <span class="hov">Klavyenden bas, burada gör.</span><span class="tap">Birine dokun.</span></h2>
+    <div class="caps" role="group" aria-label="Kısayollar"><button type="button" data-k="L" aria-label="L: Sözler" aria-pressed="false">L</button><button type="button" data-k="T" aria-label="T: Çeviri" aria-pressed="false">T</button><button type="button" data-k="G" aria-label="G: Satır satır" aria-pressed="false">G</button><button type="button" data-k="N" aria-label="N: Nakarat" aria-pressed="false">N</button><button type="button" data-k="V" aria-label="V: Karaoke" aria-pressed="false">V</button><button type="button" data-k="E" aria-label="E: Ses" aria-pressed="false">E</button><button type="button" data-k="Q" aria-label="Q: Sıra" aria-pressed="false">Q</button><button type="button" data-k="S" aria-label="S: Özet" aria-pressed="false">S</button><button type="button" data-k="Y" aria-label="Y: Haftalık" aria-pressed="false">Y</button><button type="button" data-k="C" aria-label="C: Söz kartı" aria-pressed="false">C</button><button type="button" data-k="P" aria-label="P: Mini pencere" aria-pressed="false">P</button><button type="button" data-k="D" aria-label="D: Koyu" aria-pressed="false">D</button></div>
+  </section>
+
+  <section class="leaf refrain" data-name="Nakarat" data-chorus data-beats="8" data-pair="[[252,129,85],[6,23,53]]" style="--g:rgb(252,129,85);--i:rgb(6,23,53);--sung:rgb(52,43,59);--i2:rgb(67,49,61);--next:rgb(79,54,63);--i3:rgb(116,70,67);--soon:rgb(118,71,68);--line:rgb(195,104,78);--wash:rgb(232,120,82)">
+    <h2 class="set" data-set="Bir şarkı aç|bir kitap|dolsun">Bir şarkı aç, bir kitap dolsun</h2>
+    <div class="act"><p class="row2"><a class="btn main" href="AnersM-5.0.0.zip" download data-dl>AnersM 5.0'ı indir</a><a class="btn" href="#kurulum">Nasıl kurulur</a></p><p class="dl-msg" role="status"></p></div>
+  </section>
+</div>
+
+<div class="notes">
+  <section class="sec" id="kurulum" data-name="Kurulum" data-pair="[[247,181,2],[6,45,117]]" style="--g:rgb(247,181,2);--i:rgb(6,45,117);--sung:rgb(47,68,97);--i2:rgb(62,76,90);--next:rgb(74,84,84);--i3:rgb(110,104,67);--soon:rgb(112,105,66);--line:rgb(189,148,30);--wash:rgb(226,169,12)">
+    <div class="lead"><h2>Kurulum</h2><p>Chrome Web Mağazası'nda değil, elle kurulur. Bilgisayarda Chrome 111 ya da daha yenisi gerekir.</p><p class="row2"><a class="btn main" href="AnersM-5.0.0.zip" download data-dl>AnersM-5.0.0.zip</a><button type="button" class="btn send">Bilgisayarına gönder</button></p><p class="dl-msg" role="status"></p></div>
+    <div>
+      <ol class="steps">
+        <li><b>Zip'i kalıcı bir klasöre çıkar</b><p>Örneğin Belgeler içinde bir AnersM klasörü. Sonradan silme, Chrome eklentiyi oradan çalıştırır.</p></li>
+        <li><b>Uzantılar sayfasını aç</b><p>Adres çubuğuna <code>chrome://extensions</code> yaz. <button type="button" class="txt" id="copy">Adresi kopyala</button></p></li>
+        <li><b>Geliştirici modunu aç</b><p>Sağ üst köşedeki anahtar.</p></li>
+        <li><b>“Paketlenmemiş öğe yükle”ye bas</b><p>İçinde manifest.json duran klasörü seç.</p></li>
+        <li><b>YouTube Music'te bir şarkı başlat</b><p><kbd>Alt</kbd> <kbd>A</kbd> afişleri açar. Sekme önceden açıksa bir kez yenile.</p></li>
+      </ol>
+      <div class="warn"><h3>Zaten kuruluysa “Kaldır”a basma</h3><p>Kaldırırsan dinleme geçmişin ve elle zamanladığın sözler silinir. Kurulu klasörün içini boşalt, yeni zip'in içindekileri aynı klasöre kopyala. Sonra uzantılar sayfasında AnersM'in yenile düğmesine bas ve YouTube Music sekmesini yenile.</p></div>
+      <p class="cap">470 KB. SHA-256: <code>2c4b995125e76227cef2cad7bc6787c26703a773d4c69114549762b856e84ad4</code></p>
     </div>
   </section>
 
-  <span class="mark" id="kitap"></span>
-  <section class="sec" data-pair="[[14,23,38],[243,235,221]]" style="--g:rgb(14,23,38);--i:rgb(243,235,221);--sung:rgb(141,141,140);--i2:rgb(132,132,132);--next:rgb(124,124,126);--i3:rgb(99,102,106);--soon:rgb(98,101,105);--line:rgb(52,58,68);--wash:rgb(29,37,50)">
-    <div class="top"><h2>Bir şarkı, baştan sona</h2><p>Paper Suns'ın bütün sayfaları. Her kıta ekranı dolduracak kadar büyük dizilir. Kıta bitince sayfa döner, arada hiçbir şey kaymaz. Nakarat öteki renge basılır.</p></div>
-    <ol class="wall" data-song="paper-suns" aria-label="Paper Suns şarkısının sayfaları"></ol>
-    <div class="facts">
-      <p><b>Şarkı çubuğu da aynı kitap.</b> Her sayfa bir parça, nakaratlar daha yüksek. Nereye atlayacağını görürsün.</p>
-      <p><b>Kelimeye dokun, oradan çalsın.</b> Tekerleği çevirirsen şarkıyı bozmadan ileriki sayfalara bakarsın.</p>
-      <p><b>Tek satır da olur.</b> <kbd>G</kbd> her sayfaya bir satır koyar, <kbd>T</kbd> altına Türkçesini yazar.</p>
-      <p><b>Söz LRCLIB arşivinden gelir.</b> Arşivde yoksa yapıştırır, dinlerken birlikte zamanlarsın.</p>
+  <section class="sec" id="gizlilik" data-name="Gizlilik" data-pair="[[243,235,221],[14,23,38]]" style="--g:rgb(243,235,221);--i:rgb(14,23,38);--sung:rgb(92,95,101);--i2:rgb(100,103,107);--next:rgb(108,110,113);--i3:rgb(133,133,133);--soon:rgb(134,134,134);--line:rgb(195,190,182);--wash:rgb(226,219,207)">
+    <div class="lead"><h2>Ne yapar, ne yapmaz</h2></div>
+    <div class="lists">
+      <h3>Bilgisayarından çıkanlar</h3><ul><li>Söz bulmak için şarkının adı, sanatçısı, albümü ve süresi LRCLIB'e gider.</li><li>Renkler için şarkının kapağı Google'ın resim sunucusundan bir kez daha okunur.</li><li>Çeviriyi açarsan sözler Google Çeviri'ye gider. Cihaz içi çeviriyi seçersen gitmez.</li><li>AnersM'in sunucusu yok. Aners'e hiçbir veri gelmez.</li></ul>
+      <h3>Yapmadıkları</h3><ul><li>Müzik indirmez, sesi kaydetmez.</li><li>Reklamlara dokunmaz.</li><li>YouTube Music dışında hiçbir sitede çalışmaz.</li></ul>
+      <h3>Bilmen gerekenler</h3><ul><li>5.0, YouTube Music'e benzeyen bir test sayfasında denendi. Gerçek sitede ufak tefek kaymalar görebilirsin.</li><li>YouTube Music arayüzünü değiştirirse bazı parçalar bozulabilir.</li><li>Sözler LRCLIB arşivinden gelir. Orada olmayan şarkıya kendi sözünü yapıştırır, dinlerken zamanlarsın.</li><li>Bu sitedeki şarkılar, sözler ve kapaklar uydurma.</li></ul>
     </div>
   </section>
 
-  <span class="mark" id="renk"></span>
-  <section class="sec" data-pair="[[237,233,222],[60,59,55]]" style="--g:rgb(237,233,222);--i:rgb(60,59,55);--sung:rgb(95,93,88);--i2:rgb(103,101,95);--next:rgb(110,108,102);--i3:rgb(134,131,124);--soon:rgb(135,132,125);--line:rgb(192,188,179);--wash:rgb(221,217,207)">
-    <div class="top"><h2>Renkler kapaktan</h2><p>AnersM kapağa bir kez bakar ve iki çift mürekkep seçer: biri kıtalara, biri nakarata. Yazı ile zemin arasındaki kontrast hiçbir çiftte 7:1'in altına inmez.</p></div>
-    <div class="rows">
-      <div class="trio up"><img src="img/kapak/orkide.webp" alt="Orkide kapağı: koyu mor zeminde bir çiçek" width="900" height="900" loading="lazy"><p style="--g:rgb(47,16,64);--i:rgb(232,215,176);--sung:rgb(165,143,135);--i2:rgb(156,134,130);--next:rgb(148,125,125);--i3:rgb(126,101,112);--soon:rgb(124,99,111);--line:rgb(81,52,84);--wash:rgb(61,31,72)" data-set="Orkide"></p><p style="--g:rgb(255,211,102);--i:rgb(52,22,70);--sung:rgb(108,74,79);--i2:rgb(116,82,80);--next:rgb(124,89,81);--i3:rgb(149,112,85);--soon:rgb(150,114,86);--line:rgb(209,168,95);--wash:rgb(238,195,99)" data-set="Gece açar|gündüz susar"></p></div>
-      <div class="trio up"><img src="img/kapak/kuzey.webp" alt="Kuzey Işığı kapağı: gece, dalgalı tepeler ve turuncu bir ay" width="900" height="900" loading="lazy"><p style="--g:rgb(5,37,53);--i:rgb(242,198,181);--sung:rgb(167,147,140);--i2:rgb(154,138,133);--next:rgb(143,131,128);--i3:rgb(112,110,111);--soon:rgb(111,109,110);--line:rgb(50,68,77);--wash:rgb(22,49,62)" data-set="Kuzey|Işığı"></p><p style="--g:rgb(253,139,92);--i:rgb(2,33,49);--sung:rgb(46,52,57);--i2:rgb(62,58,59);--next:rgb(74,63,61);--i3:rgb(112,79,68);--soon:rgb(114,80,68);--line:rgb(193,114,82);--wash:rgb(232,130,88)" data-set="Yeşil bir perde|gökyüzünde"></p></div>
-      <div class="trio up"><img src="img/kapak/harbour.webp" alt="Deniz feneri kapağı: yeşil çizgiler ve kırmızı beyaz bir fener" width="900" height="900" loading="lazy"><p style="--g:rgb(137,180,166);--i:rgb(12,36,31);--sung:rgb(31,57,51);--i2:rgb(37,65,58);--next:rgb(43,72,65);--i3:rgb(63,94,86);--soon:rgb(64,95,87);--line:rgb(105,143,132);--wash:rgb(126,167,154)" data-set="Son|Fener"></p><p style="--g:rgb(166,29,11);--i:rgb(221,255,243);--sung:rgb(213,222,209);--i2:rgb(210,208,195);--next:rgb(206,195,181);--i3:rgb(198,159,144);--soon:rgb(197,157,142);--line:rgb(180,86,69);--wash:rgb(172,52,35)" data-set="Işığı söndür|sabah oldu"></p></div>
-      <div class="trio up"><img src="img/kapak/metro.webp" alt="Son Metro kapağı: beyaz zeminde renkli metro hatları" width="900" height="900" loading="lazy"><p style="--g:rgb(235,236,230);--i:rgb(38,39,34);--sung:rgb(94,95,90);--i2:rgb(102,103,98);--next:rgb(109,110,105);--i3:rgb(132,133,128);--soon:rgb(133,134,129);--line:rgb(190,191,186);--wash:rgb(219,220,214)" data-set="Son|Metro"></p><p style="--g:rgb(250,130,98);--i:rgb(24,25,20);--sung:rgb(62,42,33);--i2:rgb(74,48,37);--next:rgb(86,54,41);--i3:rgb(119,69,53);--soon:rgb(122,70,54);--line:rgb(195,104,79);--wash:rgb(230,121,91)" data-set="Son durak|herkes uyur"></p></div>
-    </div>
-    <p class="cap">Buradaki şarkılar, sözler ve kapaklar uydurma. Koyu ekran istersen <kbd>D</kbd> her şarkıyı kapağın koyu tonuna basar.</p>
-  </section>
-
-  <span class="mark" id="ozet"></span>
-  <section class="sec" data-pair="[[255,211,102],[52,22,70]]" style="--g:rgb(255,211,102);--i:rgb(52,22,70);--sung:rgb(108,74,79);--i2:rgb(116,82,80);--next:rgb(124,89,81);--i3:rgb(149,112,85);--soon:rgb(150,114,86);--line:rgb(209,168,95);--wash:rgb(238,195,99)">
-    <div class="top"><h2>Haftan da afiş olur</h2><p>Ne dinlediğin yalnızca bu bilgisayarda sayılır. Özet bunu bir paragraf gibi anlatır; Haftalık onu afişlere çevirir, istersen görsel olarak kaydedersin.</p></div>
-    <figure class="up"><img src="img/ozet5.webp" alt="Özet sayfası: bu hafta 5 saat 41 dakika dinledin, en çok Gece Vapuru çaldı; altında günlerin çubukları." width="1920" height="1200" loading="lazy"></figure>
-    <div class="four"><img class="up" src="img/hafta1.webp" alt="Haftalık afiş: 5 saat 41 dakika" width="960" height="600" loading="lazy"><img class="up" src="img/hafta2.webp" alt="Haftalık afiş: en çok çalan şarkı Gece Vapuru" width="960" height="600" loading="lazy"><img class="up" src="img/hafta3.webp" alt="Haftalık afiş: haftanın sesi Selin Arhan" width="960" height="600" loading="lazy"><img class="up" src="img/hafta4.webp" alt="Haftalık afiş: senin saatin 20.00" width="960" height="600" loading="lazy"></div>
-  </section>
-
-  <span class="mark" id="sayfa"></span>
-  <section class="sec" data-pair="[[137,180,166],[12,36,31]]" style="--g:rgb(137,180,166);--i:rgb(12,36,31);--sung:rgb(31,57,51);--i2:rgb(37,65,58);--next:rgb(43,72,65);--i3:rgb(63,94,86);--soon:rgb(64,95,87);--line:rgb(105,143,132);--wash:rgb(126,167,154)">
-    <div class="top"><h2>Gezerken de yanında</h2><p>AnersM ekranını açmadan da çalışır. Aynı sayfa YouTube Music'in yanında, ana sayfanın üstünde ve küçük pencerede durur.</p></div>
-    <figure class="up"><img src="img/yan5.webp" alt="YouTube Music ana sayfası; sağda sözler sayfası, altta oynatıcı çubuğu." width="1920" height="1200" loading="lazy"></figure>
-    <div class="facts">
-      <p><b>Yanda sözler.</b> Albüm gezerken, arama yaparken şarkı sağda akar. <kbd>Alt</kbd> <kbd>L</kbd></p>
-      <p><b>Mini pencere.</b> Başka programda çalışırken sözler üstte kalır. <kbd>P</kbd></p>
-      <p><b>Ara ve komut.</b> Şarkı ara, sayfaya git, ayarı yazarak değiştir. <kbd>Ctrl</kbd> <kbd>K</kbd></p>
-      <p><b>Mix.</b> Biten şarkı söner, yenisi yumuşakça girer. Aradaki sessizlik atlanır.</p>
-    </div>
-  </section>
-
-  <span class="mark" id="ses"></span>
-  <section class="sec" data-pair="[[165,25,55],[255,246,246]]" style="--g:rgb(165,25,55);--i:rgb(255,246,246);--sung:rgb(241,212,217);--i2:rgb(235,198,204);--next:rgb(230,185,193);--i3:rgb(215,149,162);--soon:rgb(215,147,160);--line:rgb(186,77,100);--wash:rgb(173,45,72)">
-    <div class="top"><h2>Sesi burada dene</h2><p>Bu bölüm resim değil, eklentideki ses zincirinin kendisi. Dinle'ye bas, bir ton seç, karelerden tutup eğriyi sürükle.</p></div>
-    <div id="demo">
-      <div class="dtop"><button type="button" class="btn main dplay"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7 4.6v14.8a1.1 1.1 0 0 0 1.66.95l12.2-7.4a1.1 1.1 0 0 0 0-1.9L8.66 3.65A1.1 1.1 0 0 0 7 4.6z"/></svg><span>Dinle</span></button><button type="button" class="btn" id="orig" aria-pressed="false">Orijinali dinle</button><p id="dsay" role="status"></p></div>
-      <div class="tabs" role="group" aria-label="Ekolayzer"><button type="button" data-eq="flat" aria-pressed="true">Düz</button><button type="button" data-eq="bass" aria-pressed="false">Bas</button><button type="button" data-eq="vocal" aria-pressed="false">Vokal</button><button type="button" data-eq="bright" aria-pressed="false">Parlak</button><button type="button" data-eq="warm" aria-pressed="false">Sıcak</button><button type="button" data-eq="small" aria-pressed="false">Küçük hoparlör</button></div>
-      <canvas aria-hidden="true"></canvas>
-      <div class="tabs" role="group" aria-label="Efekt"><button type="button" data-fx="off" aria-pressed="true">Yok</button><button type="button" data-fx="slowed" aria-pressed="false">Slowed + Reverb</button><button type="button" data-fx="fast" aria-pressed="false">Nightcore</button><button type="button" data-fx="lofi" aria-pressed="false">Lo-fi</button><button type="button" data-fx="eightd" aria-pressed="false">8D</button><button type="button" data-fx="hall" aria-pressed="false">Konser salonu</button><button type="button" data-fx="wide" aria-pressed="false">Geniş sahne</button></div>
-    </div>
-    <div class="facts">
-      <p><b>Bir ses, bir şarkı.</b> Ayarını şarkıya bağla. O şarkı her çaldığında kendi sesiyle gelir.</p>
-      <p><b>Hızlı ses.</b> AnersM ekranını açmadan, oynatıcı çubuğunun üstünde. <kbd>Alt</kbd> <kbd>S</kbd></p>
-      <p><b>Karaoke.</b> Ortadaki vokali kısar, mikrofonunu istersen yankıyla verir. <kbd>V</kbd></p>
-      <p><b>Gece modu.</b> Kısık sesler yükselir, yüksekler yumuşar.</p>
-    </div>
-    <p class="cap">Çalan döngü bir şarkı değil, tarayıcında o anda üretiliyor. Demoda yavaşlayan ses kalınlaşır; eklentide perdeyi koruyabilirsin.</p>
-  </section>
-
-  <span class="mark" id="klavye"></span>
-  <section class="sec" data-pair="[[241,208,208],[55,31,32]]" style="--g:rgb(241,208,208);--i:rgb(55,31,32);--sung:rgb(102,76,77);--i2:rgb(110,83,84);--next:rgb(117,90,91);--i3:rgb(141,113,113);--soon:rgb(142,114,115);--line:rgb(197,167,167);--wash:rgb(226,193,194)">
-    <div class="top"><h2>Her şeyin bir tuşu var</h2></div>
-    <dl class="keys">
-      <div><dt><kbd>Alt</kbd> <kbd>A</kbd></dt><dd>AnersM'i aç, kapat</dd></div><div><dt><kbd>L</kbd></dt><dd>Sözler</dd></div><div><dt><kbd>Q</kbd></dt><dd>Sıradaki şarkılar</dd></div><div><dt><kbd>E</kbd></dt><dd>Ses</dd></div>
-      <div><dt><kbd>S</kbd></dt><dd>Özet</dd></div><div><dt><kbd>Y</kbd></dt><dd>Haftalık afişler</dd></div><div><dt><kbd>N</kbd></dt><dd>Sıradaki nakarat</dd></div><div><dt><kbd>R</kbd></dt><dd>Satırı tekrarla</dd></div>
-      <div><dt><kbd>V</kbd></dt><dd>Karaoke</dd></div><div><dt><kbd>C</kbd></dt><dd>Söz kartı</dd></div><div><dt><kbd>Z</kbd> <kbd>X</kbd></dt><dd>Sözü öne, geriye al</dd></div><div><dt><kbd>?</kbd></dt><dd>Bütün kısayollar</dd></div>
-    </dl>
-  </section>
-
-  <span class="mark" id="kurulum"></span>
-  <section class="sec" data-pair="[[247,181,2],[6,45,117]]" style="--g:rgb(247,181,2);--i:rgb(6,45,117);--sung:rgb(47,68,97);--i2:rgb(62,76,90);--next:rgb(74,84,84);--i3:rgb(110,104,67);--soon:rgb(112,105,66);--line:rgb(189,148,30);--wash:rgb(226,169,12)">
-    <div class="top"><h2>Kurulum</h2><p>AnersM Chrome Web Mağazası'nda değil, bu yüzden elle kurulur. Bilgisayarda Chrome 111 ya da daha yenisi gerekir.</p></div>
-    <ol class="steps">
-      <li><b>İndir, kalıcı bir klasöre çıkar</b><p>Örneğin Belgeler içinde bir AnersM klasörü. Sonradan silme: Chrome eklentiyi oradan çalıştırır.</p><p><a class="btn main" href="AnersM-5.0.0.zip" download data-dl>AnersM-5.0.0.zip</a> <button type="button" class="btn send">Bilgisayarına gönder</button></p><p class="dl-msg" role="status"></p></li>
-      <li><b>Uzantılar sayfasını aç</b><p>Adres çubuğuna <code>chrome://extensions</code> yaz. <button type="button" class="txt" id="copy">Adresi kopyala</button></p></li>
-      <li><b>Geliştirici modunu aç</b><p>Sağ üst köşedeki anahtar.</p></li>
-      <li><b>“Paketlenmemiş öğe yükle”ye bas</b><p>İçinde manifest.json duran klasörü seç.</p></li>
-      <li><b>YouTube Music'te bir şarkı başlat</b><p>Oynatıcı çubuğundaki AnersM düğmesine ya da <kbd>Alt</kbd> <kbd>A</kbd>'ya bas. Sekme önceden açıksa bir kez yenile.</p></li>
-    </ol>
-    <div class="warn"><h3>Zaten kuruluysa “Kaldır”a basma</h3><p>Kaldırırsan dinleme geçmişin ve elle zamanladığın sözler silinir. Kurulu klasörün içini boşalt, yeni zip'in içindekileri aynı klasöre kopyala. Sonra uzantılar sayfasında AnersM'in yenile düğmesine bas ve YouTube Music sekmesini yenile.</p></div>
-    <p class="cap">AnersM-5.0.0.zip, 470 KB. SHA-256: <code>2c4b995125e76227cef2cad7bc6787c26703a773d4c69114549762b856e84ad4</code></p>
-  </section>
-
-  <span class="mark" id="gizlilik"></span>
-  <section class="sec" data-pair="[[241,233,220],[114,18,19]]" style="--g:rgb(241,233,220);--i:rgb(114,18,19);--sung:rgb(146,71,69);--i2:rgb(151,81,78);--next:rgb(157,90,87);--i3:rgb(173,118,113);--soon:rgb(174,119,114);--line:rgb(212,183,174);--wash:rgb(231,215,204)">
-    <div class="top"><h2>Ne yapar, ne yapmaz</h2></div>
-    <div class="three">
-      <div><h3>Bilgisayarından çıkanlar</h3><ul><li>Söz bulmak için şarkının adı, sanatçısı, albümü ve süresi LRCLIB'e gider.</li><li>Renkler için şarkının kapağı Google'ın resim sunucusundan bir kez daha okunur.</li><li>Çeviriyi açarsan sözler Google Çeviri'ye gider. Cihaz içi çeviriyi seçersen gitmez.</li><li>AnersM'in sunucusu yok. Aners'e hiçbir veri gelmez.</li></ul></div>
-      <div><h3>Yapmadıkları</h3><ul><li>Müzik indirmez, sesi kaydetmez.</li><li>Reklamlara dokunmaz.</li><li>YouTube Music dışında hiçbir sitede çalışmaz.</li><li>Dinleme özetini kimseyle paylaşmaz.</li></ul></div>
-      <div><h3>Bilmen gerekenler</h3><ul><li>5.0, YouTube Music'e benzeyen bir test sayfasında denendi. Gerçek sitede ufak tefek kaymalar görebilirsin.</li><li>YouTube Music arayüzünü değiştirirse bazı parçalar bozulabilir.</li><li>Her şarkının zamanlı sözü arşivde yok.</li></ul></div>
-    </div>
-  </section>
-
-  <span class="mark" id="surumler"></span>
-  <section class="sec last" data-pair="[[14,23,38],[243,235,221]]" style="--g:rgb(14,23,38);--i:rgb(243,235,221);--sung:rgb(141,141,140);--i2:rgb(132,132,132);--next:rgb(124,124,126);--i3:rgb(99,102,106);--soon:rgb(98,101,105);--line:rgb(52,58,68);--wash:rgb(29,37,50)">
-    <div class="top"><h2>Sürümler</h2></div>
+  <section class="sec last" id="surumler" data-name="Sürümler" data-pair="[[14,23,38],[243,235,221]]" style="--g:rgb(14,23,38);--i:rgb(243,235,221);--sung:rgb(141,141,140);--i2:rgb(132,132,132);--next:rgb(124,124,126);--i3:rgb(99,102,106);--soon:rgb(98,101,105);--line:rgb(52,58,68);--wash:rgb(29,37,50)">
+    <div class="lead"><h2>Sürümler</h2></div>
     <dl class="vers">
-      <div><dt>5.0</dt><dd><b>Afiş kitabı.</b> Ekran baştan tasarlandı: kıta kıta sayfalar, kapaktan gelen iki mürekkep, sayfalardan oluşan şarkı çubuğu. Klasik, Sinema, Plak ve Dergi görünümleri ile yazı boyutu ayarı kalktı.</dd></div>
-      <div><dt>4.0</dt><dd><b>Yeni motor.</b> Sözler, oynatıcı, istatistik ve ses kodu sıfırdan yazıldı. Ses zinciri 3.8 ile aynı çıkışı verir.</dd></div>
-      <div><dt>3.8</dt><dd><b>Ses.</b> Hızlı ses, canlı spektrum, sürüklenen ekolayzer, şarkıya özel ses. Eski görünümü istersen <a href="AnersM-3.8.0.zip" download>3.8 hâlâ burada</a>.</dd></div>
+      <div><dt>5.0</dt><dd><b>Afiş kitabı.</b> Ekran baştan tasarlandı. Klasik, Sinema, Plak ve Dergi görünümleri ile yazı boyutu ayarı kalktı.</dd></div>
+      <div><dt>4.0</dt><dd><b>Yeni motor.</b> Sözler, oynatıcı, istatistik ve ses kodu sıfırdan yazıldı.</dd></div>
+      <div><dt>3.8</dt><dd><b>Ses.</b> Hızlı ses, canlı spektrum, şarkıya özel ses. Eski görünümü istersen <a href="AnersM-3.8.0.zip" download>3.8 hâlâ burada</a>.</dd></div>
     </dl>
-    <div class="end"><p class="big" data-set="Bir şarkı aç|gerisi basılsın" data-most="2"></p><p><a class="btn main" href="AnersM-5.0.0.zip" download data-dl>AnersM 5.0'ı indir</a> <a class="btn" href="#kurulum">Nasıl kurulur</a></p><p class="dl-msg" role="status"></p></div>
-    <footer><p>AnersM bir <a href="https://aners.dev">Aners</a> projesidir.</p><p>Bağımsızdır; Google ya da YouTube ile bağlantısı yoktur. YouTube Music, Google LLC'nin markasıdır.</p><p>Yazı tipleri: Lora ve Inter, SIL OFL.</p></footer>
+    <footer><p>AnersM bir <a href="https://aners.dev">Aners</a> projesidir. Bağımsızdır; Google ya da YouTube ile bağlantısı yoktur. YouTube Music, Google LLC'nin markasıdır. Yazı tipleri Lora ve Inter, SIL OFL.</p></footer>
   </section>
+</div>
 </main>
-<script src="site.js?6fc1fee5" defer></script>
-<script type="module">const go=()=>{const s=document.createElement('script');s.src="ses.js?78bede56";document.body.append(s)};const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();go()}},{rootMargin:'1200px'});io.observe(document.getElementById('demo'))</script>
+<div class="deck" style="--g:rgb(6,30,76);--i:rgb(242,198,182);--sung:rgb(165,144,148);--i2:rgb(154,135,142);--next:rgb(143,128,138);--i3:rgb(112,106,124);--soon:rgb(111,105,123);--line:rgb(52,63,97);--wash:rgb(24,43,84)">
+  <button type="button" class="pp" aria-label="Siteyi şarkı gibi çal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7 4.6v14.8a1.1 1.1 0 0 0 1.66.95l12.2-7.4a1.1 1.1 0 0 0 0-1.9L8.66 3.65A1.1 1.1 0 0 0 7 4.6z"/></svg></button>
+  <div class="bar" role="slider" tabindex="0" aria-label="Sayfalar" aria-valuemin="1" aria-valuenow="1"></div>
+  <p class="where" aria-hidden="true">Kapak</p>
+</div>
+<script src="site.js?8b4f009c" defer></script>
 </body>
 </html>
