@@ -1,4 +1,4 @@
-import{$ as e,A,Ct as N,D,Et as i,F as a,H as o,I as s,J as c,K as l,M as u,St as d,Tt as f,V,W,Z,b,bt as _,c as v,ct as y,d as g,dt as x,gt as S,h,i as w,it as T,k as ee,n as E,ot as te,q,st as O,t as k,u as j,ut as t,w as ne,wt as M}from"./index-DxI6khPX.js";var n=(e=0,t=0,n=0)=>({value:new N(e,t,n)}),r=(e=0,t=0,n=0,r=0)=>({value:new M(e,t,n,r)}),F=e=>({value:e}),I=()=>({value:null}),L={uGunesYon:n(0,1,0),uGunesRenk:n(8,7,6),uSH:{value:Array.from({length:9},()=>new N)},uGunesEl:F(25),uZaman:F(0),uRuzgar:n(1,0,.25),uCozunurluk:{value:new d(1,1)},uYakin:F(.12),uUzak:F(9e4),uOrtam:n(.5,.6,.8),tDerinlik:I(),tUfuk0:I(),tUfuk1:I(),uUw0:r(),uUw1:r(),tAO:I(),tMak:I(),tN:I(),tMakro:I(),tG0:I(),tG1:I(),tG2:I(),uGM:{value:[new l,new l,new l]},uGAyar:r(3,1,.08,.02),uGTek:n(.02,.08,.3),uGMen:n(400,800,1600),uGBoy:n(2048,2048,2048),uSisR:n(),uSisRL:n(),uSisRA:n(),uSisM:r(),uSisML:n(),uSisMA:n(),uSisV:r(),uSisVL:n(),uSisF:r(),uFenerK:n(),uFenerY:n(0,0,-1),uFenerS:F(0),tKoy:I(),uKoyI:r(),tKuzey:I(),uKuzeyG:F(0),uHizV:r(1,0,0,0),uHizF:F(0),uHizO:{value:new d},uDolguY:n(0,1,0),uDolguR:n(),uSekY:n(0,1,0),uSekR:n(),uDolguO:F(1),uTemas:{value:Array.from({length:6},()=>new M(0,-1e5,0,.1))},uTemasK:r(0,-1e5,0,0),uPrj:{value:Array.from({length:6},()=>new M)},uPrjD:{value:Array.from({length:6},()=>new N(0,-1,0))},uPrjN:{value:0},uCigA:r(0,0,0,1),uCigB:r(60,18,0,0),uCigE:{value:new d},uGolgeB:r(0,0,0,0),uBulutK:r(0,765,862,.4),uBulutD:{value:Array.from({length:3},()=>new M(0,0,0,0))}},R=`
+import{$ as e,A,Ct as N,D,Et as i,F as a,H as o,I as s,J as c,K as l,M as u,St as d,Tt as f,V,W,Z,b,bt as _,c as v,ct as y,d as g,dt as x,gt as S,h,i as w,it as T,k as ee,n as E,ot as te,q,st as O,t as k,u as j,ut as t,w as ne,wt as M}from"./index-B2LgJsKm.js";var n=(e=0,t=0,n=0)=>({value:new N(e,t,n)}),r=(e=0,t=0,n=0,r=0)=>({value:new M(e,t,n,r)}),F=e=>({value:e}),I=()=>({value:null}),L={uGunesYon:n(0,1,0),uGunesRenk:n(8,7,6),uSH:{value:Array.from({length:9},()=>new N)},uGunesEl:F(25),uZaman:F(0),uRuzgar:n(1,0,.25),uCozunurluk:{value:new d(1,1)},uYakin:F(.12),uUzak:F(9e4),uOrtam:n(.5,.6,.8),tDerinlik:I(),tUfuk0:I(),tUfuk1:I(),uUw0:r(),uUw1:r(),tAO:I(),tMak:I(),tN:I(),tMakro:I(),tG0:I(),tG1:I(),tG2:I(),uGM:{value:[new l,new l,new l]},uGAyar:r(3,1,.08,.02),uGTek:n(.02,.08,.3),uGMen:n(400,800,1600),uGBoy:n(2048,2048,2048),uSisR:n(),uSisRL:n(),uSisRA:n(),uSisM:r(),uSisML:n(),uSisMA:n(),uSisV:r(),uSisVL:n(),uSisF:r(),uFenerK:n(),uFenerY:n(0,0,-1),uFenerS:F(0),tKoy:I(),uKoyI:r(),tKuzey:I(),uKuzeyG:F(0),uHizV:r(1,0,0,0),uHizF:F(0),uHizO:{value:new d},uDolguY:n(0,1,0),uDolguR:n(),uSekY:n(0,1,0),uSekR:n(),uDolguO:F(1),uTemas:{value:Array.from({length:6},()=>new M(0,-1e5,0,.1))},uTemasK:r(0,-1e5,0,0),uPrj:{value:Array.from({length:6},()=>new M)},uPrjD:{value:Array.from({length:6},()=>new N(0,-1,0))},uPrjN:{value:0},uCigA:r(0,0,0,1),uCigB:r(60,18,0,0),uCigE:{value:new d},uGolgeB:r(0,0,0,0),uBulutK:r(0,765,862,.4),uBulutD:{value:Array.from({length:3},()=>new M(0,0,0,0))}},R=`
 #ifndef SF_SIS
 #define SF_SIS
 uniform vec3 uGunesYon,uGunesRenk;uniform float uZaman;uniform vec3 uRuzgar;
@@ -175,7 +175,7 @@ vec3 karIsikla(vec3 P,vec3 N,vec3 NG,vec3 V,vec3 alb,float ao,float golge,float 
   vec3 o=alb*.3183*E*d*yan*golge;
   vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),a2=.055;float dn=nh*nh*(a2-1.)+1.;float D=a2/(3.1416*dn*dn);float F=.02+.6*pow(1.-max(dot(V,H),0.),5.);
   o+=E*golge*max(nl,0.)*D*F*.16*parlak/(max(nl,.1)+nv*.9+.1);
-  vec3 Ng=normalize(NG+(N-NG)*mix(1.28-.22*smoothstep(.78,.58,NG.y),1.38,golge));  // gölgede kabartı güçlenir
+  vec3 Ng=normalize(NG+(N-NG)*mix(1.28-.22*smoothstep(.78,.58,NG.y),1.38,golge));{float gq=dot(Ng,NG);Ng=normalize(Ng+NG*max(0.,.62-gq)*1.3);}  // gölgede kabartı güçlenir; normal ufkun altına düşmez (kahverengi leke)
   o+=alb*golgeIsik(Ng)*cokluAO(ao*temasAO(P,NG),alb*.95);
   if(ayak<.045){float f=1.-smoothstep(.018,.045,ayak);
     o+=E*golge*isilti(P.xz,ayak,NG,H,.16)*f*2.1*smoothstep(-.02,.10,ng);
@@ -270,19 +270,20 @@ void main(){
   float egB=length(egim);
   {float kB=textureLod(tMak,uvD,2.8).a;if(kB>.015&&kB<.985){float nz=(texture(tMakro,vec2(P.x-P.z,P.y*.7)/27.).b-.5)*1.5+(texture(tMakro,P.zx/61.).r-.5)*1.1;kaya=clamp(kaya*.40+kB*.60+nz*2.6*kB*(1.-kB),0.,1.)*smoothstep(.02,.12,max(kaya,kB));}}   // kaya sınırı düz çizgi değil, girintili
   // --- ayrıntı eğimleri (rüzgâr +x)
-  float acik=smoothstep(.80,.95,ao)*.75+.25;float yuks=smoothstep(300.,1100.,P.y);
+  float acik=smoothstep(.80,.95,ao)*.75+.25;float yuks=smoothstep(300.,1100.,P.y);float tzl=(1.-min(1.,pist*1.6))*(1.-kaya)*(1.-.3*orman);   // el değmemiş toz kar
   float sasG=mix(.45,1.5,acik*mm.b)*(.55+.6*yuks)*(1.-.64*pist)*(1.-.55*orman);
   vec2 r1=P.xz*mat2(.985,-.174,.174,.985);
   vec4 k2=texture(tKar1,r1/26.),k3=texture(tKar1,r1.yx*vec2(1.,-1.)/109.+.21);
   vec2 sas=((k2.ba*255.-127.5)/127.5*.8);sas=vec2(sas.x*.985+sas.y*.174,-sas.x*.174+sas.y*.985);
   vec2 dr=((k3.ba*255.-127.5)/127.5*.8);dr=vec2(-dr.y,dr.x);
-  vec2 sD=sas*sasG*1.25+dr*(1.55-1.10*pist)*(.6+.8*mm2.r);
+  vec2 sD=sas*sasG*(1.25-.55*tzl)+dr*(1.55-1.10*pist)*(.6+.8*mm2.r);
   {float uk=smoothstep(45.,240.,uz)*(1.-.5*pist);if(uk>0.){vec2 d5=(texture(tKar1,r1.yx*vec2(1.,-1.)/433.+.6).ba*255.-127.5)/127.5*.8;sD+=vec2(-d5.y,d5.x)*uk*.85*(1.-.6*orman);}}   // uzakta okunan geniş rüzgâr sırtları
   float oyuk=(texture(tMakro,r1/26.).g-.5)*sasG;
   float yakin=1.-smoothstep(9.,42.,uz);
   if(yakin>0.){vec4 k1=texture(tKar1,P.xz/2.4);vec2 tn=(k1.rg*255.-127.5)/127.5*.55;vec4 k1b=texture(tKar1,P.zx*vec2(.31,-.31)+.13);tn=tn*.75+(k1b.gr*255.-127.5)/127.5*vec2(.55,-.55)*.5;
     if(uz<7.){vec4 kc=texture(tKar1,P.xz*mat2(.8,.6,-.6,.8)/.47);tn+=(kc.rg*255.-127.5)/127.5*.42*(1.-smoothstep(3.,7.,uz));}
-    sD+=tn*yakin*mix(.62,.36,pist)*(.6+.7*derin);}
+    sD+=tn*yakin*mix(.62,.36,pist)*(.6+.7*derin)*(1.-.66*tzl);
+    if(tzl>.05){vec2 yp=P.xz/15.+.3;float y0=texture(tMakro,yp).b,e=.45;sD+=vec2(texture(tMakro,yp+vec2(e/15.,0.)).b-y0,texture(tMakro,yp+vec2(0.,e/15.)).b-y0)/e*.17*tzl*yakin;}}   // yumuşak kar yastıkları
   // --- tarak izi
   float fitilG=0.;
 #ifdef YAMA
@@ -310,7 +311,7 @@ void main(){
     es*=pist;sD+=yn*(sl*(1.-min(esk,1.)*.8)+dik)+tg*ti*pist+es;fitilG=pist*(kn-.5);
     oyuk+=c*.10*g-esk*.25*pist;}}
   // --- kayak izi
-  float sik=pist*.75,izD=0.,izAO=0.,izG=1.;
+  float sik=pist*.75,izD=0.,izAO=0.,izG=1.,izK=0.;
   {float w0=izW(P.xz,uIz0);vec4 t=vec4(0.);vec2 g=vec2(0.);
    if(w0>0.&&uz<70.){float e=max(uIzT.x,ayak*.7);vec2 p=P.xz;float h0=izYuk(izOku0(p));
 #ifdef TOZ
@@ -330,7 +331,7 @@ void main(){
      sh=max(sh,smoothstep(0.,.018,izYuk(izOku0(p+ls*q))-h0-yg*q));}izG=1.-.88*sh*w0*(1.-smoothstep(20.,32.,uz));}} // çukurun kendi gölgesi
    float w1=izW(P.xz,uIz1)*(1.-w0*(1.-smoothstep(45.,70.,uz)));if(w1>0.){float e=max(uIzT.y,ayak*.7);vec4 t1=izOku1(P.xz);vec2 g1=vec2(izYuk(izOku1(P.xz+vec2(e,0.)))-izYuk(izOku1(P.xz-vec2(e,0.))),izYuk(izOku1(P.xz+vec2(0.,e)))-izYuk(izOku1(P.xz-vec2(0.,e))))/(2.*e);
      t=mix(t,t1,w1);g=mix(g,g1,w1);}
-   if(t.r+t.g>.004){float kp=clamp(t.r*4.,0.,1.);sD=mix(sD,sD*.12,kp)+clamp(g,-3.2,3.2);oyuk*=1.-.85*kp;fitilG*=1.-kp;sik=max(sik,kp*.85);izD=t.r*.40;izAO=smoothstep(0.,.16,izD);sD+=(texture(tKar1,P.xz/1.1).rg-.5)*.5*clamp(t.g*3.,0.,1.);}}
+   if(t.r+t.g>.004){float kp=clamp(t.r*4.,0.,1.);sD=mix(sD,sD*.12,kp)+clamp(g,-3.2,3.2);oyuk*=1.-.85*kp;fitilG*=1.-kp;sik=max(sik,kp*.85);izD=t.r*.40;izAO=smoothstep(0.,.16,izD);izK=clamp(max(t.r*3.,t.g*2.2),0.,1.);sD+=(texture(tKar1,P.xz/1.1).rg-.5)*.5*clamp(t.g*3.,0.,1.)+(texture(tKar1,P.zx/.83).rg-.5)*.55*smoothstep(.10,.45,t.r);}}
   float dik=smoothstep(.90,1.40,egB);vec2 sT=egim+sD*(1.+egB*.35)*(1.-dik);
   vec3 Nk=normalize(vec3(-sT.x,1.,-sT.y));
   if(dik>0.){bool ax=abs(egim.x)>abs(egim.y);vec2 q=ax?P.zy:P.xy;vec4 a=texture(tKar1,q/2.4),b=texture(tKar1,q.yx/19.);vec2 s=(a.rg*255.-127.5)/127.5*.45*(1.-smoothstep(9.,42.,uz))+(b.ab*255.-127.5)/127.5*1.15+(texture(tKar1,q.yx/67.+.3).ab*255.-127.5)/127.5*.75; // dik yüz: yan izdüşüm
@@ -357,6 +358,7 @@ void main(){
   float uzO=smoothstep(140.,560.,uz);
   vec3 c=karIsikla(P,Nk,NG,V,alb,clamp(aoK,0.,1.),golge,derin,ayak,mix(.55,1.5,max(mm.b*acik,pist*.6)));
   c+=alb*vec3(.030,.105,.20)*izAO*(uGunesRenk.g*.10*ufukGolge(P)+.12*golgeIsik(NG).g)*(1.-golge*.6);   // kar içinden mavi ışıma
+  if(izK>0.){float ay=smoothstep(0.,.22,dot(Nk,uGunesYon))*golge;c*=mix(vec3(1.),vec3(.78,.94,1.20),izK*(1.-ay)*.9);}   // hendeğin ışık almayan yüzü mavi kalır
   if(km>.003){vec3 L=uGunesYon;float nl=max(dot(NkY,L),0.);vec3 H=normalize(L+V);float sp=pow(max(dot(NkY,H),0.),24.)*.05;
     vec3 k=renkK*(.3183*uGunesRenk*golge*nl+golgeIsik(NkY)*ao*(.5+.6*ky.h))+uGunesRenk*golge*nl*sp*.5+renkK*fenerIsik(P,NkY);
     c=mix(c,k,km);}
