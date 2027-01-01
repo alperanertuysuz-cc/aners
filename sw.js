@@ -1,5 +1,5 @@
 // SNOWFALLING V9 — çevrimdışı. Köke /sw.js olarak kopyalanır. HTML: önce ağ. Diğer her şey: önce önbellek, arkadan tazele.
-const AD='snowfalling-v14-01011611',CEKIRDEK=['./','./index.html','./manifest.webmanifest','./veri/yukseklik.bin?v=14','./veri/maske.webp?v=14','./veri/kaya.webp?v=14','./veri/dag.json?v=14','./veri/buz.webp?v=14','./oyun/altin.json','./oyun/simge/simge-192.png'];
+const AD='snowfalling-v16-01012154',CEKIRDEK=['./','./index.html','./manifest.webmanifest','./veri/yukseklik.bin?v=14','./veri/maske.webp?v=14','./veri/kaya.webp?v=14','./veri/dag.json?v=14','./veri/buz.webp?v=14','./oyun/altin.json','./oyun/simge/simge-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(AD).then(c=>Promise.allSettled(CEKIRDEK.map(u=>c.add(new Request(u,{cache:'reload'}))))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(a=>a!==AD&&a.startsWith('snowfalling')).map(a=>caches.delete(a)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
